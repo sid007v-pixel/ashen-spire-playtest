@@ -26,8 +26,8 @@
 html,body{height:100%}
 body{background:var(--ash-0);color:var(--bone);font-family:var(--f-ui);font-size:16px;line-height:1.55;overflow:hidden}
 #ash{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-#app{position:relative;z-index:1;height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px}
+#app{position:relative;z-index:1;height:100%;box-sizing:border-box;max-width:480px;margin:0 auto;display:flex;flex-direction:column;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px;padding-bottom:max(10px,env(safe-area-inset-bottom,0px))}
 #screen{flex:1;min-height:0;display:flex;flex-direction:column;gap:9px}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
@@ -528,7 +528,12 @@ body.dot .cbst .fhud.h0:not(.duo){right:8px;left:auto}
 /* 보상 고르기: 세로로 큰 줄 세 개 */
 .rhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .rgain{font-size:14px;color:var(--ember);border:1px solid var(--ember-dim);border-radius:12px;padding:2px 10px;background:rgba(227,166,74,.08)}
-.rlist{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:0}
+.rlist{flex:1;display:flex;flex-direction:column;justify-content:flex-start;gap:10px;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 8px 6px 1px;margin-right:-8px}
+.rlist>.rcard{flex-shrink:0}.rlist>.rcard:first-child{margin-top:auto}.rlist>.rcard:last-child{margin-bottom:auto}
+.rlist.ovf{-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),transparent);mask-image:linear-gradient(#000 calc(100% - 34px),transparent)}
+.rmore{display:none;text-align:center;font-size:12.5px;color:var(--ember);margin-top:-4px}.rmore.on{display:block}
+.rlist.many .rcard{padding:9px 40px 9px 12px;gap:4px}.rlist.many .rcard .rn{font-size:18.5px}.rlist.many .rcard .rd{font-size:13px}
+.rlist .rcard:not(.on) .rcmp .dfs{display:none}.rlist .rcard:not(.on) .rcmp:not(.one) .ch::after{content:'눌러서 자세히';color:var(--dust);opacity:.75;font-size:11.5px}
 .rcard{position:relative;display:flex;flex-direction:column;gap:5px;text-align:left;border:1px solid var(--line);border-left:4px solid var(--kc);border-radius:10px;
   background:linear-gradient(100deg,color-mix(in srgb,var(--kc) 14%,var(--ash-2)),var(--ash-1) 75%);padding:12px 44px 12px 14px;transition:transform .15s,box-shadow .15s,border-color .15s}
 .rcard.k-item{--kc:var(--verd)}.rcard.k-gear{--kc:#c9b48a}.rcard.k-skill{--kc:#a597d0}.rcard.gold{--kc:#e0b84e}
@@ -917,14 +922,15 @@ function gearVec(g){const v={};if(!g)return v;const b=g.base,add=(k,n)=>{v[k]=(v
   for(const k of ['hp','atk','eva','crit','mind'])if(b[k])add(k,b[k]);
   g.opts.forEach(o=>{if(o==='def')add('def',2);else if(o==='crit')add('crit',3);else if(o==='eva')add('eva',2);else if(o==='mind')add('mind',1);else v['o:'+o]=OPT[o].l(g.slot)});return v}
 function gearDiff(nw,cur){const a=gearVec(nw),b=gearVec(cur),out=[];let up=0,dn=0;
-  for(const k of Object.keys(STATN)){const x=a[k]||0,y=b[k]||0;if(!x&&!y)continue;const [n,u]=STATN[k],d=x-y;if(d>0)up++;else if(d<0)dn++;
+  for(const k of Object.keys(STATN)){const x=a[k]||0,y=b[k]||0;if(!x&&!y)continue;const [n,u]=STATN[k],d=x-y;if(d>0)up++;else if(d<0)dn++;else continue;
     out.push(`<span class="df ${d>0?'up':d<0?'dn':'eq'}">${n} <s>${y}${u}</s>→${x}${u} <b>${d>0?'▲'+d+u:d<0?'▼'+(-d)+u:'='}</b></span>`)}
-  for(const k of Object.keys(a))if(k.startsWith('o:')){if(k in b)out.push(`<span class="df eq">${a[k]} <b>=</b></span>`);else{up++;out.push(`<span class="df up">${a[k]} <b>▲새로</b></span>`)}}
+  for(const k of Object.keys(a))if(k.startsWith('o:')){if(k in b){}else{up++;out.push(`<span class="df up">${a[k]} <b>▲새로</b></span>`)}}
   for(const k of Object.keys(b))if(k.startsWith('o:')&&!(k in a)){dn++;out.push(`<span class="df dn">${b[k]} <b>▼잃음</b></span>`)}
   const sum=!up&&!dn?'<span class="dsum eq">달라지는 게 없어요</span>':`<span class="dsum">${up?`<em class="up">▲ ${up}개 좋아짐</em>`:''}${dn?`<em class="dn">▼ ${dn}개 나빠짐</em>`:''}</span>`;
   return {sum,list:out.join('')}}
 function gearCmpHTML(g){const cur=G.run.gear[g.slot],d=gearDiff(g,cur);
-  return `<span class="rcmp"><span class="ch">${cur?`지금 착용 <b>${cur.n}</b>과 비교`:'이 칸은 비어 있어서 전부 새로 붙어요'} ${d.sum}</span><span class="dfs">${d.list}</span></span>`}
+  if(!cur)return `<span class="rcmp one"><span class="ch">빈 칸 · 전부 새로 붙어요 ${d.sum}</span></span>`;
+  return `<span class="rcmp"><span class="ch">지금 <b>${cur.n}</b>보다 ${d.sum}</span>${d.list?`<span class="dfs">${d.list}</span>`:''}</span>`}
 /* 연금술 의수 (2026-12-14 차별점 ②) — 휴식처에서 쉬는 대신 장착. 망가진 팔·다리, 다친 머리에만. 의수마다 단점 하나 */
 const PROS={
  arm:{n:'연금 화염 의수',need:'arm',lv:2,g:'망가진 팔의 공격 -50%가 사라지고, 칠 때마다 적에게 화상 1',b:'회복 아이템(붕대·회복약)을 쓸 수 없음'},
@@ -2418,7 +2424,7 @@ S.doors=()=>{const r=G.run,ds=r.doors,show=fateIs('prophet');
  ${ds.map((d,i)=>`<button class="door ${d.k}" data-door="${i}"><span class="dico">${ROOM[d.k].ico}</span><span class="dk">${ROOM[d.k].n}</span><span class="dd">${desc(d)}</span></button>`).join('')}</div>`};
 S.reward=()=>{const u=G.ui,dealt=u.dealt;u.dealt=true;return `${topBar('보상')}
  <div class="rhead"><span class="rgain">잿불 조각 <span class="num">+${u.ash}</span>${u.extra==="full"?' · 가방이 가득 차 덤은 두고 옴':u.extra?` · 덤: ${u.extra}`:''}</span><span class="note">${u.cards.length&&u.cards[0].k==='gear'?'장비':'스킬'} 중 하나를 가져가요</span></div>
- <div class="rlist ${dealt?'dealt':''}">${u.cards.map((c,i)=>cardHTML(c,i,u.sel===i)).join('')}</div>
+ <div class="rlist ${dealt?'dealt':''} ${u.cards.length>3?'many':''}">${u.cards.map((c,i)=>cardHTML(c,i,u.sel===i)).join('')}</div><div class="rmore">▼ 아래로 밀면 더 있어요</div>
  <div class="rfoot"><div class="rsub"><button class="btn" data-a="reroll" ${u.rerolled?'disabled':''}>${u.rerolled?'다시 뽑기 끝':'다시 뽑기 · 무료 1회'}</button><button class="btn ghost" data-a="skipReward">건너뛰기 · 잿불 +10</button></div>
  <button class="btn main" data-a="takeReward" data-s="confirm" ${u.sel==null?'disabled':''}>${u.sel==null?'한 가지를 골라 주세요':'가져간다'}</button></div>`};
 S.augment=()=>{const u=G.ui,r=G.run;if(r.mode==='tut')return S.tutAug();return `${topBar('증강')}
@@ -2498,7 +2504,7 @@ S.tutEvent=()=>{const e=TEV[G.run.ev],done=G.ui.res;return `${topBar(e.t)}<div c
  <div class="stack">${done?`<button class="btn main" data-a="tutReward" data-s="confirm">계속</button>`:e.o.map((o,i)=>`<button class="btn" data-topt="${i}" style="text-align:left"><div>${o.l}</div><div class="note">${o.d}</div></button>`).join('')}</div>`};
 const TREW=[{k:'skill',id:'smash'},{k:'gear',g:{slot:'head',grade:1,n:'녹슨 투구',base:{mind:1},opts:['protect']}},{k:'item',id:'bandage'}];
 S.tutReward=()=>{const sel=G.ui.sel,dealt=G.ui.dealt;G.ui.dealt=true;return `${topBar('보상')}<p class="note" style="margin:0">전투나 이벤트를 마치면 보상 세 가지 중 하나를 고릅니다. 본 원정에서는 다시 뽑기도 한 번 할 수 있어요.</p>
- <div class="rlist ${dealt?'dealt':''}">${TREW.map((c,i)=>cardHTML(c,i,sel===i)).join('')}</div>
+ <div class="rlist ${dealt?'dealt':''}">${TREW.map((c,i)=>cardHTML(c,i,sel===i)).join('')}</div><div class="rmore">▼ 아래로 밀면 더 있어요</div>
  <div class="rfoot"><button class="btn main" data-a="tutTake" data-s="confirm" ${sel==null?'disabled':''}>${sel==null?'한 가지를 골라 주세요':'가져간다'}</button></div>`};
 S.tutAug=()=>`<div class="center"><div class="stack" style="gap:6px;text-align:center"><div class="eyebrow">증강 획득 · 5층마다 한 번</div><p class="note" style="margin:0">층을 돌파하면 증강을 하나 고릅니다. 판이 끝날 때까지 유지돼요.</p></div>
  <div class="card on fade-in" style="min-height:0;max-width:280px;margin:0 auto;width:100%"><span class="ct tier-silver">실버 · 튜토리얼 전용</span><span class="cn">원정대원의 결의</span><span class="cd2">최대 체력 +10%. 늘어난 만큼 현재 체력도 오릅니다.</span></div>
@@ -2696,10 +2702,15 @@ function render(){
   try{if(G.run)syncHP()}catch(e){console.error(e)}
   setDot();
   $('#screen').classList.remove('busy');
+  const _rl=$('#screen .rlist'),_rlTop=_rl?_rl.scrollTop:0,_rlScr=G.screen;
   try{$('#screen').innerHTML=(S[G.screen]||S.title)()}catch(err){console.error(err);G.screen='title';$('#screen').innerHTML=S.title()}
+  rlistFit(_rlScr===G.screen?_rlTop:0);
   $('#screen').classList.toggle('cbscr',G.screen==='combat');if(G.screen==='combat'){layoutStage();fitMst()}
   music(sceneMusic());
 }
+function rlistFit(top){const l=$('#screen .rlist');if(!l)return;const m=$('#screen .rmore');
+  const upd=()=>{const ov=l.scrollHeight>l.clientHeight+4,end=l.scrollTop+l.clientHeight>=l.scrollHeight-6;l.classList.toggle('ovf',ov&&!end);if(m)m.classList.toggle('on',ov&&l.scrollTop<8)};
+  l.scrollTop=top||0;const on=l.querySelector('.rcard.on');if(on){const a=on.getBoundingClientRect(),q=l.getBoundingClientRect();if(a.bottom>q.bottom)l.scrollTop+=Math.min(a.bottom-q.bottom+4,a.top-q.top)}l.addEventListener('scroll',upd,{passive:true});upd();setTimeout(upd,500)}
 function sceneMusic(){
   const s=G.screen,r=G.run;
   if(s==='title'||s==='prologue')return 'title';
