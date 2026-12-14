@@ -639,6 +639,10 @@ body.vats #hand{opacity:.45}
 .pm.hot .vt .vb{background:var(--ember);border-color:#fff;color:#1d1c1a}
 .pm.hot .vt .vh,.pm.hot .vt .v2,.pm.hot .vt .vx{color:#1d1c1a}
 .pm.hot .vt .vl{background:#fff}
+.pm .vk{display:none;position:absolute;width:calc(1.5px * var(--inv,1));background:var(--ember);box-shadow:0 0 2px #000;pointer-events:none;z-index:4}
+.cbst.vats .foe:not(.dead) .pm .vk{display:block}
+.pm .vk.r{left:calc(50% + 7px)}.pm .vk.l{right:calc(50% + 7px)}
+.pm.hot .vk{background:#fff}
 .vbar{position:absolute;left:8px;right:8px;bottom:8px;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(20,19,17,.9);border:1px solid var(--ember-dim);border-radius:8px;padding:5px 6px 5px 10px;font-size:13.5px}
 .vbar b{font-weight:400;color:var(--ember)}
 </style>
@@ -2133,12 +2137,12 @@ function dgMove(x,y){
     const pb=DG.pad.getBoundingClientRect();t.innerHTML=tipHTML(DG.id,ph);t.style.display='block';tipAt(t);return}
   if(!above){a.style.display='none';t.style.display='none';g.classList.remove('ready','small');return}
   if(DG.mode==='free'){a.style.display='none';g.classList.add('ready');g.classList.remove('small');t.innerHTML=tipHTML(DG.id,null);t.style.display='block';tipAt(t);DG.tg={free:1};return}
-  g.classList.add('small');g.classList.remove('ready');
+  g.classList.add('small');g.classList.remove('ready');if(DG.mode==='part'&&document.body.classList.contains('vats'))g.style.opacity='0';
   const tg=findTarget(x,y,DG.mode);
   const sx=DG.sx,sy=DG.sy,mx=(sx+x)/2,my=Math.min(sy,y)-60;
   $('#aimp').setAttribute('d',`M${sx},${sy} Q${mx},${my} ${x},${y}`);a.style.display='block';
   if(tg){DG.tg=tg;if(tg.el)tg.el.classList.add('hot');t.innerHTML=tipHTML(DG.id,tg);t.style.display='block';tipAt(t)}
-  else if(DG.mode==='part'){t.style.display='none'}
+  else if(DG.mode==='part'){t.innerHTML=`<span class="l"><b>${SK[DG.id].n}</b></span><span class="l">노릴 부위 딱지에 놓으세요</span>`;t.style.display='block';tipAt(t)}
   else{t.innerHTML=`<span class="l"><b>${SK[DG.id].n}</b></span><span class="l">${DG.mode==='part'?'부위 칸이나 적의 부위 표시에 놓으세요':'적에게 놓으세요'}</span>`;t.style.display='block';tipAt(t)}
 }
 function dgBegin(){
@@ -2190,23 +2194,41 @@ function vatsOn(id){
       el.style.translate=`${Math.round(tx)}px ${Math.round(ty)}px`;el.style.scale=z;el.style.setProperty('--inv',1/z);el.classList.add('vz')}}
   st.querySelectorAll('.foe:not(.dead)').forEach(el=>{const f=G.run.foes[+el.dataset.foe];if(!f||f.hp<=0)return;
     const ms=[...el.querySelectorAll('.pm[data-k]')].sort((a,b)=>parseFloat(a.style.top)-parseFloat(b.style.top));
-    ms.forEach((m,i)=>{m.querySelectorAll('.vt').forEach(v=>v.remove());m.insertAdjacentHTML('beforeend',vatsLabel(f,m.dataset.k,id));m.querySelector('.vt').classList.add(i%2?'r':'l')})});
+    ms.forEach((m,i)=>{m.querySelectorAll('.vt').forEach(v=>v.remove());m.insertAdjacentHTML('beforeend',vatsLabel(f,m.dataset.k,id));m.querySelector('.vt').classList.add('r')})});
   clearTimeout(VSW);VSW=setTimeout(vatsFit,reduced?0:190);
 }
-/* 딱지가 무대 밖으로 나가면 반대쪽으로, 같은 쪽 딱지끼리 겹치면 아래로 밀기 */
+/* 딱지 자리 잡기 (12/14 고침): 부위가 몸 가운데보다 왼쪽이면 왼쪽, 오른쪽이면 오른쪽에 딱지.
+   모든 딱지(적이 여럿이어도)끼리 겹치지 않게, 다른 부위 표시도 덮지 않게, 아래쪽 안내 자리는 비우고 위아래로 옮김. 옮기면 꺾인 선으로 이음 */
 function vatsFit(){
   const st=$('#stage');if(!st||!st.classList.contains('vats'))return;const sb=st.getBoundingClientRect();
-  st.querySelectorAll('.foe:not(.dead)').forEach(el=>{const inv=parseFloat(el.style.getPropertyValue('--inv'))||1;
-    const vs=[...el.querySelectorAll('.pm .vt')];
-    vs.forEach(v=>{v.style.removeProperty('--dy');const b=v.getBoundingClientRect();
-      if(b.left<sb.left+2||b.right>sb.right-2){const l=v.classList.contains('l');v.classList.toggle('l',!l);v.classList.toggle('r',l)}});
-    ['l','r'].forEach(sd=>{let bot=-1e9;vs.filter(v=>v.classList.contains(sd)).map(v=>({v,b:v.getBoundingClientRect()})).sort((a,b)=>a.b.top-b.b.top)
-      .forEach(o=>{let dy=0;if(o.b.top<bot+2)dy=bot+2-o.b.top;if(o.b.bottom+dy>sb.bottom-2)dy=sb.bottom-2-o.b.bottom;if(o.b.top+dy<sb.top+2)dy=sb.top+2-o.b.top;
-        if(dy)o.v.style.setProperty('--dy',dy*inv+'px');bot=o.b.bottom+dy})})});
+  const lim={l:sb.left+3,r:sb.right-3,t:sb.top+3,b:sb.bottom-3-(sb.height>=300?66:40)};
+  const its=[],rings=[];
+  st.querySelectorAll('.foe:not(.dead)').forEach(el=>{const inv=parseFloat(el.style.getPropertyValue('--inv'))||1,fb=el.getBoundingClientRect(),cx=fb.left+fb.width/2;
+    el.querySelectorAll('.pm').forEach(m=>{const ri=m.querySelector('i'),rr=ri?ri.getBoundingClientRect():m.getBoundingClientRect();rings.push({m,l:rr.left,r:rr.right,t:rr.top,b:rr.bottom});
+      const v=m.querySelector('.vt');if(!v)return;v.style.removeProperty('--dy');m.querySelectorAll('.vk').forEach(x=>x.remove());
+      const mx=(rr.left+rr.right)/2,R={};
+      ['l','r'].forEach(sd=>{v.classList.toggle('l',sd==='l');v.classList.toggle('r',sd==='r');const q=v.querySelector('.vb').getBoundingClientRect();R[sd]={l:q.left,r:q.right,t:q.top,b:q.bottom}});
+      its.push({v,m,inv,pref:mx<cx-1?'l':'r',R,y:(R.r.t+R.r.b)/2})})});
+  const ov=(a,b,g)=>a.l<b.r+g&&a.r>b.l-g&&a.t<b.b+g&&a.b>b.t-g;
+  const placed=[];
+  its.sort((a,b)=>a.y-b.y).forEach(o=>{let best=null;
+    ['l','r'].forEach(sd=>{const r0=o.R[sd],hh=r0.b-r0.t,out=Math.max(0,lim.l-r0.l)+Math.max(0,r0.r-lim.r);
+      const dys=new Set([0,lim.t-r0.t,lim.b-r0.b]);placed.forEach(p=>{dys.add(p.b+3-r0.t);dys.add(p.t-3-r0.b)});
+      dys.forEach(dy=>{const q={l:r0.l,r:r0.r,t:r0.t+dy,b:r0.b+dy};
+        if(q.t<lim.t-.5)return;let c=Math.abs(dy)+(sd!==o.pref?40:0)+out*8;
+        if(q.b>lim.b+.5){if(hh>lim.b-lim.t)return;c+=400}
+        if(placed.some(p=>ov(q,p,3)))return;
+        rings.forEach(g=>{if(g.m!==o.m&&ov(q,g,1))c+=60});
+        if(!best||c<best.c)best={c,sd,dy,q}})});
+    if(!best)best={sd:o.pref,dy:0,q:o.R[o.pref]};
+    o.v.classList.toggle('l',best.sd==='l');o.v.classList.toggle('r',best.sd==='r');placed.push(best.q);
+    const D=best.dy*o.inv;
+    if(Math.abs(best.dy)>1){o.v.style.setProperty('--dy',D+'px');
+      const k=document.createElement('i');k.className='vk '+best.sd;k.style.top=(6+Math.min(0,D))+'px';k.style.height=Math.abs(D)+'px';o.m.appendChild(k)}});
 }
 function vatsOff(){
   clearTimeout(VSW);document.body.classList.remove('vats');const st=$('#stage');if(!st)return;
-  st.classList.remove('vats');st.querySelectorAll('.pm .vt,.vbar').forEach(e=>e.remove());
+  st.classList.remove('vats');st.querySelectorAll('.pm .vt,.pm .vk,.vbar').forEach(e=>e.remove());
   st.querySelectorAll('.foe').forEach(el=>{el.style.translate='';el.style.scale='';el.style.removeProperty('--inv');el.classList.remove('vz')});
 }
 function vatsHit(x,y){
