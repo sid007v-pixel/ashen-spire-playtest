@@ -218,7 +218,7 @@ body.dot .hurt{animation:dhurt .36s steps(3,end)}
 .pick .pe{font-size:13px;color:var(--dust)}
 .pick .pd{text-align:right;font-size:14px}
 .pick:disabled{opacity:.4}
-.svq{display:flex;flex-direction:column;gap:6px;font-size:15.5px}.svq input,.svq textarea{width:100%;background:var(--ash-2);color:var(--bone,#ddd);border:1px solid var(--line);border-radius:6px;padding:9px;font-size:14.5px;font-family:inherit}.svrow{display:flex;gap:6px;flex-wrap:wrap}.svrow .iconbtn{min-width:52px;font-size:15.5px}
+.svq{display:flex;flex-direction:column;gap:6px;font-size:15.5px}.svq input,.svq textarea{width:100%;background:var(--ash-2);color:var(--bone,#ddd);border:1px solid var(--line);border-radius:6px;padding:9px;font-size:14.5px;font-family:inherit}.svrow{display:flex;gap:6px;flex-wrap:wrap}.svrow .iconbtn{min-width:52px;font-size:15.5px}.svrow .iconbtn.on{border-color:var(--ember);color:var(--bone,#ddd);background:color-mix(in srgb,var(--ember) 30%,transparent);font-weight:700;box-shadow:0 0 0 1px var(--ember)}.svq input,.svq textarea{box-sizing:border-box;font-size:16px}
 .check{display:flex;gap:10px;align-items:center;font-size:16px;border:1px solid var(--line);border-radius:7px;padding:11px 12px;background:var(--ash-2)}
 .check input{width:18px;height:18px;accent-color:var(--ember)}
 
@@ -2673,7 +2673,7 @@ document.addEventListener('click',e=>{
     case 'close':closeSheet();break;
     case 'speed':G.meta.opt.speed=+d.v||1;save();settingsSheet();break;
     case 'survey':surveySheet();break;
-    case 'svPick':{svRead();const sv=G.ui.sv,k=d.k;sv[k]=k==='fun'?+d.v:d.v;surveySheet();const f=id=>document.getElementById(id);if(f('sv-conf'))f('sv-conf').value=sv.conf||'';if(f('sv-etc'))f('sv-etc').value=sv.etc||'';if(f('sv-nick')&&sv.nick)f('sv-nick').value=sv.nick;break}
+    case 'svPick':{const sv=G.ui.sv||(G.ui.sv={fun:0,again:''}),k=d.k;sv[k]=k==='fun'?+d.v:d.v;document.querySelectorAll('[data-a="svPick"]').forEach(b=>{if(b.dataset.k===k)b.classList.toggle('on',b===t)});try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}break}
     case 'svSend':svSend();break;
     case 'copyTrail':if(G.meta.lastTrail)copyText(G.meta.lastTrail);break;
   }
