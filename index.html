@@ -1133,6 +1133,10 @@ function spawn(id,idx){
 }
 // 밸런스 안 3 (2026-12-13 자동 실행 결과): 적 피해 1.15배, 성벽 반격은 남은 보호막의 절반
 const ENEMY_DMG=1.15,WALL_COUNTER=.5;
+// 방패 피로 (2026-12-15, '방어만 하면 안 죽음' 대책. 자동 실행 비교에서 고른 15%안): 보호막 카드를 연달아 낼수록 보호막 ×0.85씩, 공격 카드를 내면 풀림
+const SHIELD_FATIGUE=.85;
+function isGuardCard(id){const s=SK[id];return !!s&&!(s.coef||s.maxHpDmg)&&!!(s.shield||s.sp==='wall')}
+function fatigueMul(){const r=G.run;if(!r||r.mode==='tut'||G.screen!=='combat')return 1;return Math.pow(SHIELD_FATIGUE,r.P.fl.defStreak||0)}
 function intentOf(f){
   const d=EN[f.id];let it=d.pat(f);
   if(it.need&&f.br[it.need])it=I('weak',5,`부서진 ${PN[it.need]} 대신 몸통으로 마구 들이받는다.`,{by:'torso'});
@@ -1227,6 +1231,8 @@ async function act(id,part,fi){
   for(const k in P.cd)if(P.cd[k]>0)P.cd[k]--;
   if(s.cd)P.cd[id]=skillCd(id);
   r.turn++;
+  const fat=isGuardCard(id)?fatigueMul():1;
+  if(isGuardCard(id))P.fl.defStreak=(P.fl.defStreak||0)+1;else if(s.coef||s.maxHpDmg)P.fl.defStreak=0;
   const usedShield=!!s.shield;
   P.fl.shieldTurn=usedShield;
   // 혼란
@@ -1290,7 +1296,7 @@ async function act(id,part,fi){
       if(p.dur===0&&!f.br[pk])breakPart(f,pk,L,F);
     }
     // 방어·정비
-    if(s.shield){const v=Math.round(stats().def*s.shield*stats().shieldMul);P.shield+=v;F.push({t:'shield',v});L.push(`${s.n} — 보호막 ${v}.`)}
+    if(s.shield){const v=Math.round(stats().def*s.shield*stats().shieldMul*fat);P.shield+=v;F.push({t:'shield',v});L.push(`${s.n} — 보호막 ${v}${fat<1?` (방패 피로 -${Math.round((1-fat)*100)}%)`:''}.`)}
     if(s.stGuard)P.fl.stGuard=1;
     if(s.eva){P.fl.eva=(P.fl.eva||0)+s.eva;F.push({t:'word',who:'me',w:`회피 +${s.eva}%`,c:'var(--verd)'})}
     if(s.sureEva){P.fl.sure=1;F.push({t:'word',who:'me',w:'확정 회피',c:'var(--verd)'})}
@@ -1538,7 +1544,7 @@ function skillLine(id){
   if(s.aoe)t.push('모든 적');
   if(s.part)t.push(`${PN[s.part]} 고정`);
   if(s.bleed)t.push(`출혈 ${s.bleed}`);if(s.poison)t.push(`중독 ${s.poison}`);if(s.burn)t.push(`화상 ${s.burn}턴`);if(s.weak)t.push(`약화 ${s.weak}턴`);if(s.stun)t.push(`기절 ${s.stun}`);
-  if(s.shield)t.push(`보호막 방어력 ×${s.shield}`);if(s.heal)t.push(`체력 ${s.heal*100}% 회복`);if(s.eva)t.push(`회피 +${s.eva}%`);
+  if(s.shield)t.push(`보호막 방어력 ×${s.shield}`);if(isGuardCard(id))t.push('연달아 내면 보호막 -15%씩, 공격하면 풀림');if(s.heal)t.push(`체력 ${s.heal*100}% 회복`);if(s.eva)t.push(`회피 +${s.eva}%`);
   if(s.critB)t.push(`치명타 +${s.critB}%`);if(s.cancelPrep)t.push('준비 끊기');
   if(SK_DESC[id]&&t.length<2)t=[SK_DESC[id]];
   const q=reqText(id);if(q)t.push(`조건: ${q}`);
@@ -1912,7 +1918,7 @@ function hitText(id,f){const s=SK[id];if(!f||f.hidden||!(s.coef||s.maxHpDmg))ret
 function cardPrev(id,ff,St){const s=SK[id];let p='';
   if(s.coef&&ff)p=`피해 ${dmgCalc(ff,id,false)}${s.hits>1?`×${s.hits}`:''}${s.aoe?' 전체':''}`;
   else if(s.maxHpDmg&&ff)p=`피해 ${dmgCalc(ff,id,false)}`;
-  else if(s.shield)p=`보호막 ${Math.round(St.def*s.shield*St.shieldMul)}`;
+  else if(s.shield){const fm=isGuardCard(id)?fatigueMul():1;p=`보호막 ${Math.round(St.def*s.shield*St.shieldMul*fm)}`;if(fm<1)p+=`<span class="chit" style="color:var(--ember)">피로 -${Math.round((1-fm)*100)}%</span>`}
   else if(s.heal)p=`회복 ${Math.round(St.maxhp*s.heal)}`;
   else p=(SK_DESC[id]||'').slice(0,12);
   if(!canUse(id,ff))return reqText(id);const ht=hitText(id,ff);if(ht)p+=`<span class="chit">${ht}</span>`;return p}
