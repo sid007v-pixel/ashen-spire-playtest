@@ -650,6 +650,30 @@ body.vats #hand{opacity:.45}
 .pm.hot .vk{background:#fff}
 .vbar{position:absolute;left:8px;right:8px;bottom:8px;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(20,19,17,.9);border:1px solid var(--ember-dim);border-radius:8px;padding:5px 6px 5px 10px;font-size:13.5px}
 .vbar b{font-weight:400;color:var(--ember)}
+
+/* 부위 파괴 설명 (2026-12-15) */
+.ib .hx{font-size:12px;color:var(--dust)}
+.top .iconbtn.qbtn{padding:4px 9px;font-weight:600;color:var(--bone)}
+.phelp{display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.5}
+.phelp p{margin:0}
+.phelp .lead{background:color-mix(in srgb,var(--ember) 14%,var(--ash-1));border:1px solid color-mix(in srgb,var(--ember) 45%,var(--line));border-radius:8px;padding:7px 10px;font-size:13.5px}
+.phelp .pic{display:flex;justify-content:center}
+.phelp .pic svg{width:100%;max-width:300px;height:auto}
+.phelp .pic text{font-size:9px;fill:var(--bone);font-family:var(--f-ui)}
+.phelp .pic .dim{fill:var(--dust)}
+.phelp .ptab{display:grid;grid-template-columns:auto 1fr;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:13px}
+.phelp .ptab.c3{grid-template-columns:auto 1fr 1fr}
+.phelp .ptab>span{padding:5px 8px;border-top:1px solid var(--line)}
+.phelp .ptab>span.h{border-top:0;color:var(--dust);font-size:12px;background:var(--ash-2)}
+.phelp .ptab>span.pk{color:#e3c56a;white-space:nowrap}
+.phelp .ptab>span.dead{color:var(--blood)}
+.phelp .box{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--ash-2)}
+.phelp .key{color:var(--ember);font-weight:600}
+.phelp .stg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
+.phelp .stg i{font-style:normal;border-radius:5px;padding:2px 8px;border:1px solid var(--line)}
+.phelp .stg i.s0{color:var(--verd)}.phelp .stg i.s1{color:#e3c56a}.phelp .stg i.s2{color:var(--blood)}
+.phelp .note{font-size:13px}
+.helplink{align-self:flex-start;margin-top:4px}
 </style>
 
 <script>
@@ -718,14 +742,14 @@ const EN={
   pat:e=>e.step%2===0?I('guard',0,'몸통을 오므려 단단해진다.',{self:{shield:8},by:'torso'}):I('hex',0,'몸통에서 썩은 즙을 뿜어낸다.',{st:{poison:2},by:'torso'}),
   onDeath:'poison'},
  knight:{n:'재에 먹힌 기사',hp:90,tier:'e',parts:['head','torso','arm','leg'],sil:'knight',art:'knight',pos:HUMAN,posD:{head:[40,7],torso:[44,30],arm:[18,36],leg:[60,86]},headPen:15,fx:{head:'2턴 기절 (투구: 명중 -15%)'},dur:{arm:.45,leg:.25},
-  pat:e=>e.br.arm?I('weak',6,'부러진 팔 대신 몸통으로 들이받는다.',{by:'torso'}):[I('prep',0,'대검을 팔에 걸치고 숨을 고른다.',{by:'arm'}),I('strong',16,'팔로 대검을 내리쳐 당신의 몸통을 노린다.',{tg:'torso',need:'arm',by:'arm'}),I('guard',0,'팔로 대검을 세워 몸을 가린다.',{self:{shield:12},need:'arm',by:'arm'}),I('multi',4,'팔로 대검을 휘몰아 세 번 벤다.',{hits:3,need:'arm',by:'arm'})][e.step%4]},
+  pat:e=>e.br.arm?I('weak',6,'부러진 팔 대신 몸통으로 들이받는다.',{by:'torso'}):[I('prep',0,'대검을 팔에 걸치고 숨을 고른다.',{by:'arm'}),I('strong',16,'팔로 대검을 내리쳐 당신의 몸통을 노린다.',{tg:'torso',need:'arm',by:'arm'}),I('guard',0,'팔로 대검을 세워 몸을 가린다.',{self:{shield:12},need:'arm',by:'arm'}),I('multi',4,'팔로 대검을 휘몰아 연달아 벤다.',{hits:3,need:'arm',by:'arm'})][e.step%4]},
  porter:{n:'시체 짐꾼',hp:80,tier:'e',parts:['torso','arm','pack'],sil:'porter',pos:{torso:[40,50],arm:[18,62],pack:[70,36]},fx:{pack:'보상 장비 +1 (체력은 안 깎임)'},dur:{arm:.3},
   pat:e=>e.br.arm?I('weak',5,'몸통으로 들이받는다.',{by:'torso'}):(e.step%2===0?I('weak',6,'팔로 시체 더미를 휘두른다.',{by:'arm'}):I('strong',15,'팔로 등짐의 시체를 통째로 던진다.',{tg:'torso',need:'arm',by:'arm'}))},
  captain:{n:'망령 원정대장',hp:140,tier:'b',parts:['head','torso','arm','leg'],art:'captain',big:1,pos:{head:[52,12],torso:[52,42],arm:[30,26],leg:[52,82]},regen:1,
   pat:e=>{if(!e.p2){if(e.br.arm)return I('weak',6,'부러진 팔 대신 몸통의 갑옷으로 들이받는다.',{by:'torso'});
     return [I('weak',6,'팔로 녹슨 대검을 낮게 휘두른다.',{by:'arm'}),I('strong',16,'팔로 대검을 높이 들어 당신의 머리를 노린다.',{tg:'head',need:'arm',by:'arm'}),I('guard',0,'찢어진 망토를 몸통에 둘러 몸을 가린다.',{self:{shield:12},by:'torso'})][e.step%3]}
    if(e.br.arm)return e.step%2?I('weak',6,'대검 없이 몸통으로 밀어붙이며 움켜쥐려 한다.',{by:'torso'}):I('prep',0,'투구 없는 머리에서 잿불이 타오른다.',{by:'head'});
-   return [I('prep',0,'투구 없는 머리에서 잿불이 타오른다. 다음 턴이 위험하다.',{by:'head'}),I('multi',5,'팔로 대검을 미친 듯이 세 번 휘두른다.',{hits:3,need:'arm',by:'arm'}),I('strong',18,'팔로 대검을 내리꽂아 당신의 몸통을 노린다.',{tg:'torso',need:'arm',by:'arm'}),I('weak',6,'팔로 대검을 끌며 다가와 벤다.',{by:'arm'})][e.step%4]}},
+   return [I('prep',0,'투구 없는 머리에서 잿불이 타오른다. 다음 턴이 위험하다.',{by:'head'}),I('multi',5,'팔로 대검을 미친 듯이 연달아 휘두른다.',{hits:3,need:'arm',by:'arm'}),I('strong',18,'팔로 대검을 내리꽂아 당신의 몸통을 노린다.',{tg:'torso',need:'arm',by:'arm'}),I('weak',6,'팔로 대검을 끌며 다가와 벤다.',{by:'arm'})][e.step%4]}},
  captainT:{n:'망령 원정대장',hp:999,tier:'b',hidden:1,parts:['head','torso','arm','leg'],art:'captain',big:1,pos:{head:[52,12],torso:[52,42],arm:[30,26],leg:[52,82]},
   pat:e=>I('strong',40,e.step===0?'계단 위에서 대검을 천천히 들어 올린다. 당신의 머리를 노린다.':'금 간 투구 너머로 대검이 다시 떨어진다. 당신의 머리를 노린다.',{tg:'head',fated:1})}
 };
@@ -1860,11 +1884,11 @@ const FX={
     const m=el&&el.querySelector(`.pm[data-k="${e.part}"]`);if(m){m.classList.add('broken');const sp=m.querySelector('span');if(sp)sp.textContent=`${PN[e.part]} 파괴 · ${e.fx}`}
     const chip=document.querySelector(`.part[data-fp="${e.fi}-${e.part}"]`);if(chip){chip.classList.add('broken');cls(chip,'cracked',520)}
     sfx('break');shake(true);spawnFxAt(el,'ward crack',null,{borderColor:'var(--blood)',boxShadow:'0 0 18px var(--blood)'},x,y);
-    banner(`${f.n} · ${PN[e.part]} 파괴`,e.fx);await wait(900)},
+    banner(`${f.n} · ${PN[e.part]} 파괴`,e.fx);queueHelp('foe');await wait(900)},
   seal:async e=>{const ib=document.querySelector(`.ib[data-fi="${e.fi}"]`);
     if(ib&&!ib.classList.contains('sealed')){ib.classList.add('sealed');const st=document.createElement('i');st.className='stamp';st.textContent=e.part?`${PN[e.part]} 파괴 · ${e.why}`:e.why;ib.appendChild(st)}
     if(e.tg)document.querySelectorAll(`.msil [data-mp="${e.tg}"],.mr[data-mr="${e.tg}"]`).forEach(b=>b.classList.remove('tg'));
-    spawnFxAt(meEl(),'float word',`막은 피해 ${e.saved}`,{color:'var(--verd)'},50,12);sfx('block');await wait(700)},
+    spawnFxAt(meEl(),'float word','공격 막음',{color:'var(--verd)'},50,12);sfx('block');await wait(700)},
   scar:async e=>{const el=foeEl(e.fi),[x,y]=ppos(e.fi,e.part);flash('ember');cls(el,'hurt',380);spawnFxAt(el,'slash',null,null,x,y);spawnFxAt(el,'ward crack',null,{borderColor:'var(--ember)',boxShadow:'0 0 18px var(--ember)'},x,y);sfx('crit');shake(false);
     banner(`${PN[e.part]}에 금을 냈다`,'이 상처는 10층에서 다시 만난다');await wait(1300)},
   banner:async e=>{banner(e.b,e.s);sfx('prep');await wait(1000)},
@@ -1885,7 +1909,7 @@ const FX={
     else spawnFxAt(meEl(),'float word','막아냄',{color:'var(--verd)'},50,25);
     if(strong){shake(true);if(e.taken)flash('blood')}
     setMeBar(e.hp,e.max);setMeParts(e.ph);await wait(strong?440:320)},
-  wound:async e=>{vig();sfx('beat');spawnFxAt(meEl(),'float word wnd',`${PN[e.part]} ${e.lvl>1?(e.part==='arm'||e.part==='leg'?'망가짐':'파괴'):'부상'}`,{color:'var(--blood)'},50,10);
+  wound:async e=>{vig();sfx('beat');queueHelp('me');spawnFxAt(meEl(),'float word wnd',`${PN[e.part]} ${e.lvl>1?(e.part==='arm'||e.part==='leg'?'망가짐':'파괴'):'부상'}`,{color:'var(--blood)'},50,10);
     document.querySelectorAll(`.msil [data-mp="${e.part}"],.mr[data-mr="${e.part}"]`).forEach(b=>{b.classList.remove('s0','s1','s2');b.classList.add('s'+e.lvl)});const mb=$('#mebox');if(mb)cls(mb,'hurt',380);await wait(620)},
   counter:async e=>{cls(meEl(),'lunge-s',300);sfx('hit');spawnFxAt(foeEl(e.fi),'float',e.v,{color:'var(--verd)'},50,40);await wait(340)},
   kill:async e=>{const el=foeEl(e.fi);cls(el,'dust');sfx('collapse');await wait(800)},
@@ -1957,7 +1981,7 @@ function meSheet(){
   const eye=pros('eye')?`<div class="part"><span class="pn2">${PROS.eye.n}</span><span class="pe2">${PROS.eye.g} · ${PROS.eye.b}</span></div>`:'';
   const chips=stChips(P.st,P.shield||0);
   openSheet(`<div class="foe-head"><span class="foe-name" style="font-size:20.5px">내 몸 상태</span><button class="iconbtn" data-a="close" data-s="cancel">닫기</button></div>
-   <div class="stack mesheet" style="gap:6px">${rows}${eye}</div>${chips?`<div class="mst" style="display:flex;gap:4px;flex-wrap:wrap;font-size:11.5px;margin-top:8px">${chips}</div>`:''}${has('tough')?'<p class="note" style="margin:6px 0 0">질긴 목숨: 부상 벌칙 절반</p>':''}`,true);
+   <div class="stack mesheet" style="gap:6px">${rows}${eye}</div>${chips?`<div class="mst" style="display:flex;gap:4px;flex-wrap:wrap;font-size:11.5px;margin-top:8px">${chips}</div>`:''}${has('tough')?'<p class="note" style="margin:6px 0 0">질긴 목숨: 부상 벌칙 절반</p>':''}<button class="iconbtn helplink" data-a="partHelp" data-v="me">부위 파괴 설명 보기</button>`,true);
 }
 function setMeParts(ph){
   const P=G.run.P,pm=P._pm;if(!pm||!ph)return;
@@ -1979,12 +2003,12 @@ S.combat=()=>{
   const huds=foes.map(f=>`<div class="fhud h${f.idx} ${duo?'duo':''}" data-foe="${f.idx}" style="${f.hp<=0?'opacity:.35':''}"><div class="nm"><span>${f.n}</span><span>${f.hidden?'???':`${Math.max(0,f.hp)}/${f.max}`}</span></div><div class="bar"><i style="width:${f.hidden?100:Math.max(0,f.hp)/f.max*100}%"></i></div><div class="st">${stChips(f.st,f.shield)}${f.skip?'<span class="chip stun">쓰러짐</span>':''}</div></div>`).join('');
   const ints=foes.filter(f=>f.hp>0).slice(0,2).map(f=>{const it=f.it,stn=f.st.stun>0||f.skip;
     const k=stn?'weak':it.k;const lab=stn?'○ 행동 불가':{strong:'▲ 강공',weak:'△ 약공',prep:'◇ 준비',multi:'≡ 연타',hex:'✶ 주술',guard:'▣ 방어'}[it.k];
-    let nx='';if((has('read')||pros('eye'))&&!stn){const tmp=Object.assign({},f,{step:f.step+1,sub:f.sub+(it.k==='prep'?1:0)});const n2=intentOf(tmp);nx=`<div class="nx">다음: ${({strong:'강공',weak:'약공',prep:'준비',multi:'연타',hex:'주술',guard:'방어'})[n2.k]} ${n2.dmg?n2.dmg*(n2.hits||1):''}</div>`}
-    return `<div class="ib ${k}" data-fi="${f.idx}"><div class="k">${duo?`<span class="who">${f.n}</span>`:''}<b>${lab}${!stn&&it.dmg?` <span class="num">${it.dmg}${it.hits>1?`×${it.hits}`:''}</span>`:''}</b>${!stn&&it.tg?`<span class="tg">→ 내 ${PN[it.tg]}</span>`:''}${f.sealLab?`<span class="sl">✕ ${f.sealLab} 취소${f.sealPart?` (${PN[f.sealPart]} 파괴)`:''}</span>`:''}</div><div class="t">${stn?(f.skip?'쓰러져 일어나지 못한다.':'기절해 움직이지 못한다.'):partText(it)}</div>${!stn&&it.need&&!f.br[it.need]&&f.parts[it.need]&&!f.hidden?`<div class="cut" data-fi="${f.idx}" data-k="${it.need}">✂ 적 ${jo(PN[it.need],'을')} 부수면 이 ${actName(it)} 취소 · 내구 <span class="num">${f.parts[it.need].dur}</span></div>`:''}${nx}</div>`}).join('');
+    let nx='';if((has('read')||pros('eye'))&&!stn){const tmp=Object.assign({},f,{step:f.step+1,sub:f.sub+(it.k==='prep'?1:0)});const n2=intentOf(tmp);nx=`<div class="nx">다음: ${({strong:'강공',weak:'약공',prep:'준비',multi:'연타',hex:'주술',guard:'방어'})[n2.k]}</div>`}
+    return `<div class="ib ${k}" data-fi="${f.idx}"><div class="k">${duo?`<span class="who">${f.n}</span>`:''}<b>${lab}</b>${!stn&&it.tg?`<span class="tg">→ 내 ${PN[it.tg]}</span>`:''}${f.sealLab?`<span class="sl">✕ ${f.sealLab} 취소${f.sealPart?` (${PN[f.sealPart]} 파괴)`:''}</span>`:''}</div><div class="t">${stn?(f.skip?'쓰러져 일어나지 못한다.':'기절해 움직이지 못한다.'):partText(it)}</div>${!stn&&it.need&&!f.br[it.need]&&f.parts[it.need]&&!f.hidden?`<div class="cut" data-fi="${f.idx}" data-k="${it.need}">✂ 적 ${jo(PN[it.need],'을')} 부수면 이 ${actName(it)} 취소 · 내구 <span class="num">${f.parts[it.need].dur}</span></div>`:''}${nx}</div>`}).join('');
   const h=r.mode==='tut'?tutHint():null;
   const hd=handInner();
   return `
-  ${topBar(boss?'10층 · 계단 위':zoneTitle())}
+  ${topBar(boss?'10층 · 계단 위':zoneTitle(),'<button class="iconbtn qbtn" data-a="partHelp" data-v="foe" aria-label="부위 파괴 설명">?</button>')}
   <section class="stage cbst ${boss?'boss':''} ${danger?'danger':''}" id="stage">
    ${ART.bg?`<img class="bgimg" src="${ART.bg}" alt="">`:''}<div class="floor"></div>
    ${foeHTML}
@@ -2071,7 +2095,7 @@ function foeSheet(fi){
   const rows=Object.keys(f.parts).map(k=>{const p=f.parts[k],br=f.br[k],lock=f.id==='captain'&&k==='head'&&!f.p2;
     return `<div class="part ${br?'broken':''} ${lock?'locked':''}" style="min-height:0"><span class="pn2">${PN[k]}${f.hidden?'':` · 내구 <span class="num">${p.dur}/${p.max}</span>`}${f.regen[k]>0&&br?` · ${f.regen[k]}턴 뒤 재생`:''}</span>${f.hidden?'<span class="pe2">???</span>':`<span class="pbar"><i style="width:${p.dur/p.max*100}%"></i></span><span class="pe2">${br?'파괴됨 · ':lock?'투구: 파괴 불가 · 2페이즈부터':'파괴 시 '}${lock?'':partFx(f,k)}</span>`}</div>`}).join('');
   openSheet(`<div class="foe-head"><span class="foe-name" style="font-size:20.5px">${f.n}</span><button class="iconbtn" data-a="close" data-s="cancel">닫기</button></div>
-   <p class="note" style="margin:0">공격 카드를 위로 밀어 올린 뒤 이 부위 표시에 놓으면 그 부위를 노려요.</p><div class="stack" style="gap:6px">${rows}</div>`,true);
+   <p class="note" style="margin:0">공격 카드를 위로 밀어 올린 뒤 이 부위 표시에 놓으면 그 부위를 노려요.</p><div class="stack" style="gap:6px">${rows}</div><button class="iconbtn helplink" data-a="partHelp" data-v="foe">부위 파괴 설명 보기</button>`,true);
 }
 function cardSheet(id){
   const r=G.run,s=SK[id],P=r.P,cd=P.cd[id]||0,ff=focusFoe(),ok=canUse(id,ff),m=cardMode(id);
@@ -2524,6 +2548,71 @@ S.legacy=()=>{const g=G.ui.gain||0;return `<div class="center"><div class="tale 
  <button class="btn main" data-a="hub" data-s="confirm">막사로</button></div>`};
 function finishTutorial(){const r=G.run;if(!r.replay)G.meta.tutLast='legacy';let gain=0;if(!r.replay&&!G.meta.tutorialDone){gain=30+r.kills*5+(r.flags.bury?10:0);G.meta.records+=gain}G.meta.tutorialDone=true;G.run=null;go('legacy',{gain})}
 
+
+/* ════════ 부위 파괴 설명 (2026-12-15 user "처음보는 사람도 알기쉬운 시스템 설명") ════════ */
+const HELP_FOE_SVG=`<svg viewBox="0 0 300 150" aria-hidden="true">
+ <circle cx="78" cy="30" r="13" fill="var(--ash-2)" stroke="var(--line)"/>
+ <rect x="61" y="46" width="34" height="44" rx="5" fill="var(--ash-2)" stroke="var(--line)"/>
+ <rect x="45" y="47" width="12" height="40" rx="5" fill="var(--ash-2)" stroke="var(--line)"/>
+ <rect x="99" y="47" width="12" height="40" rx="5" fill="var(--ash-2)" stroke="var(--ember)"/>
+ <rect x="63" y="93" width="13" height="46" rx="5" fill="var(--ash-2)" stroke="var(--line)"/><rect x="80" y="93" width="13" height="46" rx="5" fill="var(--ash-2)" stroke="var(--line)"/>
+ <g><rect x="150" y="14" width="120" height="22" rx="4" fill="var(--ash-1)" stroke="var(--line)"/><text x="157" y="25">머리 · 즉사</text><rect x="157" y="29" width="106" height="3" fill="var(--line)"/><rect x="157" y="29" width="106" height="3" fill="var(--dust)"/></g>
+ <line x1="92" y1="30" x2="150" y2="25" stroke="var(--line)"/>
+ <g><rect x="150" y="48" width="120" height="22" rx="4" fill="var(--ash-1)" stroke="var(--ember)"/><text x="157" y="59">✂ 팔 · 강공 봉인</text><rect x="157" y="63" width="106" height="3" fill="var(--line)"/><rect x="157" y="63" width="30" height="3" fill="var(--ember)"/></g>
+ <line x1="111" y1="62" x2="150" y2="59" stroke="var(--ember)"/>
+ <text x="150" y="88" class="dim">딱지 = 부위 이름 · 부수면 생기는 일</text>
+ <text x="150" y="102" class="dim">딱지 밑 막대 = 그 부위 내구도</text>
+ <text x="150" y="116" class="dim">막대가 0이 되면 부위 파괴</text>
+ <text x="150" y="132" fill="var(--ember)" style="fill:var(--ember)">✂ = 그 부위로 공격 준비 중</text>
+</svg>`;
+const HELP_ME_SVG=`<svg viewBox="0 0 300 150" aria-hidden="true">
+ <circle cx="78" cy="26" r="13" fill="color-mix(in srgb,var(--blood) 35%,var(--ash-2))" stroke="var(--blood)"/>
+ <rect x="61" y="42" width="34" height="48" rx="5" fill="color-mix(in srgb,var(--blood) 35%,var(--ash-2))" stroke="var(--blood)"/>
+ <rect x="45" y="43" width="12" height="42" rx="5" fill="var(--ash-2)" stroke="var(--line)"/><rect x="99" y="43" width="12" height="42" rx="5" fill="var(--ash-2)" stroke="var(--line)"/>
+ <rect x="63" y="93" width="13" height="48" rx="5" fill="var(--ash-2)" stroke="var(--line)"/><rect x="80" y="93" width="13" height="48" rx="5" fill="var(--ash-2)" stroke="var(--line)"/>
+ <text x="150" y="26">머리 20% <tspan fill="var(--blood)" style="fill:var(--blood)">· 0이면 죽음</tspan></text>
+ <text x="150" y="48">몸통 40% <tspan fill="var(--blood)" style="fill:var(--blood)">· 0이면 죽음</tspan></text>
+ <text x="150" y="70">팔 20% <tspan class="dim">· 0이면 망가짐</tspan></text>
+ <text x="150" y="92">다리 20% <tspan class="dim">· 0이면 망가짐</tspan></text>
+ <text x="150" y="118" class="dim">최대 체력을 네 칸에</text>
+ <text x="150" y="131" class="dim">나눠 담은 것</text>
+</svg>`;
+function partHelpHTML(tab,first){
+  const r=G.run,inRun=!!(r&&r.P);
+  let pmLine='';
+  if(inRun){try{const pm=r.P._pm||partMaxes(stats().maxhp);pmLine=` 지금은 머리 <span class="num">${pm.head}</span> · 몸통 <span class="num">${pm.torso}</span> · 팔 <span class="num">${pm.arm}</span> · 다리 <span class="num">${pm.leg}</span>이에요.`}catch(e){}}
+  const lead=first?`<p class="lead">${first==='me'?'처음으로 내 몸이 다쳤어요.':'처음으로 부위가 부서졌어요.'} 부위 파괴는 이렇게 돌아가요. 전투 화면 위 <b>?</b> 버튼으로 언제든 다시 볼 수 있어요.</p>`:'';
+  const tabs=`<div class="tabs"><button class="${tab==='foe'?'on':''}" data-a="partHelp" data-v="foe" data-s="select">적 부위 부수기</button><button class="${tab==='me'?'on':''}" data-a="partHelp" data-v="me" data-s="select">내 몸 지키기</button></div>`;
+  const foe=`<div class="pic">${HELP_FOE_SVG}</div>
+   <p>적은 <b>머리·몸통·팔·다리</b>마다 따로 <b>내구도</b>가 있어요. 공격 카드를 위로 밀어 올려 딱지에 놓으면 적 체력과 그 부위 내구도가 <b>같이</b> 깎여요. 내구도가 0이 되면 그 부위가 부서져요.</p>
+   <p>바퀴에 구멍이 나면 차가 서듯, 부위를 부수면 적이 그 부위로 하던 일을 못 해요.</p>
+   <div class="ptab"><span class="h">부위</span><span class="h">부수면 (보통 적 기준)</span>
+    <span class="pk">머리</span><span>보통 적은 바로 쓰러져요. 정예·보스는 2턴 기절. 대신 맞히기 어려워요.</span>
+    <span class="pk">몸통</span><span>그 뒤로 받는 피해 +30%</span>
+    <span class="pk">팔</span><span>강공·연타를 못 해요</span>
+    <span class="pk">다리</span><span>1턴 쓰러지고, 더는 피하지 못해요</span></div>
+   <p class="note">적마다 결과가 다를 수 있어요. 그 적의 결과는 딱지와, 적을 눌러 여는 창에 적혀 있어요.</p>
+   <div class="box"><span class="key">✂ 표시</span>는 적이 지금 그 부위로 공격을 준비하는 곳이에요. 적이 움직이기 전에 그 부위를 부수면 준비한 공격이 <b>취소</b>돼요. 칼 든 팔을 부러뜨리면 칼을 못 휘두르는 셈이에요.</div>
+   <p class="note">공격이 빗나가면 <b>스침</b>이에요. 몸에 절반만 들어가고 부위 내구도는 안 깎여요.</p>`;
+  const me=`<div class="pic">${HELP_ME_SVG}</div>
+   <p>내 체력은 <b>머리·몸통·팔·다리</b> 네 칸에 나눠 담겨 있어요. 머리 20% · 몸통 40% · 팔 20% · 다리 20%예요.${pmLine}</p>
+   <p>적 예고에 <b>→ 내 머리</b>처럼 부위가 적혀 있으면 그 부위로 바로 들어가요. 오른쪽 아래 내 몸 그림에서 그 부위가 빨갛게 빛나요. 부위가 없으면 몸통에 절반, 팔·다리에 4분의 1씩 나눠 맞아요.</p>
+   <div class="stg"><i class="s0">건강</i>→<i class="s1">부상 (그 부위 절반 아래)</i>→<i class="s2">0 (파괴·망가짐)</i></div>
+   <div class="ptab c3"><span class="h">부위</span><span class="h">부상</span><span class="h">0이 되면</span>
+    <span class="pk">머리</span><span>정신력 -3, 가끔 행동 실패</span><span class="dead">죽어요</span>
+    <span class="pk">몸통</span><span>벌칙 없음</span><span class="dead">죽어요</span>
+    <span class="pk">팔</span><span>공격 -30%</span><span>망가짐: 공격 -50%</span>
+    <span class="pk">다리</span><span>회피 0</span><span>망가짐: 회피 0, 층마다 체력 -5%</span></div>
+   <div class="box"><b>버티기</b>: 머리나 몸통을 노린 공격에 한 방에 0이 될 만큼 맞아도, 그 부위가 절반 넘게 남아 있었다면 1을 남기고 버텨요. 대신 <b>위독</b>이 돼요. 절반 넘게 회복하기 전에 그 부위를 또 맞으면 끝이에요. 금 간 유리컵처럼 한 번은 버티지만 두 번째엔 깨져요.</div>
+   <p class="note">망가진 팔·다리는 원정이 끝날 때까지 안 돌아와요. 그쪽으로 오는 피해는 70%가 몸통으로 넘어가요. 휴식처·상점·이벤트에서 의수를 달면 벌칙이 사라지는 대신 다른 약점이 생겨요.</p>`;
+  return `<div class="foe-head"><span class="foe-name" style="font-size:20.5px">부위 파괴 설명</span><button class="iconbtn" data-a="close" data-s="cancel">닫기</button></div>
+   <div class="phelp">${lead}${tabs}${tab==='me'?me:foe}</div>`;
+}
+function partHelpSheet(tab,first){tab=tab==='me'?'me':'foe';openSheet(partHelpHTML(tab,first));const sh=$('#sheet');if(sh)sh.scrollTop=0}
+function helpSeen(k){return !!(G.meta.help&&G.meta.help[k])}
+function queueHelp(k){if(!G||!G.meta||helpSeen(k)||(G.ui.helpQ&&G.ui.helpQ!==k))return;G.ui.helpQ=k}
+function helpAuto(){const k=G.ui.helpQ;if(!k||G.screen!=='combat'||G.ui.busy)return;const sh=$('#sheet');if(sh&&!sh.hidden)return;
+  G.ui.helpQ=null;G.meta.help=Object.assign({},G.meta.help,{[k]:1});save();partHelpSheet(k,k)}
 /* ════════ 시트 ════════ */
 function openSheet(html,compact){const s=$('#sheet');s.innerHTML=html;s.style.maxHeight=compact?'58%':'85%';s.hidden=false;$('#veil').hidden=false}
 function closeSheet(){$('#sheet').hidden=true;$('#veil').hidden=true;const st=$('#stage');if(st)st.classList.remove('picking')}
@@ -2674,6 +2763,7 @@ document.addEventListener('click',e=>{
     case 'abandon':closeSheet();endRunScreen(false,'abandon');break;
     case 'bag':bagSheet();break;
     case 'meinfo':if(!G.ui.busy)meSheet();break;
+    case 'partHelp':if(!G.ui.busy)partHelpSheet(d.v||'foe');break;
     case 'settings':G.ui.reset=false;settingsSheet();break;
     case 'replay':startTutorial(true);break;
     case 'reset':if(G.ui.reset){const o=G.meta.opt;G=fresh();G.meta.opt=o;save();closeSheet();render()}else{G.ui.reset=true;settingsSheet()}break;
@@ -2712,7 +2802,7 @@ function render(){
   const _rl=$('#screen .rlist'),_rlTop=_rl?_rl.scrollTop:0,_rlScr=G.screen;
   try{$('#screen').innerHTML=(S[G.screen]||S.title)()}catch(err){console.error(err);G.screen='title';$('#screen').innerHTML=S.title()}
   rlistFit(_rlScr===G.screen?_rlTop:0);
-  $('#screen').classList.toggle('cbscr',G.screen==='combat');if(G.screen==='combat'){layoutStage();fitMst()}
+  $('#screen').classList.toggle('cbscr',G.screen==='combat');if(G.screen==='combat'){layoutStage();fitMst();if(G.ui.helpQ)setTimeout(helpAuto,450)}
   music(sceneMusic());
 }
 function rlistFit(top){const l=$('#screen .rlist');if(!l)return;const m=$('#screen .rmore');
