@@ -218,7 +218,7 @@ body.dot .hurt{animation:dhurt .36s steps(3,end)}
 .pick .pe{font-size:13px;color:var(--dust)}
 .pick .pd{text-align:right;font-size:14px}
 .pick:disabled{opacity:.4}
-.svq{display:flex;flex-direction:column;gap:6px;font-size:15.5px}.svq input,.svq textarea{width:100%;background:var(--ash-2);color:var(--bone,#ddd);border:1px solid var(--line);border-radius:6px;padding:9px;font-size:14.5px;font-family:inherit}.svrow{display:flex;gap:6px;flex-wrap:wrap}.svrow .iconbtn{min-width:52px;font-size:15.5px}.svrow .iconbtn.on{border-color:var(--ember);color:var(--bone,#ddd);background:color-mix(in srgb,var(--ember) 30%,transparent);font-weight:700;box-shadow:0 0 0 1px var(--ember)}.svq input,.svq textarea{box-sizing:border-box;font-size:16px}
+.svq{display:flex;flex-direction:column;gap:6px;font-size:15.5px}.svq input,.svq textarea{width:100%;background:var(--ash-2);color:var(--bone,#ddd);border:1px solid var(--line);border-radius:6px;padding:9px;font-size:14.5px;font-family:inherit}.svrow{display:flex;gap:6px;flex-wrap:wrap}.svrow .iconbtn{min-width:52px;font-size:15.5px}.alpha-tip{box-sizing:border-box;width:min(320px,100%);display:flex;flex-direction:column;gap:3px;text-align:left;font-size:13.5px;line-height:1.5;color:var(--bone,#ddd);background:color-mix(in srgb,var(--ember) 12%,var(--ash-1));border:1px solid var(--ember-dim);border-radius:8px;padding:8px 12px}.alpha-tip b{color:var(--ember);font-weight:700}.center.title{min-height:0;overflow-y:auto;overflow-x:hidden;justify-content:safe center;gap:16px;padding-bottom:30px}@media (max-height:640px){.title .spire{width:44px;height:92px}.title h1{font-size:44px}}.svrow .iconbtn.on{border-color:var(--ember);color:var(--bone,#ddd);background:color-mix(in srgb,var(--ember) 30%,transparent);font-weight:700;box-shadow:0 0 0 1px var(--ember)}.svq input,.svq textarea{box-sizing:border-box;font-size:16px}
 .check{display:flex;gap:10px;align-items:center;font-size:16px;border:1px solid var(--line);border-radius:7px;padding:11px 12px;background:var(--ash-2)}
 .check input{width:18px;height:18px;accent-color:var(--ember)}
 
@@ -2375,6 +2375,7 @@ function tutHint(){
 /* ════════ 화면들 ════════ */
 function spireSvg(){return `<svg class="spire" viewBox="0 0 72 150" aria-hidden="true"><path d="M36 4 L46 60 L42 60 L50 146 L22 146 L30 60 L26 60 Z" fill="var(--ash-2)" stroke="var(--line)"/><circle cx="36" cy="22" r="3" fill="var(--ember)"><animate attributeName="opacity" values="1;.35;1" dur="3.2s" repeatCount="indefinite"/></circle></svg>`}
 S.title=()=>`<div class="center title">${spireSvg()}<div class="stack" style="gap:8px"><h1 class="h-display">잿빛 첨탑</h1><div class="sub">삼백 년째, 재가 그치지 않는다</div></div>
+ <div class="alpha-tip"><b>알파 시험판 안내</b><span>· 튜토리얼은 건너뛸 수 있어요. '원정 시작' 다음 화면에서 '튜토리얼 건너뛰기'를 누르세요.</span><span>· 아직 알파 버전이라, 원정대원은 '재의 파수꾼', 각인은 '철벽'으로 해 보시길 권해요.</span></div>
  <div class="stack" style="width:min(280px,100%)">${G.meta.tutorialDone?`<button class="btn main" data-a="hub">막사로</button>${G.run&&G.run.mode==='main'&&G.run.phase!=='end'?`<button class="btn" data-a="resume">원정 이어하기 · ${G.run.floor}층</button>`:''}`:`<button class="btn main" data-a="prologue">원정 시작</button>`}</div>
  <div class="note">시제품 · 튜토리얼 + 1구역 (1~10층)</div></div>`;
 S.prologue=()=>`<div class="center"><div class="tale fade-in"><div class="eyebrow">기사단 원정 기록 · 제 312차</div>
