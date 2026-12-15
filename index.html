@@ -969,7 +969,7 @@ function copyText(t){const done=()=>toast('기록을 복사했어요. 메신저�
   try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fb);return}}catch(e){}fb()}
 /* ════════ 지인 시험: 설문과 기록 보내기 (깃허브판) ════════ */
 // 구글 시트 앱스 스크립트 웹 앱 주소. 비어 있으면 보내기 대신 복사로 대신합니다.
-const SEND_URL='';
+const SEND_URL='https://script.google.com/macros/s/AKfycbwqcUXjxi4qTC40-OYaHwHd-Bszs_B384E_WtGrqHhw6ZW5Gw-oyXlbazysdd43PZCJ/exec';
 function runMinutes(r){return r&&r.started?Math.max(1,Math.round((Date.now()-r.started)/60000)):''}
 function deviceInfo(){try{return `${screen.width}x${screen.height} @${window.devicePixelRatio||1} · ${navigator.userAgent}`.slice(0,400)}catch(e){return ''}}
 function makeSendRec(r,victory,how){const t=T();return {ch:CH[r.ch].n,imp:IMP[r.imp].n,fate:FATE[r.fate].n,fate2:r.fate2?FATE2[r.fate2].n:'',
