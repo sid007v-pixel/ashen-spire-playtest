@@ -2052,7 +2052,7 @@ function layoutStage(){
   if(!dot){st.style.removeProperty('--d');if(bg)bg.removeAttribute('style');
     if(hero){const im=hero.querySelector('img'),asp=im&&im.naturalWidth?im.naturalWidth/im.naturalHeight:.7;const h=Math.min(H*.76,W*.46/asp);hero.style.height=h+'px';hero.style.bottom=-(h*CROP)+'px';
       if(im&&!im.naturalWidth)im.addEventListener('load',()=>layoutStage(),{once:true})}
-    foes.forEach(f=>{const z=+f.dataset.size||1;f.style.height=z!==1?(f.classList.contains('duo')?43:50)*z+'%':''});return}
+    foes.forEach(f=>{const z=+f.dataset.size||1;f.style.height=z!==1?(f.classList.contains('duo')?43:50)*z+'%':''});placeDuo(st,foes,null);return}
   let k=Math.max(1,Math.floor(H*dpr/200));if(270*k<W*dpr)k=Math.ceil(W*dpr/270);
   const sd=k/dpr;st.style.setProperty('--d',sd+'px');
   if(bg)Object.assign(bg.style,{width:270*sd+'px',height:200*sd+'px',left:Math.round((W-270*sd)/2*dpr)/dpr+'px',bottom:'0px',top:'auto',right:'auto'});
@@ -2067,7 +2067,31 @@ function layoutStage(){
   foes.forEach(f=>{const z=+f.dataset.size||1,a=f.dataset.art;
     const q=f.classList.contains('big')?fitQ(a,W*.9,H*.78,k*2):Math.max(1,Math.min(qE,fitQ(a,W*(duo?.5:.85),H*.9,k*2)));
     f.style.height=rows(a)*q/dpr*(DOTN[a]?1:z)+'px'});
+  placeDuo(st,foes,{k,dpr,fitQ,rows,qE});
   if(st.querySelector('canvas.emb'))embStart();
+}
+/* 12/16 user: 적이 둘이면 예고 상자·전투 기록·이름 칸·내 캐릭터·내 몸 상자에 가리지 않고 서로도 안 겹치게.
+   빈 자리를 재서 왼쪽 적은 예고 상자 아래~내 캐릭터 머리 위, 오른쪽 적은 이름 칸 아래~내 몸 상자 위에 둠. 두 적은 같은 배율 */
+function placeDuo(st,foes,dd){
+  if(foes.length<2||foes.some(f=>f.classList.contains('big')))return;
+  const W=st.clientWidth,H=st.clientHeight,sr=st.getBoundingClientRect(),G6=6;
+  const rb=el=>{if(!el)return null;const q=el.getBoundingClientRect();return q.height?{t:q.top-sr.top,b:q.bottom-sr.top}:null};
+  const ib=rb(st.querySelector('.ibox')),me=rb(st.querySelector('.mebox')),he=rb(st.querySelector('#heroFig'));
+  const hudB=Math.max(0,...[...st.querySelectorAll('.fhud')].map(rb).filter(Boolean).map(x=>x.b));
+  const mid=W*.5;
+  const t0=(ib?ib.b:0)+G6,t1=hudB+G6;
+  let b0=he?he.t+H*.03:H*.7;if(b0-t0<H*.3)b0=Math.min(H*.97,t0+H*.3); /* 자리가 너무 좁으면 발끝만 내 캐릭터 뒤로 */
+  let b1=me?me.t-G6:H*.8;if(b1-t1<H*.3)b1=Math.min(H*.97,t1+H*.3);
+  const reg=[{l:W*.02,r:mid-G6/2,t:t0,b:b0},{l:mid+G6/2,r:W*.98,t:t1,b:b1}];
+  const fs=foes.slice(0,2);
+  if(dd){const q=Math.max(1,Math.min(dd.qE,...fs.map((f,i)=>{const g=reg[i];return dd.fitQ(f.dataset.art,g.r-g.l,g.b-g.t,dd.k*2)})));
+    fs.forEach(f=>{const a=f.dataset.art;f.style.height=dd.rows(a)*q/dd.dpr*(DOTN[a]?1:(+f.dataset.size||1))+'px'})}
+  else{const sz=fs.map(f=>{const q=f.getBoundingClientRect();return [q.width||1,q.height||1]});
+    const k=Math.min(...fs.map((f,i)=>{const g=reg[i];return Math.min((g.r-g.l)/sz[i][0],(g.b-g.t)/sz[i][1])}));
+    fs.forEach((f,i)=>{f.style.height=sz[i][1]*k+'px'})}
+  fs.forEach((f,i)=>{const g=reg[i],w=f.getBoundingClientRect().width||((g.r-g.l)*.6);
+    const cx=Math.min(g.r-w/2,Math.max(g.l+w/2,(g.l+g.r)/2));
+    Object.assign(f.style,{right:Math.max(0,W-cx-w/2)+'px',bottom:Math.max(0,H-g.b)+'px'})});
 }
 addEventListener('resize',()=>{if(G.screen==='combat'){layoutStage();fitMst()}});
 const EMB_HOT=[65,27,3,75,27,3,65,28,3,73,28,3,74,28,3,75,28,3,65,29,3,66,29,3,72,29,3,73,29,4,74,29,4,75,29,3,65,30,3,66,30,4,67,30,3,72,30,3,73,30,4,74,30,4,75,30,3,65,31,3,66,31,4,67,31,3,72,31,3,73,31,4,74,31,3,66,32,3,67,32,3,72,32,5,73,32,3,74,32,3,63,33,5,72,33,5,64,34,5,70,36,5,41,54,4,40,55,4,41,55,4,63,70,4,64,70,4,65,70,4,79,71,3,79,72,3,76,76,3,77,76,3,75,77,3,76,77,4,77,77,4,78,77,3,75,78,3,76,78,4,77,78,3,74,79,3,75,79,4,76,79,3,74,80,3,75,80,4,76,80,3,74,81,3,75,81,3,76,81,3,76,85,4,77,85,4,78,85,4,102,97,3,103,97,3,53,101,3,87,101,3,52,102,3,87,102,3,88,102,3,87,103,3,88,103,3,89,103,3,86,104,4,86,105,4,86,106,4,97,136,3,98,136,3,98,138,3,98,139,3];
