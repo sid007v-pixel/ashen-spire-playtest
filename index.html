@@ -1189,7 +1189,10 @@ function intentOf(f){
 }
 function startCombat(group,kind){
   const r=G.run;
-  if(r.flags.rainCamp){group=group.concat(['rat']);r.flags.rainCamp=0}
+  /* 12/16 user: 보스전에는 보스만 (쌍둥이 보스가 생기면 보스끼리만). '잿비 피하기' 쥐떼는 다음 일반 전투로 미룸 */
+  const bossFight=kind==='boss'||group.some(id=>EN[id]&&EN[id].tier==='b');
+  if(bossFight){const bs=group.filter(id=>EN[id]&&EN[id].tier==='b');if(bs.length)group=bs}
+  else if(r.flags.rainCamp){group=group.concat(['rat']);r.flags.rainCamp=0}
   r.foes=group.slice(0,2).map((id,i)=>spawn(id,i));
   r.kind=kind;r.log=[];r.turn=0;r.P.shield=0;r.P.fl={};r.P.st={};r.P.cd={};r.combatBonus=false;
   const S=stats();
@@ -1680,7 +1683,7 @@ const EV={
   {l:'가방을 뒤진다',d:'장비 하나. 30% 확률로 재의 형상이 덮친다',fx:r=>{const g=makeGear(null,gradeRoll());r.gear[g.slot]=g;if(R()<30){r.pend=['husk'];return `${g.n}을 챙기는 순간, 등 뒤에서 재가 일어선다.`}return `${g.n}을 챙겼다.`}},
   {l:'재를 덮어 준다',d:'원정 기록 +10',fx:r=>{r.flags.rec=(r.flags.rec||0)+10;return '손으로 재를 끌어모아 그를 덮었다. 누군가는 당신에게도 이렇게 해 줄까.'}}]},
  rain:{t:'잿비 피하기',p:'천장 틈으로 잿가루가 비처럼 쏟아진다. 옆에 무너진 동굴 입구가 보인다.',o:[
-  {l:'동굴에서 쉰다',d:'체력 15% 회복. 다음 전투에 적 하나 추가',fx:r=>{healP(stats().maxhp*.15);r.flags.rainCamp=1;return '잠시 숨을 돌렸다. 동굴 안쪽에서 무언가 바스락거린다.'}},
+  {l:'동굴에서 쉰다',d:'체력 15% 회복. 다음 일반 전투에 적 하나 추가',fx:r=>{healP(stats().maxhp*.15);r.flags.rainCamp=1;return '잠시 숨을 돌렸다. 동굴 안쪽에서 무언가 바스락거린다.'}},
   {l:'강행한다',d:'아무 일 없음',fx:()=> '재를 뒤집어쓴 채 계단을 오른다.'}]},
  herald:{t:'정화 기사단 전령',p:'기사단 문장을 단 전령이 숨을 헐떡이며 다가온다. "정예 하나만 처치해 주시오."',o:[
   {l:'의뢰를 받는다',d:'다음 정예를 쓰러뜨리면 연금 장비',fx:r=>{r.flags.quest=1;return '전령이 고개를 숙인다. "기사단이 기억할 것이오."'}},
