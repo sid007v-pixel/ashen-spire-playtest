@@ -2263,7 +2263,7 @@ function vatsLabel(f,k,id){
   const d=dmgC&&!hid&&!br&&!lock?dmgCalc(f,id,false)*(s.hits||1):null;
   const kc=!br&&!hid&&f.it&&f.it.need===k;
   const l2=br?'파괴됨':lock?'투구':hid?'??':`${Math.max(0,p.dur)}/${p.max}${d!=null&&d>=p.dur?' <b class="vx">파괴!</b>':''}`;
-  return `<div class="vt ${br||lock?'off':''} ${kc?'key':''}"><div class="vl"></div><div class="vb"><div class="v1">${kc?'✂ ':''}${PN[k]}${hit!=null?` <b class="vh">${hit}%</b>`:''}</div><div class="v2">${l2}</div>${!br&&!lock&&!hid?`<div class="v3">부수면: ${partFx(f,k)}</div>`:''}</div></div>`;
+  return `<div class="vt ${br||lock?'off':''} ${kc?'key':''}"><div class="vl"></div><div class="vb"><div class="v1">${kc?'✂ ':''}${PN[k]}${hit!=null?` <b class="vh">${hit}%</b>`:''}</div><div class="v2">${l2}</div></div></div>`;
 }
 function vatsOn(id){
   const st=$('#stage');if(!st)return;const al=alive();
@@ -2607,11 +2607,11 @@ const HELP_FOE_SVG=`<svg viewBox="0 0 300 150" aria-hidden="true">
  <rect x="45" y="47" width="12" height="40" rx="5" fill="var(--ash-2)" stroke="var(--line)"/>
  <rect x="99" y="47" width="12" height="40" rx="5" fill="var(--ash-2)" stroke="var(--ember)"/>
  <rect x="63" y="93" width="13" height="46" rx="5" fill="var(--ash-2)" stroke="var(--line)"/><rect x="80" y="93" width="13" height="46" rx="5" fill="var(--ash-2)" stroke="var(--line)"/>
- <g><rect x="150" y="14" width="120" height="22" rx="4" fill="var(--ash-1)" stroke="var(--line)"/><text x="157" y="25">머리 · 즉사</text><rect x="157" y="29" width="106" height="3" fill="var(--line)"/><rect x="157" y="29" width="106" height="3" fill="var(--dust)"/></g>
+ <g><rect x="150" y="14" width="120" height="22" rx="4" fill="var(--ash-1)" stroke="var(--line)"/><text x="157" y="25">머리 70% · 18/18</text><rect x="157" y="29" width="106" height="3" fill="var(--line)"/><rect x="157" y="29" width="106" height="3" fill="var(--dust)"/></g>
  <line x1="92" y1="30" x2="150" y2="25" stroke="var(--line)"/>
- <g><rect x="150" y="48" width="120" height="22" rx="4" fill="var(--ash-1)" stroke="var(--ember)"/><text x="157" y="59">✂ 팔 · 강공 봉인</text><rect x="157" y="63" width="106" height="3" fill="var(--line)"/><rect x="157" y="63" width="30" height="3" fill="var(--ember)"/></g>
+ <g><rect x="150" y="48" width="120" height="22" rx="4" fill="var(--ash-1)" stroke="var(--ember)"/><text x="157" y="59">✂ 팔 80% · 8/14</text><rect x="157" y="63" width="106" height="3" fill="var(--line)"/><rect x="157" y="63" width="30" height="3" fill="var(--ember)"/></g>
  <line x1="111" y1="62" x2="150" y2="59" stroke="var(--ember)"/>
- <text x="150" y="88" class="dim">딱지 = 부위 이름 · 부수면 생기는 일</text>
+ <text x="150" y="88" class="dim">딱지 = 부위 · 명중률 · 내구도</text>
  <text x="150" y="102" class="dim">딱지 밑 막대 = 그 부위 내구도</text>
  <text x="150" y="116" class="dim">막대가 0이 되면 부위 파괴</text>
  <text x="150" y="132" fill="var(--ember)" style="fill:var(--ember)">✂ = 그 부위로 공격 준비 중</text>
@@ -2628,6 +2628,9 @@ const HELP_ME_SVG=`<svg viewBox="0 0 300 150" aria-hidden="true">
  <text x="150" y="118" class="dim">최대 체력을 네 칸에</text>
  <text x="150" y="131" class="dim">나눠 담은 것</text>
 </svg>`;
+function foeFxList(){const rows=[];for(const id in EN){const d=EN[id];if(!d||d.hidden||!d.fx)continue;for(const k in d.fx)rows.push(`<span class="pk">${d.n}</span><span>${PN[k]}: ${d.fx[k]}</span>`)}
+  if(EN.captain)rows.push(`<span class="pk">${EN.captain.n}</span><span>머리: 투구가 막아 2페이즈부터 부술 수 있어요</span>`);
+  return rows.length?`<div class="ptab"><span class="h">적</span><span class="h">다르게 되는 부위</span>${rows.join('')}</div>`:''}
 function partHelpHTML(tab,first){
   const r=G.run,inRun=!!(r&&r.P);
   let pmLine='';
@@ -2642,7 +2645,8 @@ function partHelpHTML(tab,first){
     <span class="pk">몸통</span><span>그 뒤로 받는 피해 +30%</span>
     <span class="pk">팔</span><span>강공·연타를 못 해요</span>
     <span class="pk">다리</span><span>1턴 쓰러지고, 더는 피하지 못해요</span></div>
-   <p class="note">적마다 결과가 다를 수 있어요. 그 적의 결과는 딱지와, 적을 눌러 여는 창에 적혀 있어요.</p>
+   <p class="note">적마다 결과가 다를 수 있어요. 조준할 때 고른 부위의 결과는 아래 설명 칸에 나오고, 적을 눌러 여는 창에도 적혀 있어요.</p>
+   ${foeFxList()}
    <div class="box"><span class="key">✂ 표시</span>는 적이 지금 그 부위로 공격을 준비하는 곳이에요. 적이 움직이기 전에 그 부위를 부수면 준비한 공격이 <b>취소</b>돼요. 칼 든 팔을 부러뜨리면 칼을 못 휘두르는 셈이에요.</div>
    <p class="note">공격이 빗나가면 <b>스침</b>이에요. 몸에 절반만 들어가고 부위 내구도는 안 깎여요.</p>`;
   const me=`<div class="pic">${HELP_ME_SVG}</div>
@@ -2729,6 +2733,7 @@ function settingsSheet(){
    <label class="check"><input type="checkbox" id="opt-prostest" ${o.prostest?'checked':''}>의수 시험: 새 원정을 팔·다리 망가지고 머리 다친 채 시작 (2층에 휴식처)</label>
    <div class="speedrow"><span>전투 속도</span>${[[1,'보통'],[2,'빠름'],[3,'아주 빠름']].map(([v,n])=>`<button class="iconbtn ${(o.speed||1)===v?'on':''}" data-a="speed" data-v="${v}">${n}</button>`).join('')}</div>
    <p class="note" style="margin:0">지금 소리는 임시로 코드로 만든 소리예요. 실제 음원이 정해지면 바뀝니다.</p>
+   <div class="speedrow"><span>도움말</span><button class="iconbtn" data-a="partHelp" data-v="foe">부위 파괴 효과 (적)</button><button class="iconbtn" data-a="partHelp" data-v="me">내 몸</button></div>
    ${G.meta.lastSend?`<button class="btn ghost" data-a="survey">지난 원정 설문·기록 보내기${G.meta.lastSend.sent?' (보냄)':''}</button>`:''}${G.meta.lastTrail?'<button class="btn ghost" data-a="copyTrail">지난 원정 기록 복사</button>':''}
    <button class="btn" data-a="replay">튜토리얼 다시 하기</button>
    ${G.run&&G.run.mode==='main'&&G.run.phase!=='end'?'<button class="btn ghost" data-a="abandon">이번 원정 포기하고 기록 남기기</button>':''}
