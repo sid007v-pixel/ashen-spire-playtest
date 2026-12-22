@@ -8,24 +8,24 @@ const SK = {
   strike: { n: '방패 치기', c: '공격', m: 1, cd: 0, aim: true, pose: 'hit', d: '부위 하나를 친다.' },
   guard: { n: '방패 들기', c: '수비', blk: 1, cd: 0, d: '방어력만큼 보호막. 연달아 쓰면 약해진다.' },
   wall: { n: '성벽 세우기', c: '수비', blk: 2, cd: 4, rampart: 1, d: '큰 보호막. 턴이 끝날 때 남은 보호막의 절반만큼 적을 친다.' },
-  execute: { n: '처형', c: '공격', m: 3, cd: 4, aim: 'head', sure: 1, need: '적 체력 60% 이하', nd: '체력 60%↓', ok: (R, B, e) => e.hp <= e.max * .6, pose: 'hit', d: '체력 60% 이하인 적의 머리를 반드시 맞힌다.' },
+  execute: { n: '처형', c: '공격', m: 3, cd: 4, aim: 'head', sure: 1, need: '적 체력 60% 이하', nd: '체력 60%↓', ok: (R, B, e) => e.hp <= e.max * .6, pose: 'hit', d: '적의 머리를 반드시 맞힌다.' },
   shove: { n: '방패 밀치기', c: '방해', m: .5, cd: 4, aim: true, stun: 1, pose: 'bash', d: '맞히면 1턴 기절. 예고한 행동을 끊는다.' },
   endure: { n: '견디기', c: '정비', blk: 1, heal: .05, cd: 3, d: '방어력만큼 보호막, 체력 5% 회복.' },
   smash: { n: '강타', c: '공격', m: 1.8, cd: 2, aim: true, pose: 'hit', d: '부위 하나를 세게 친다.' },
   flurry: { n: '연속 베기', c: '공격', m: .6, hits: 3, cd: 2, aim: true, pose: 'hit', d: '같은 부위를 세 번 벤다.' },
-  kick: { n: '발목 걷어차기', c: '방해', m: .9, cd: 2, aim: 'leg', weak: 1, pose: 'bash', d: '다리를 차고 1턴 약화. 다리가 없으면 몸통을 찬다.' },
+  kick: { n: '발목 걷어차기', c: '방해', m: .9, cd: 2, aim: 'leg', weak: 1, pose: 'bash', d: '다리를 찬다. 맞히면 1턴 약화. 다리가 없으면 몸통을 찬다.' },
   sand: { n: '모래 뿌리기', c: '방해', weak: 2, cd: 2, foe: 1, d: '적이 2턴 동안 주는 피해 -30%.' },
   threat: { n: '위협', c: '방해', cd: 4, foe: 1, cancel: 1, need: "적이 '준비' 중", nd: '준비 중에만', ok: (R, B, e) => e.intent && e.intent.k === 'prep', d: "적의 '준비'를 끊고 처음 행동으로 되돌린다." },
   block: { n: '방패 막기', c: '수비', blk: 1.8, cd: 1, d: '든든한 보호막.' },
   firstaid: { n: '응급 지혈', c: '정비', heal: .15, cd: 4, clean: 1, d: '체력 15% 회복. 출혈, 중독, 화상을 없앤다.' },
-  focus: { n: '집중', c: '정비', cd: 3, focus: 1, blk: .5, d: '작은 보호막. 다음 공격은 반드시 치명타.' },
+  focus: { n: '집중', c: '정비', cd: 3, focus: 1, blk: .5, d: '작은 보호막. 다음 공격의 첫 타격은 반드시 치명타.' },
   sweep: { n: '휩쓸기', c: '공격', m: 1, cd: 2, aim: 'all', pose: 'hit', d: '모든 적의 몸통을 벤다. 명중 95%.' },
   tower: { n: '방패 벽', c: '수비', blk: 2.5, cd: 3, w: 'iron', d: '아주 두꺼운 보호막.' },
   mace: { n: '철퇴 반격', c: '공격', m: 1.6, cd: 2, aim: true, w: 'iron', need: '내 보호막이 있을 때', nd: '보호막 필요', ok: (R, B) => B.blk > 0, pose: 'bash', d: '보호막을 쓰지 않고 그대로 밀어 친다.' },
   steady: { n: '굳건함', c: '수비', cd: 5, steady: 2, blk: .5, w: 'iron', d: '2턴 동안 받는 피해 -40%.' },
   helm: { n: '투구 깨기', c: '공격', m: 1.3, cd: 2, aim: 'head', acc: 15, w: 'exec', pose: 'hit', d: '머리를 친다. 머리 명중 불이익 절반.' },
-  collar: { n: '쇄골 강타', c: '공격', m: 1.6, cd: 3, aim: 'arm', weak: 2, w: 'exec', pose: 'hit', d: '팔을 부수고 2턴 약화. 팔이 없으면 몸통을 친다.' },
-  verdict: { n: '심판', c: '공격', m: 2.2, cd: 4, aim: true, w: 'exec', need: '부서진 부위가 있는 적', nd: '부서진 적만', ok: (R, B, e) => Object.values(e.parts).some(p => p.broken), pose: 'hit', d: '이미 부서진 적을 내리친다.' }
+  collar: { n: '쇄골 강타', c: '공격', m: 1.6, cd: 3, aim: 'arm', weak: 2, w: 'exec', pose: 'hit', d: '팔을 세게 친다. 맞히면 2턴 약화. 팔이 없으면 몸통을 친다.' },
+  verdict: { n: '심판', c: '공격', m: 2.2, cd: 4, aim: true, w: 'exec', need: '부서진 부위가 있는 적', nd: '부서진 적만', ok: (R, B, e) => Object.values(e.parts).some(p => p.broken), pose: 'hit', d: '있는 힘껏 내리친다.' }
 };
 const POOL = Object.keys(SK).filter(k => !['strike', 'guard', 'wall', 'execute', 'shove', 'endure'].includes(k));
 const ENG = {
@@ -42,7 +42,7 @@ const FATE = {
 };
 const AUG = {
   flesh: { n: '단련된 육체', r: 0, d: '최대 체력 +15%', on: R => grow(R, .15) }, whet: { n: '숫돌', r: 0, d: '공격력 +1', on: R => { R.atk++; } }, stance: { n: '견고한 자세', r: 0, d: '방어력 +2', on: R => { R.def += 2; } },
-  eye: { n: '예리한 눈', r: 0, d: '치명타율 +8%', on: R => { R.crit += 8; } }, anatomy: { n: '해부학 지식', r: 0, d: '모든 부위 내구도에 주는 피해 +20%' }, loot: { n: '약탈자', r: 0, d: '전투 잿불 +50%' }, ready: { n: '선제 준비', r: 0, d: '전투 첫 턴에 방어력만큼 보호막' }, camp: { n: '휴식의 달인', r: 0, d: '휴식처 회복 +15%p' },
+  eye: { n: '예리한 눈', r: 0, d: '치명타율 +8%', on: R => { R.crit += 8; } }, anatomy: { n: '해부학 지식', r: 0, d: '모든 부위 내구도에 주는 피해 +20%' }, loot: { n: '약탈자', r: 0, d: '전투 잿불 +50%' }, ready: { n: '선제 준비', r: 0, d: '전투 첫 턴에 방어력만큼 보호막' }, camp: { n: '휴식의 달인', r: 0, d: '휴식처에서 쉴 때 최대 체력의 15%만큼 더 회복' },
   quick: { n: '빠른 손', r: 1, d: '모든 스킬 재사용 대기 -1 (최소 1)' }, counter: { n: '반격 태세', r: 1, d: '수비 스킬을 쓴 턴에 맞으면 공격력의 70%로 반격' }, edge: { n: '벼랑 끝', r: 1, d: '체력 40% 이하에서 피해 +35%' }, hunter: { n: '보스 사냥꾼', r: 1, d: '정예와 보스에게 피해 +20%' }, foresight: { n: '의도 읽기', r: 1, d: '적의 다음 행동까지 보인다' }, ward: { n: '부위 보호대', r: 1, d: '적이 노린 내 부위가 받는 피해 -25%' }, tough: { n: '질긴 목숨', r: 1, d: '부상 불이익이 절반' },
   thorn: { n: '가시 방패', r: 1, w: 'iron', d: '보호막이 막은 피해의 40%를 되돌린다' }, brand: { n: '처형인의 낙인', r: 1, w: 'exec', d: '부위를 부수면 다음 공격 피해 +50%' }
 };
@@ -66,7 +66,7 @@ const EN = {
   maggot: { n: '재 구더기 덩어리', hp: 38, parts: { body: 1 }, burst: 5, pat: [{ k: 'guard', b: 7, by: 'body', t: '몸을 둥글게 말고 꿈틀거린다' }, { k: 'hex', fx: 'poison', v: 3, by: 'body', t: '배를 부풀려 독을 끌어올린다' }, { k: 'light', d: 6, by: 'body', t: '온몸으로 덮쳐 온다' }], tip: '죽을 때 터진다. 마지막 일격 전에 보호막을 남겨 둬야 한다.' },
   knight: { n: '재에 먹힌 기사', hp: 82, rank: 1, helm: 15, parts: { head: .4, body: .5, arm: .42, leg: .25 }, pat: [{ k: 'prep', by: 'arm', t: '대검을 어깨에 걸치고 숨을 고른다' }, { k: 'heavy', d: 17, by: 'arm', at: 'body', t: '대검이 당신의 몸통을 향해 떨어지려 한다' }, { k: 'guard', b: 12, by: 'arm', t: '대검을 세워 몸을 가린다' }, { k: 'multi', d: 5, n: 2, by: 'arm', t: '대검을 좌우로 크게 휘두를 태세다' }], tip: '투구 때문에 머리는 잘 안 맞는다. 다리는 약하다.' },
   porter: { n: '시체 짐꾼', hp: 76, rank: 1, parts: { body: .6, arm: .3, pack: .3 }, pat: [{ k: 'light', d: 7, by: 'body', t: '짐을 추스르며 배로 밀어붙인다' }, { k: 'heavy', d: 18, by: 'arm', at: 'leg', t: '굵은 팔을 쳐들고 당신의 다리를 내려다본다' }], tip: '등짐을 부수면 잿불이 쏟아진다. 팔은 생각보다 약하다.' },
-  captain: { n: '망령 원정대장', hp: 165, rank: 2, parts: { head: .3, body: .45, arm: .3, leg: .25 }, pat: [{ k: 'light', d: 8, by: 'arm', t: '대검 끝으로 거리를 잰다' }, { k: 'heavy', d: 17, by: 'arm', at: 'body', t: '대검을 양손으로 치켜든다. 몸통을 노린다' }, { k: 'guard', b: 14, by: 'arm', t: '망토를 두르고 칼을 세운다' }], p2: [{ k: 'prep', by: 'arm', t: '드러난 얼굴로 당신을 보며 숨을 모은다' }, { k: 'multi', d: 7, n: 3, by: 'arm', t: '대검이 세 번 번뜩일 것이다' }, { k: 'heavy', d: 18, by: 'arm', at: 'head', t: '당신의 머리를 향해 대검을 치켜든다' }, { k: 'guard', b: 14, by: 'arm', t: '비틀거리며 칼 뒤로 물러선다' }], tip: "절반까지는 머리가 부서지지 않는다. 부순 부위는 3턴 뒤 되살아난다. 강공이 뜬 턴에 팔을 부숴야 한다." }
+  captain: { n: '망령 원정대장', hp: 165, rank: 2, parts: { head: .3, body: .45, arm: .3, leg: .25 }, pat: [{ k: 'light', d: 8, by: 'arm', t: '대검 끝으로 거리를 잰다' }, { k: 'heavy', d: 17, by: 'arm', at: 'body', t: '대검을 양손으로 치켜든다. 몸통을 노린다' }, { k: 'guard', b: 14, by: 'arm', t: '망토를 두르고 칼을 세운다' }], p2: [{ k: 'prep', by: 'arm', t: '드러난 얼굴로 당신을 보며 숨을 모은다' }, { k: 'multi', d: 7, n: 3, by: 'arm', t: '대검이 세 번 번뜩일 것이다' }, { k: 'heavy', d: 18, by: 'arm', at: 'head', t: '당신의 머리를 향해 대검을 치켜든다' }, { k: 'guard', b: 14, by: 'arm', t: '비틀거리며 칼 뒤로 물러선다' }], tip: "절반까지는 머리가 부서지지 않는다. 부순 부위는 3턴 뒤 되살아난다. 팔을 미리 깎아 두었다가 강공이 뜬 턴에 부숴야 한다." }
 };
 const WEAK = { k: 'light', d: 5, by: 'body', t: '부서진 몸으로 들이받으려 한다' };
 const INT = { heavy: '강공', light: '약공', multi: '연타', guard: '방어', prep: '준비', hex: '주술', mend: '회복', stun: '기절' };
@@ -94,6 +94,7 @@ function heal(R, n, B) { // 가장 많이 다친 부위부터. 화상이 있으�
   const half = partSt(R, 'body') === 1 && !has(R, 'tough'); if (half) n *= .7; n = Math.round(n); let got = 0;
   while (n > 0) { const p = MYP.filter(q => R.hp[q] > 0 && R.hp[q] < R.max[q]).sort((a, b) => R.hp[a] / R.max[a] - R.hp[b] / R.max[b])[0]; if (!p) break; R.hp[p]++; n--; got++; } return got;
 }
+const noWound = R => ['arm', 'leg'].some(p => R.hp[p] <= 0 && !pros(R, p)) ? '채울 곳이 없다. 잘린 곳은 수술 키트나 휴식으로 되살린다.' : '다친 곳이 없다.'; // 회복할 데가 없는 까닭
 function healDry(R, n, B) { const hp = { ...R.hp }, g = heal(R, n, B); Object.assign(R.hp, hp); return g; } // 실제로 찰 양만 잰다
 const healBase = (R, s) => sum(R.max) * SK[s.id].heal * (s.up === 1 ? 1.3 : 1);
 const cdOf = (R, s) => { const c = SK[s.id].cd; return c ? Math.max(1, c - (has(R, 'quick') ? 1 : 0) - (s.up === 2 ? 1 : 0)) : 0; }; // 빠른 손과 강화를 넣은 재사용 대기
@@ -131,7 +132,7 @@ function preview(R, B, s, e, part) { // 카드 s로 적 e의 part를 치면
   const still = e.st.stun || (e.parts.leg && e.parts.leg.broken) || (e.parts.wing && e.parts.wing.broken);
   if (K.aim !== 'all' && !still) hit -= E.eva || 0; if (isHead(p)) { if (E.helm) hit -= E.helm; if (partSt(R, 'head') === 1) hit -= 10; } hit += K.acc || 0;
   if (B.st.web) hit -= 20; hit -= 5 * (B.st.haze || 0); if (K.sure || B.graze >= 3) hit = 100; hit = Math.max(5, Math.min(100, hit));
-  let d = atkOf(R, B) * K.m * (s.up === 1 ? 1.3 : 1); if (B.st.weak) d *= .7; if (B.brand) d *= 1.5; if (e.parts.body && e.parts.body.broken) d *= 1.3; if (has(R, 'hunter') && E.rank) d *= 1.2; if (R.eng === 'exec' && trait(R, 2) && e.st.stun) d *= 1.4; if (pros(R, 'arm')) d += 2; if (E.res && E.res[p]) d *= E.res[p];
+  let d = atkOf(R, B) * K.m * (s.up === 1 ? 1.3 : 1); if (B.st.weak) d *= .7; if (B.brand & 1) d *= 1.5; if (e.parts.body && e.parts.body.broken) d *= 1.3; if (has(R, 'hunter') && E.rank) d *= 1.2; if (R.eng === 'exec' && trait(R, 2) && e.st.stun) d *= 1.4; if (pros(R, 'arm')) d += 2; if (E.res && E.res[p]) d *= E.res[p];
   d = Math.max(1, Math.round(d)); const crit = B.focus ? 100 : Math.min(75, R.crit), n = K.hits || 1; let pd = d; if (has(R, 'anatomy')) pd *= 1.2; if (isHead(p) && R.eng === 'exec' && trait(R, 1)) pd *= 1.25; pd = Math.round(pd);
   const P = e.parts[p], armor = p === 'head' && e.id === 'captain' && e.phase === 1;
   let turns = false; if (E.renew && e.phase === 1) { let h = e.hp, k = e.blk; for (let i = 0; i < n && !turns; i++) { h -= Math.max(0, d - k); k = Math.max(0, k - d); turns = h > 0 && h <= e.max / 2; } } // 이 공격으로 변신하면 부위가 되살아난다
@@ -142,12 +143,12 @@ const usable = (R, B, s, e) => s.cd === 0 && (!SK[s.id].ok || alive(B).some(x =>
 function Stepper(R, B, quiet) { const ev = []; const say = (t, o = {}) => { if (!quiet) ev.push({ t, ...o, v: { B: clone(B), hp: { ...R.hp }, max: { ...R.max } } }); }; say.ev = ev; return say; }
 function hurtEnemy(R, B, e, d, say, o = {}) {
   if (e.dead) return; const E = EN[e.id]; let b = 0; if (!o.raw && e.blk) { b = Math.min(e.blk, d); e.blk -= b; d -= b; } e.hp = Math.max(0, e.hp - d); R.st.dealt += d; say('hit', { e: B.en.indexOf(e), dmg: d, ab: b, ...o });
-  if (E.p2 && e.phase === 1 && e.hp <= e.max / 2 && e.hp > 0) { e.phase = 2; e.i = 0; e.blk = 0; if (E.renew) for (const p in e.parts) Object.assign(e.parts[p], { d: e.parts[p].max, broken: false, back: 0 }); setIntent(R, e); if (E.turn) { e.next = e.intent; e.intent = { k: 'prep', turn: 1, t: E.turn }; e.i = -1; } /* 변하는 턴에는 때리지 않고, 첫 공격은 다음 턴 예고에 먼저 보인다 */ say('phase', { e: B.en.indexOf(e), txt: E.p2t || '부러진 투구가 떨어진다' }); if (e.st.stun) e.intent = { k: 'stun', t: '비틀거린다' }; }
+  if (E.p2 && e.phase === 1 && e.hp <= e.max / 2 && e.hp > 0) { e.phase = 2; e.i = 0; e.blk = 0; if (E.renew) for (const p in e.parts) Object.assign(e.parts[p], { d: e.parts[p].max, broken: false, back: 0 }); setIntent(R, e); if (E.turn) { e.next = e.intent; e.intent = { k: 'prep', turn: 1, t: E.turn }; e.i = -1; } /* 변하는 턴에는 때리지 않고, 첫 공격은 다음 턴 예고에 먼저 보인다 */ say('phase', { e: B.en.indexOf(e), txt: E.p2t || '부러진 투구가 떨어진다' }); if (E.renew) say('note', { txt: `${e.n}의 부위가 모두 새로 돋았다` }); if (e.st.stun) e.intent = { k: 'stun', t: '비틀거린다' }; }
   if (e.hp <= 0) killEnemy(R, B, e, say);
 }
 function killEnemy(R, B, e, say) { if (e.dead) return; e.dead = true; e.hp = 0; R.st.kill++; if (rel(R, 'ashblade') && R.st.kill % 3 === 0) R.atk++; say('die', { e: B.en.indexOf(e) }); B.en.forEach(x => { if (x !== e) x.n = EN[x.id].n; }); if (EN[e.id].burst) { say('note', { txt: '구더기 덩어리가 터진다' }); hurtMe(R, B, EN[e.id].burst, null, say, e, '구더기의 폭발'); } }
 function breakPart(R, B, e, p, say) {
-  const P = e.parts[p], E = EN[e.id], i = B.en.indexOf(e); P.broken = true; P.d = 0; R.st.brk++; if (isHead(p)) R.st.head++; if (E.rank === 2) P.back = 3; if (has(R, 'brand')) B.brand = 1; if (R.eng === 'exec') { R.sk.forEach(s => { if (s.cd > 0) s.cd--; }); B.blk += 7; }
+  const P = e.parts[p], E = EN[e.id], i = B.en.indexOf(e); P.broken = true; P.d = 0; R.st.brk++; if (isHead(p)) R.st.head++; if (E.rank === 2) P.back = 3; if (has(R, 'brand')) B.brand |= 2; if (R.eng === 'exec') { R.sk.forEach(s => { if (s.cd > 0) s.cd--; }); B.blk += 7; }
   say('break', { e: i, part: p }); if (p === 'pack') { B.loot += 30; say('note', { txt: '등짐이 터지며 잿불 조각이 쏟아진다' }); }
   if (p === 'core') { say('note', { txt: '핵을 잃은 몸이 바닥으로 쏟아진다' }); killEnemy(R, B, e, say); return; }
   if (isHead(p)) { if (!E.rank || (E.rank === 1 && R.eng === 'exec' && trait(R, 3) && e.hp <= e.max * .25)) { killEnemy(R, B, e, say); return; } if (p === 'head') e.st.stun = Math.max(e.st.stun, E.rank === 2 ? 1 : 2); }
@@ -165,7 +166,7 @@ function useSkill(R, B, si, ei, part, quiet) {
   if (K.m) { const T = K.aim === 'all' ? alive(B) : [e]; for (const x of T) { for (let h = 0; h < (K.hits || 1) && !x.dead; h++) {
     const q = preview(R, B, s, x, part); if (h) say('swing', {}); const i = B.en.indexOf(x);
     if (chance(R, q.hit)) { B.graze = 0; const c = chance(R, q.crit), mul = c ? 1.5 : 1; const P = x.parts[q.part]; if (!q.armor && P && !P.broken) P.d = Math.max(0, P.d - Math.round(q.pd * mul)); hurtEnemy(R, B, x, Math.round(q.dmg * mul), say, { part: q.part, crit: c }); if (c && rel(R, 'fang')) heal(R, 3, B); if (!x.dead && !q.armor && P && !P.broken && P.d <= 0) breakPart(R, B, x, q.part, say); if (!x.dead && K.stun) { x.st.stun = Math.max(x.st.stun, 1); sealIntent(R, B, x, say, '기절'); x.intent = { k: 'stun', t: '비틀거린다' }; x.int2 = null; } if (!x.dead && K.weak) x.st.weak = Math.max(x.st.weak, K.weak); }
-    else { B.graze++; R.st.graze++; hurtEnemy(R, B, x, q.graze, say, { part: q.part, graze: 1 }); } B.focus = 0; } } B.brand = 0; B.fat = 0; }
+    else { B.graze++; R.st.graze++; hurtEnemy(R, B, x, q.graze, say, { part: q.part, graze: 1 }); } B.focus = 0; } } B.brand >>= 1; B.fat = 0; } /* 낙인: 1은 이번 공격에 쓸 것, 2는 이번 공격에서 새로 켜진 것. 쓴 것은 지우고 새것은 다음 공격으로 넘긴다 */
   if (K.blk) { const b = blkOf(R, B, s); B.blk += b; if (K.c === '수비') { B.fat++; B.defd = 1; } say('block', { n: b }); }
   if (K.rampart) B.ramp = 1; if (K.steady) B.steady = K.steady; if (K.focus) B.focus = 1; if (K.clean) { B.st.bleed = 0; B.st.poison = 0; B.st.burn = 0; } if (K.heal) { const g = heal(R, healBase(R, s), B); say('heal', { n: g }); }
   if (K.foe) { if (K.weak) { e.st.weak = K.weak; say('note', { txt: `${e.n}의 눈에 재가 들어갔다. 약화 ${K.weak}턴` }); } if (K.cancel) { sealIntent(R, B, e, say, '위협', e.intent.by); e.i = -1; } }
@@ -188,11 +189,11 @@ function enemyAct(R, B, e, say) {
   if (e.st.stun) { e.st.stun--; if (e.i >= 0 && moveAt(e, e.i).draw) e.i--; /* 힘을 모으던 중이면 처음부터 다시 모은다 */ say('note', { txt: `${e.n}은(는) 움직이지 못한다`, e: B.en.indexOf(e), stun: 1 }); return; }
   for (const m of ints(e)) if (m.k !== 'stun' && !e.dead && !dead(R)) enemyMove(R, B, e, m, say);
 }
-const STN = { burn: v => `화상 ${v}턴. 회복 절반`, weak: v => `약화 ${v}턴. 주는 피해 -30%`, vuln: v => '취약. 받는 피해 +30%' };
+const STN = { burn: v => `화상 ${v}턴. 회복 절반`, weak: v => `약화 ${v}턴. 주는 피해 -30%`, vuln: v => `취약 ${v}턴. 받는 피해 +30%` };
 function hexMe(R, B, m, imm, say) { // 나에게 거는 나쁜 상태
   if (imm) return say('note', { txt: '보호막이 주술을 막았다' });
   if (m.fx === 'web') { B.st.web = 2; return say('status', { txt: '거미줄에 걸렸다. 명중 -20%' }); }
-  if (m.fx === 'poison') { if (rel(R, 'lantern')) return say('note', { txt: '정화 등불이 독을 태운다' }); B.st.poison = Math.min(6, B.st.poison + m.v); return say('status', { txt: `중독 ${B.st.poison}` }); }
+  if (m.fx === 'poison') { if (rel(R, 'lantern')) return say('note', { txt: '정화 등불이 독을 태운다' }); B.st.poison = Math.min(6, B.st.poison + m.v); return say('status', { txt: `중독 ${B.st.poison}. 턴 끝마다 몸통 피해` }); }
   B.st[m.fx] = Math.max(B.st[m.fx] || 0, m.v); say('status', { txt: STN[m.fx](m.v - 1) }); // 이번 턴이 끝나며 1 줄어든다
 }
 function enemyMove(R, B, e, m, say) {
@@ -217,10 +218,10 @@ function endTurn(R, B, say) {
 }
 function useItem(R, B, id) { const say = Stepper(R, B || { en: [] }); if (!R.bag[id]) return null; const no = (id === 'bandage' || id === 'potion') && pros(R, 'arm'); if (no) return '화염 의수를 단 몸은 붕대와 회복약을 받지 않는다.'; if (ITEM[id].b && !B) return '전투에서만 쓸 수 있다.';
   if (id === 'kit') { const p = revive(R); if (!p) return '되살릴 부위가 없다.'; say('heal', { n: R.hp[p] }); }
-  if (id === 'bandage') { const p = MYP.filter(q => R.hp[q] > 0).sort((a, b) => R.hp[a] / R.max[a] - R.hp[b] / R.max[b])[0]; if (R.hp[p] >= R.max[p] && !(B && B.st.bleed)) return '다친 곳이 없다.'; const g = Math.min(R.max[p] - R.hp[p], Math.round(R.max[p] * (B && B.st.burn ? .2 : .4))); R.hp[p] += g; if (B) B.st.bleed = 0; say('heal', { n: g }); }
-  if (id === 'potion') { const g = heal(R, sum(R.max) * .25, B); if (!g) return '다친 곳이 없다.'; say('heal', { n: g }); }
+  if (id === 'bandage') { const p = MYP.filter(q => R.hp[q] > 0).sort((a, b) => R.hp[a] / R.max[a] - R.hp[b] / R.max[b])[0]; if (R.hp[p] >= R.max[p] && !(B && B.st.bleed)) return noWound(R); const g = Math.min(R.max[p] - R.hp[p], Math.round(R.max[p] * (B && B.st.burn ? .2 : .4))); R.hp[p] += g; if (B) B.st.bleed = 0; say('heal', { n: g }); }
+  if (id === 'potion') { const g = heal(R, sum(R.max) * .25, B); if (!g) return noWound(R); say('heal', { n: g }); }
   if (id === 'bomb') for (const e of alive(B)) hurtEnemy(R, B, e, 12, say, { part: 'body', toss: 1 });
-  if (id === 'acid') { const e = alive(B)[0], by = e.intent && e.parts[e.intent.by] && !e.parts[e.intent.by].broken ? e.intent.by : Object.keys(e.parts).find(p => !e.parts[p].broken); if (!by) return '녹일 부위가 없다.'; const P = e.parts[by]; P.d = Math.max(0, P.d - Math.ceil(P.max * .5)); say('note', { txt: `산이 ${PN[by]}을(를) 녹인다` }); if (P.d <= 0) { if (by === 'head' && e.id === 'captain' && e.phase === 1) P.d = 1; else breakPart(R, B, e, by, say); } }
+  if (id === 'acid') { const e = alive(B)[0], by = e.intent && e.parts[e.intent.by] && !e.parts[e.intent.by].broken ? e.intent.by : Object.keys(e.parts).find(p => !e.parts[p].broken); if (!by) return '녹일 부위가 없다.'; const P = e.parts[by]; P.d = Math.max(0, P.d - Math.ceil(P.max * .5)); say('note', { txt: `산이 ${PN[by]}을(를) 녹인다` }); if (P.d <= 0) { if (by === 'head' && e.id === 'captain' && e.phase === 1) P.d = 1; else { breakPart(R, B, e, by, say); if (B.brand) B.brand = 1; } } }
   if (--R.bag[id] <= 0) delete R.bag[id]; return say.ev; }
 
 /* ---------- 원정 진행 ---------- */
@@ -244,14 +245,15 @@ const restGain = R => { const q = clone(R); revive(q); return heal(q, restHeal(q
 const price = (R, p) => Math.round(p * (rel(R, 'scale') ? .75 : 1));
 function giveItem(R, k) { R.bag[k] = (R.bag[k] || 0) + 1; return ITEM[k].n; }
 
-/* ---------- 이벤트 ---------- r: 내 몸 상태에 반응하는 문장 */
+/* ---------- 이벤트 ---------- r: 내 몸 상태에 반응하는 문장, s: 고르기 전에 보이는 글(함수면 지금 상태로 계산) */
+const evP = (R, a, k) => Math.min(100, a + R.luck * k), woundTxt = (R, p) => { const n = Math.floor(R.max[p] * .4); return R.hp[p] > n ? `${PN[p]} ${R.hp[p]} → ${n}` : `${PN[p]}이(가) 다친다(이미 다쳐 그대로)`; }; // 성공 확률과 injure의 결과. 글과 실제가 같이 쓴다
 const EVT = [
-  { id: 'bag', t: '쓰러진 원정대원', p: 'body', x: '벽에 기댄 원정대원은 이미 재가 되어 간다. 손은 아직 가방끈을 쥐고 있다.', r: R => partSt(R, 'arm') === 2 ? '당신은 남은 한 손으로 가방끈을 더듬는다.' : '', o: [{ n: '가방을 뒤진다', s: '60% 소모품 둘 · 40% 팔을 물린다', f: R => { if (chance(R, 60 + R.luck)) return `${giveItem(R, 'bandage')}와 ${giveItem(R, pick(R, ['potion', 'bomb', 'acid']))}을(를) 찾았다.`; const d = Math.min(R.hp.arm, 8); R.hp.arm -= d; return `죽은 줄 알았던 손이 당신을 문다. 팔 -${d}`; } }, { n: '눈을 감겨 주고 떠난다', s: '행운 +1', f: R => { R.luck++; return '등불이 잠깐 밝아진 것 같다. 행운 +1'; } }] },
-  { id: 'altar', t: '재의 교단 제단', p: 'altar', x: '붉은 돌이 제단 위에서 심장처럼 뛴다. 피를 바치라는 글귀가 닳아 있다.', r: R => R.eng === 'exec' ? '수많은 목을 벤 칼이 돌 쪽으로 기운다.' : '방패에 새긴 기사단 문장이 뜨거워진다.', o: [{ n: '피를 바친다', s: '몸통이 다친다 · 상급 증강 하나', f: R => { injure(R, 'body'); const a = pick(R, offerAugs(R, true)); if (!a) return '돌은 대답이 없다.'; addAug(R, a); return `돌이 피를 마신다. 「${AUG[a].n}」을(를) 얻었다. ${AUG[a].d}.`; } }, { n: '제단을 부순다', s: '잿불 조각 +35', f: R => { R.gold += 35; return '돌이 깨지며 잿불 조각이 흩어진다. +35'; } }, { n: '물러난다', s: '아무 일도 없다', f: () => '등 뒤에서 고동 소리가 한참 따라온다.' }] },
-  { id: 'gate', t: '창살 너머의 목소리', p: 'gate', x: '"기사님, 여기 좀 열어 주세요." 창살 너머에서 두 눈이 빛난다. 목소리가 너무 또렷하다.', r: R => partSt(R, 'head') ? '머리의 상처가 욱신거려 목소리가 둘로 들린다.' : '', o: [{ n: '창살을 연다', s: '행운에 달렸다', f: R => { if (chance(R, 45 + R.luck * 3)) { const k = offerRels(R, 1)[0]; if (!k) { R.gold += 40; return '살아남은 상인이 잿불 조각 40개를 쥐여 준다.'; } R.rels.push(k); return `정말 사람이었다. 사례로 「${REL[k].n}」을(를) 받았다. ${REL[k].d}.`; } injure(R, 'leg'); return '재의 형상이 창살 밑으로 손을 뻗어 발목을 할퀸다. 다리가 다쳤다.'; } }, { n: '붕대를 밀어 넣어 준다', s: '붕대 하나 · 최대 체력 +6%', q: R => R.bag.bandage, f: R => { if (--R.bag.bandage <= 0) delete R.bag.bandage; grow(R, .06); return '"고맙습니다." 온기가 돌아온다. 최대 체력이 늘었다.'; } }, { n: '지나친다', s: '아무 일도 없다', f: () => '목소리는 곧 웃음소리로 바뀐다.' }] },
+  { id: 'bag', t: '쓰러진 원정대원', p: 'body', x: '벽에 기댄 원정대원은 이미 재가 되어 간다. 손은 아직 가방끈을 쥐고 있다.', r: R => partSt(R, 'arm') === 2 ? '당신은 남은 한 손으로 가방끈을 더듬는다.' : '', o: [{ n: '가방을 뒤진다', s: R => `${evP(R, 60, 1)}%로 붕대와 소모품 하나 · 아니면 팔 -${Math.min(R.hp.arm, 8)}`, f: R => { if (chance(R, evP(R, 60, 1))) return `${giveItem(R, 'bandage')}와 ${giveItem(R, pick(R, ['potion', 'bomb', 'acid']))}을(를) 찾았다.`; const d = Math.min(R.hp.arm, 8); R.hp.arm -= d; return `죽은 줄 알았던 손이 당신을 문다. 팔 -${d}`; } }, { n: '눈을 감겨 주고 떠난다', s: '행운 +1', f: R => { R.luck++; return '등불이 잠깐 밝아진 것 같다. 행운 +1'; } }] },
+  { id: 'altar', t: '재의 교단 제단', p: 'altar', x: '붉은 돌이 제단 위에서 심장처럼 뛴다. 피를 바치라는 글귀가 닳아 있다.', r: R => R.eng === 'exec' ? '수많은 목을 벤 칼이 돌 쪽으로 기운다.' : '방패에 새긴 기사단 문장이 뜨거워진다.', o: [{ n: '피를 바친다', s: R => `${woundTxt(R, 'body')} · 상급 증강 하나`, f: R => { injure(R, 'body'); const a = pick(R, offerAugs(R, true)); if (!a) return '돌은 대답이 없다.'; addAug(R, a); return `돌이 피를 마신다. 「${AUG[a].n}」을(를) 얻었다. ${AUG[a].d}.`; } }, { n: '제단을 부순다', s: '잿불 조각 +35', f: R => { R.gold += 35; return '돌이 깨지며 잿불 조각이 흩어진다. +35'; } }, { n: '물러난다', s: '아무 일도 없다', f: () => '등 뒤에서 고동 소리가 한참 따라온다.' }] },
+  { id: 'gate', t: '창살 너머의 목소리', p: 'gate', x: '"기사님, 여기 좀 열어 주세요." 창살 너머에서 두 눈이 빛난다. 목소리가 너무 또렷하다.', r: R => partSt(R, 'head') ? '머리의 상처가 욱신거려 목소리가 둘로 들린다.' : '', o: [{ n: '창살을 연다', s: R => `${evP(R, 45, 3)}%로 유물 하나 · 아니면 ${woundTxt(R, 'leg')}`, f: R => { if (chance(R, evP(R, 45, 3))) { const k = offerRels(R, 1)[0]; if (!k) { R.gold += 40; return '살아남은 상인이 잿불 조각 40개를 쥐여 준다.'; } R.rels.push(k); return `정말 사람이었다. 사례로 「${REL[k].n}」을(를) 받았다. ${REL[k].d}.`; } injure(R, 'leg'); return '재의 형상이 창살 밑으로 손을 뻗어 발목을 할퀸다. 다리가 다쳤다.'; } }, { n: '붕대를 밀어 넣어 준다', s: '붕대 하나 · 최대 체력 +6%', q: R => R.bag.bandage, f: R => { if (--R.bag.bandage <= 0) delete R.bag.bandage; grow(R, .06); return '"고맙습니다." 온기가 돌아온다. 최대 체력이 늘었다.'; } }, { n: '지나친다', s: '아무 일도 없다', f: () => '목소리는 곧 웃음소리로 바뀐다.' }] },
   { id: 'forge', t: '꺼지지 않은 화덕', p: 'fire', x: '원정대가 버린 화덕에 불씨가 살아 있다. 칼을 달굴 수도, 몸을 녹일 수도 있다.', o: [{ n: '칼을 달군다', s: '공격력 +1 · 팔 -6', f: R => { R.atk++; R.hp.arm = Math.max(R.hp.arm > 0 ? 1 : 0, R.hp.arm - 6); return '손바닥이 타들어 가지만 날이 섰다. 공격력 +1'; } }, { n: '방패를 두드린다', s: '방어력 +2 · 잿불 -20', q: R => R.gold >= 20, f: R => { R.gold -= 20; R.def += 2; return '우그러진 방패가 펴졌다. 방어력 +2'; } }, { n: '몸을 녹인다', s: '체력 12% 회복', f: R => `체력 ${heal(R, sum(R.max) * .12)} 회복`, }] },
   { id: 'drill', t: '늙은 훈련 교관', p: 'body', x: '반쯤 재가 된 교관이 당신을 알아본다. "아직도 그렇게 어깨에 힘을 주나."', o: [{ n: '한 수 배운다', s: '무작위 스킬 하나 위력 +30%', f: R => { const s = R.sk.filter(k => !k.up && (SK[k.id].m || SK[k.id].blk)); if (!s.length) return '"더 가르칠 게 없군."'; const k = pick(R, s); k.up = 1; return `「${SK[k.id].n}」의 위력이 30% 올랐다.`; } }, { n: '편히 보내 준다', s: '경험치 +10', f: R => { const u = gainExp(R, 10); return u.length ? `교관은 웃으며 흩어진다. 레벨 ${R.lvl}` : '교관은 웃으며 흩어진다. 경험치 +10'; } }] },
-  { id: 'well', t: '재가 고인 우물', p: 'altar', x: '우물 속에서 무언가 반짝인다. 물 대신 고운 재가 가득하다.', r: R => partSt(R, 'arm') === 2 ? '남은 팔로는 깊이 닿지 않을지도 모른다.' : '', o: [{ n: '팔을 깊이 넣는다', s: '55% 유물 · 45% 팔이 다친다', f: R => { if (chance(R, 55)) { const k = offerRels(R, 1)[0]; if (k) { R.rels.push(k); return `「${REL[k].n}」을(를) 건졌다. ${REL[k].d}.`; } } injure(R, 'arm'); return '무언가 팔을 물고 놓지 않는다. 팔이 다쳤다.'; } }, { n: '잿불 조각을 던진다', s: '잿불 -25 · 모든 부위가 조금 낫는다', q: R => R.gold >= 25, f: R => { R.gold -= 25; return `재가 따뜻해진다. 체력 ${heal(R, sum(R.max) * .22)} 회복`; } }, { n: '떠난다', s: '아무 일도 없다', f: () => '우물은 조용하다.' }] }
+  { id: 'well', t: '재가 고인 우물', p: 'altar', x: '우물 속에서 무언가 반짝인다. 물 대신 고운 재가 가득하다.', r: R => partSt(R, 'arm') === 2 ? '남은 팔로는 깊이 닿지 않을지도 모른다.' : '', o: [{ n: '팔을 깊이 넣는다', s: R => `55%로 유물 하나 · 아니면 ${woundTxt(R, 'arm')}`, f: R => { if (chance(R, 55)) { const k = offerRels(R, 1)[0]; if (k) { R.rels.push(k); return `「${REL[k].n}」을(를) 건졌다. ${REL[k].d}.`; } } injure(R, 'arm'); return '무언가 팔을 물고 놓지 않는다. 팔이 다쳤다.'; } }, { n: '잿불 조각을 던진다', s: '잿불 -25 · 모든 부위가 조금 낫는다', q: R => R.gold >= 25, f: R => { R.gold -= 25; return `재가 따뜻해진다. 체력 ${heal(R, sum(R.max) * .22)} 회복`; } }, { n: '떠난다', s: '아무 일도 없다', f: () => '우물은 조용하다.' }] }
 ];
 function rollEvent(R) { const Z = EVT.filter(e => (e.z || 1) === zone(R)), l = Z.filter(e => !R.seen.includes(e.id)), e = pick(R, l.length ? l : Z); R.seen.push(e.id); return e; }
 
