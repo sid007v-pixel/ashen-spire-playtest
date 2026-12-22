@@ -698,8 +698,8 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const jo=(w,t)=>{const c=w.charCodeAt(w.length-1)-0xac00,has=c>=0&&c<11172&&c%28!==0;return w+({'이':['이','가'],'을':['을','를'],'은':['은','는'],'와':['과','와'],'로':[(c%28===8)?'로':'으로','로']}[t][has?0:1])};
 
 /* ════════ 그림 ════════ */
-const ART_PAINT={hero:'art-hero.webp',husk:'art-husk.webp',archer:'art-archer.webp',captain:'art-captain.webp',captainT:'art-captain.webp',bg:'art-bg_zone1.webp',heroF:null,shieldman:null,starving:null,rat:null,knight:null};
-const ART_DOT={heroF:'art-dot-hero_front96.png',hero:'art-dot-hero_back_hi.png',husk:'art-dot-husk.png',archer:'art-dot-archer.png',captain:'art-dot-captain_hi.png',captainT:'art-dot-captain_hi.png',bg:'art-dot-bg_zone1.png',shieldman:'art-dot-shieldman.png',starving:'art-dot-starving.png',rat:'art-dot-rat.png',knight:'art-dot-knight.png'};
+const ART_PAINT={hero:'art-hero.webp',husk:'art-husk.webp',archer:'art-archer.webp',captain:'art-captain.webp',captainT:'art-captain.webp',bg:'art-bg_zone1.webp',heroF:null,shieldman:null,starving:null,rat:null,knight:null,raven:null,spider:null,maggot:null,porter:null};
+const ART_DOT={heroF:'art-dot-hero_front96.png',hero:'art-dot-hero_back_hi.png',husk:'art-dot-husk.png',archer:'art-dot-archer.png',captain:'art-dot-captain_hi.png',captainT:'art-dot-captain_hi.png',bg:'art-dot-bg_zone1.png',shieldman:'art-dot-shieldman.png',starving:'art-dot-starving.png',rat:'art-dot-rat.png',knight:'art-dot-knight.png',raven:'art-dot-raven.png',spider:'art-dot-spider.png',maggot:'art-dot-maggot.png',porter:'art-dot-porter.png'};
 const ART={hero:'art-hero.webp',husk:'art-husk.webp',archer:'art-archer.webp',captain:'art-captain.webp',captainT:'art-captain.webp',bg:'art-bg_zone1.webp'};
 const humanoid=(o={})=>{const c=o.c||'#2b2824',l=o.l||'#5a5246';return `<svg viewBox="0 0 100 150"><g fill="${c}" stroke="${l}" stroke-width="1.5">
  <path d="M36 46 Q50 36 64 46 L70 98 L60 100 L61 146 L53 146 L50 106 L47 146 L39 146 L40 100 L30 98Z"/><circle cx="50" cy="${o.hy||30}" r="${o.hr||11}"/>${o.extra||''}</g>${o.eyes===false?'':`<circle cx="46" cy="${(o.hy||30)}" r="1.6" fill="#e3a64a"/><circle cx="53" cy="${(o.hy||30)}" r="1.6" fill="#e3a64a"/>`}${o.over||''}</svg>`};
@@ -739,16 +739,16 @@ const EN={
  shieldman:{n:'녹슨 방패병',hp:45,tier:'n',parts:['head','torso','arm','leg'],sil:'shieldman',art:'shieldman',pos:HUMAN,posD:{head:[42,9],torso:[50,38],arm:[78,40],leg:[38,84]},fx:{arm:'방패·강공 봉인'},dur:{arm:.5,leg:.25},
   pat:e=>{if(e.br.arm)return I('weak',5,'방패를 떨어뜨린 채 몸통으로 들이받는다.',{by:'torso'});
    return [I('guard',0,'팔에 건 녹슨 방패 뒤로 몸을 숨긴다.',{self:{shield:10},need:'arm',by:'arm'}),I('weak',5,'팔로 방패 모서리를 밀어붙인다.',{by:'arm'}),I('guard',0,'팔을 들어 방패를 고쳐 든다.',{self:{shield:10},need:'arm',by:'arm'}),I('strong',15,'방패 든 팔로 몸을 던져 짓누르려 한다.',{tg:'torso',need:'arm',by:'arm'})][e.step%4]}},
- raven:{n:'잿빛 까마귀',hp:18,tier:'n',eva:30,parts:['torso','wing'],sil:'raven',size:.6,pos:{torso:[52,58],wing:[62,24]},fx:{wing:'회피 0·연타 1회'},
+ raven:{n:'잿빛 까마귀',hp:18,tier:'n',eva:30,parts:['torso','wing'],sil:'raven',art:'raven',size:.6,pos:{torso:[52,58],wing:[62,24]},posD:{torso:[36,54],wing:[78,14]},fx:{wing:'회피 0·연타 1회'},
   pat:e=>e.br.wing?I('weak',3,'땅에 떨어진 채 몸통을 끌며 부리로 쫀다.',{by:'torso'}):I('multi',3,'날개를 퍼덕이며 연달아 쪼아 댄다.',{hits:2,by:'wing'})},
- spider:{n:'잿가루 거미',hp:30,tier:'n',parts:['torso','leg'],sil:'spider',size:.62,pos:{torso:[50,52],leg:[20,40]},fx:{leg:'거미줄·강공 봉인'},dur:{leg:.45},
+ spider:{n:'잿가루 거미',hp:30,tier:'n',parts:['torso','leg'],sil:'spider',art:'spider',size:.62,pos:{torso:[50,52],leg:[20,40]},posD:{torso:[60,30],leg:[82,58]},fx:{leg:'거미줄·강공 봉인'},dur:{leg:.45},
   pat:e=>e.br.leg?I('weak',4,'남은 몸통으로 기어 와 독니를 박는다.',{st:{poison:1},by:'torso'}):(e.step%2===0?I('hex',0,'다리로 실을 뽑아 던져 발을 묶으려 한다. 다음 턴 회피할 수 없다.',{st:{web:2},need:'leg',by:'leg'}):I('strong',13,'앞다리로 당신의 다리를 낚아챈다.',{tg:'leg',need:'leg',by:'leg'}))},
- maggot:{n:'재 구더기 덩어리',hp:40,tier:'n',parts:['torso'],sil:'maggot',size:.55,pos:{torso:[54,58]},
+ maggot:{n:'재 구더기 덩어리',hp:40,tier:'n',parts:['torso'],sil:'maggot',art:'maggot',size:.55,pos:{torso:[54,58]},posD:{torso:[50,42]},
   pat:e=>e.step%2===0?I('guard',0,'몸통을 오므려 단단해진다.',{self:{shield:8},by:'torso'}):I('hex',0,'몸통에서 썩은 즙을 뿜어낸다.',{st:{poison:2},by:'torso'}),
   onDeath:'poison'},
  knight:{n:'재에 먹힌 기사',hp:90,tier:'e',parts:['head','torso','arm','leg'],sil:'knight',art:'knight',pos:HUMAN,posD:{head:[40,7],torso:[44,30],arm:[18,36],leg:[60,86]},headPen:15,fx:{head:'2턴 기절 (투구: 명중 -15%)'},dur:{arm:.45,leg:.25},
   pat:e=>e.br.arm?I('weak',6,'부러진 팔 대신 몸통으로 들이받는다.',{by:'torso'}):[I('prep',0,'대검을 팔에 걸치고 숨을 고른다.',{by:'arm'}),I('strong',16,'팔로 대검을 내리쳐 당신의 몸통을 노린다.',{tg:'torso',need:'arm',by:'arm'}),I('guard',0,'팔로 대검을 세워 몸을 가린다.',{self:{shield:12},need:'arm',by:'arm'}),I('multi',4,'팔로 대검을 휘몰아 연달아 벤다.',{hits:3,need:'arm',by:'arm'})][e.step%4]},
- porter:{n:'시체 짐꾼',hp:80,tier:'e',parts:['torso','arm','pack'],sil:'porter',pos:{torso:[40,50],arm:[18,62],pack:[70,36]},fx:{pack:'보상 장비 +1 (체력은 안 깎임)'},dur:{arm:.3},
+ porter:{n:'시체 짐꾼',hp:80,tier:'e',parts:['torso','arm','pack'],sil:'porter',art:'porter',pos:{torso:[40,50],arm:[18,62],pack:[70,36]},posD:{torso:[42,45],arm:[15,48],pack:[72,20]},fx:{pack:'보상 장비 +1 (체력은 안 깎임)'},dur:{arm:.3},
   pat:e=>e.br.arm?I('weak',5,'몸통으로 들이받는다.',{by:'torso'}):(e.step%2===0?I('weak',6,'팔로 시체 더미를 휘두른다.',{by:'arm'}):I('strong',15,'팔로 등짐의 시체를 통째로 던진다.',{tg:'torso',need:'arm',by:'arm'}))},
  captain:{n:'망령 원정대장',hp:140,tier:'b',parts:['head','torso','arm','leg'],art:'captain',big:1,pos:{head:[52,12],torso:[52,42],arm:[30,26],leg:[52,82]},regen:1,
   pat:e=>{if(!e.p2){if(e.br.arm)return I('weak',6,'부러진 팔 대신 몸통의 갑옷으로 들이받는다.',{by:'torso'});
@@ -1954,7 +1954,7 @@ const INJ={head:['정신력 -3, 가끔 행동 실패','사망'],torso:['절반 �
 function zoneTitle(){const r=G.run;return r.mode==='tut'?(TUTF[r.floor]||TUTF[3]).w:`${r.floor}층 · 잿빛 회랑`}
 
 /* ════════ 전투 화면 ════════ */
-const DOTN={hero:[100,144],husk:[42,80],archer:[58,80],captain:[164,192],captainT:[164,192],shieldman:[56,80],starving:[60,80],rat:[73,34],knight:[54,96]};
+const DOTN={hero:[100,144],husk:[42,80],archer:[58,80],captain:[164,192],captainT:[164,192],shieldman:[56,80],starving:[60,80],rat:[73,34],knight:[54,96],raven:[74,53],spider:[73,51],maggot:[69,46],porter:[82,96]};
 function cardMode(id){const s=SK[id];if(s.target||s.sp==='acid')return'part';if(!s.aoe&&(s.coef||s.maxHpDmg||s.single||s.part))return'foe';return'free'}
 /* 공격 성공 확률(명중) 표시용: 실제 판정과 같은 hitChance를 그대로 씀 */
 function defPart(f,id){const s=SK[id];return s.part&&f.parts[s.part]?s.part:(f.parts.torso?'torso':Object.keys(f.parts)[0])}
