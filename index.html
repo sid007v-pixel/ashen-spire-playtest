@@ -244,8 +244,16 @@ body.dot .hurt{animation:dhurt .36s steps(3,end)}
 .door .dn{font-family:var(--f-display);font-size:20.5px}
 .gains{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}.gain{font-size:13.5px;border:1px solid var(--ember);color:var(--ember);border-radius:999px;padding:2px 10px}.gain.neg{border-color:var(--line);color:var(--dust)}
 .evart{aspect-ratio:16/9;max-width:100%;border:1px solid var(--line);border-radius:8px;overflow:hidden;position:relative;background:radial-gradient(ellipse at 50% 70%,#3d352b,var(--ash-1) 70%)}
+.evg path,.evg circle{fill:rgba(20,19,17,.55);stroke:#cfc4b0;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.evg .f{fill:var(--ember);stroke:none}
 .evart img{width:100%;height:100%;object-fit:cover}
 .evart .artnote{bottom:6px}
+.evart{flex:none;max-height:26vh;width:100%;aspect-ratio:auto;height:170px}
+.evart img.evbg{object-position:50% 78%;opacity:.62}
+body.dot .evart img{image-rendering:pixelated}
+.evart::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 62%,transparent 30%,rgba(20,19,17,.72) 100%)}
+.evart .evf{position:absolute;bottom:8%;height:62%;width:auto;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.7))}
+.evart .evf.sm{height:44%;bottom:14%}
+.evart .evg{position:absolute;left:50%;bottom:10%;width:84px;height:84px;transform:translateX(-50%);z-index:1}
 
 .imprints{display:flex;flex-direction:column;gap:8px}
 .imp{border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:3px;background:var(--ash-1)}
@@ -424,6 +432,7 @@ body.dot .cbst .fhud.h0:not(.duo){right:8px;left:auto}
 .ib.sealed{animation:none;border-left-color:var(--verd);opacity:.8}.ib.sealed .k b,.ib.sealed .num,.ib.sealed .t,.ib.sealed .tg{text-decoration:line-through;color:var(--dust)}
 .ib .bp{font-weight:400;color:var(--bone);border-bottom:1.5px solid var(--dust);padding:0 1px}.ib .bp.key{color:var(--ember);border-bottom-color:var(--ember)}
 .ib .cut{font-size:12px;color:var(--ember);margin-top:2px;font-family:var(--f-ui)}
+.ib .cut.no{color:var(--dust)}
 .pm.key i{border-color:var(--ember)!important;box-shadow:0 0 12px var(--ember)}
 .pm .kcut{font-style:normal;font-size:11px;color:#1d1c1a;background:var(--ember);border-radius:3px;padding:0 4px;white-space:nowrap}
 #ppad .pc.key{border-color:var(--ember)}#ppad .pc .pcut{font-style:normal;font-size:11px;color:var(--ember);line-height:1.15}#ppad .pc.hot .pcut{color:#1d1c1a}
@@ -472,6 +481,9 @@ body.dot .cbst .fhud.h0:not(.duo){right:8px;left:auto}
 .mebox .mst .chip.more{color:var(--dust)}
 .mebox{cursor:pointer}
 .mr{white-space:nowrap}
+.prow{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:13px}
+.prow .mr{justify-content:center;gap:5px;border:1px solid var(--line);border-radius:6px;padding:3px 2px;background:rgba(20,19,17,.5)}
+.prow .mr.s1{border-color:#7a6630}.prow .mr.s2{border-color:var(--blood)}
 .mesheet .part{min-height:0}
 .mesheet .part.s1 .pn2{color:#e3c56a}.mesheet .part.s2 .pn2{color:var(--blood)}
 /* 카드 손패 */
@@ -511,9 +523,12 @@ body.dot .cbst .fhud.h0:not(.duo){right:8px;left:auto}
 .hand.carousel .card.lifting{opacity:.25}
 .hand.carousel .card.pop{animation:hpop .26s ease-out}
 @keyframes hpop{0%{scale:1.09;box-shadow:0 0 0 2px var(--ember),0 0 22px 2px var(--ember)}100%{scale:1}}
-.hdots{position:absolute;left:0;right:0;bottom:2px;display:flex;justify-content:center;gap:5px;pointer-events:none}
-.hdots i{width:6px;height:6px;border-radius:3px;background:var(--line);transition:width .15s,background .15s}
-.hdots i.on{width:16px;background:var(--ember)}
+/* 12/22: 손패에 있는 카드를 모두 이름표로 보여 줌. 누르면 그 카드가 가운데로 */
+.htabs{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:3px;height:34px}
+.htabs i{flex:1 1 0;min-width:0;max-width:74px;display:flex;align-items:center;justify-content:center;text-align:center;font-style:normal;font-size:11.5px;line-height:1.15;word-break:keep-all;overflow:hidden;color:var(--dust);background:var(--ash-1);border:1px solid var(--line);border-radius:6px;padding:0 2px;cursor:pointer}
+.htabs i.cdn{opacity:.5}
+.htabs i.lit{border-color:var(--ember-dim)}
+.htabs i.on{color:var(--bone);border-color:var(--ember);background:color-mix(in srgb,var(--ember) 16%,var(--ash-1));opacity:1}
 .card.dghost{position:fixed;z-index:60;pointer-events:none;margin:0;transition:transform .08s,opacity .1s;box-shadow:0 10px 24px rgba(0,0,0,.6);transform:none}
 .card.dghost.ready{border-color:var(--ember);box-shadow:0 0 0 2px var(--ember),0 10px 24px rgba(0,0,0,.6)}
 .card.dghost.small{opacity:.55}
@@ -612,8 +627,8 @@ body.dot .cbst .jab{animation:djabD .32s steps(2,end)}
 .mtot{font-size:12.5px;margin-top:1px}
 .mebox .bar{height:4px}
 .cbscr .hint{font-size:13.5px;padding:5px 9px;line-height:1.45}
-.hand.carousel{--cw:min(30vw,112px);min-height:148px}
-.hand.carousel .card{height:126px;bottom:16px;padding:5px 5px 4px}
+.hand.carousel{--cw:min(30vw,112px);min-height:176px}
+.hand.carousel .card{height:126px;bottom:47px;padding:5px 5px 4px}
 .hand.few .card{max-width:104px;height:120px}
 .hand{min-height:104px}
 .cbst .pm i{width:11px;height:11px;border-width:1.5px}
@@ -840,7 +855,7 @@ const SK={
  focus:{n:'집중',t:'정비',cd:3,nextCrit:1},
  purify:{n:'정화',t:'정비',cd:3,cleanse:1}
 };
-const SK_DESC={shield_up:'보호막',duck:'이번 턴 회피 +20%',screen:'보호막 + 다음 상태이상 1턴 감소',wall:'큰 보호막, 남은 보호막의 절반만큼 반격',execute:'적 체력 60% 이하일 때만. 머리를 반드시 맞힘',sacrifice:'현재 체력 10% 소모. 내 체력 50% 이하면 더 강함',burst:'출혈 중첩 × 3 피해',shadowstep:'이번 턴 확정 회피, 다음 공격 +60%',steeltrap:'다음에 공격해 오는 적의 다리를 즉시 파괴',cloud:'모든 적 중독 3',firebomb:'모든 적 피해 + 화상 3턴',elixir:'3턴: 최대 체력 +30%, 공격력 +3, 매 턴 5% 회복',steadfast:'2턴 동안 받는 피해 -40%',sharepain:'잃은 체력의 50%만큼 피해',rend:'출혈 중첩 2배',smoke:'2턴 동안 회피 +30%',spiketrap:'다음에 공격해 오는 적에게 반격 + 다리 내구도 -30%',acid:'부위 내구도 -40% + 중독 1',detox:'중독 중첩 × 4 피해, 중첩 절반 소모',oil:'다음 화상 피해 2배',muscle:'최대 체력 +10 (원정 동안) + 10% 회복',regen:'3턴 동안 매 턴 8% 회복',focus:'다음 공격 확정 치명타',purify:'내 상태이상 하나 제거',threat:'적의 준비 취소 (정신력 4 이상)',lasso:'적의 준비 취소 + 약화',sand:'적 약화 2턴',roll:'이번 턴 회피 +40%',quickstep:'이번 턴 회피 +50%',stanch:'체력 15% 회복',brew:'체력 12% 회복 + 상태이상 하나 제거',ward:'보호막 + 다음 상태이상 막음',endure:'보호막 + 체력 5% 회복'};
+const SK_DESC={shield_up:'보호막',duck:'이번 턴 회피 +20%',screen:'보호막 + 다음 상태이상 막음',wall:'큰 보호막, 남은 보호막의 절반만큼 반격',execute:'적 체력 60% 이하일 때만. 머리를 반드시 맞힘',sacrifice:'현재 체력 10% 소모. 내 체력 50% 이하면 더 강함',burst:'출혈 중첩 × 3 피해',shadowstep:'이번 턴 확정 회피, 다음 공격 +60%',steeltrap:'다음에 공격해 오는 적의 다리를 즉시 파괴',cloud:'모든 적 중독 3',firebomb:'모든 적 피해 + 화상 3턴',elixir:'3턴: 최대 체력 +30%, 공격력 +3, 매 턴 5% 회복',steadfast:'2턴 동안 받는 피해 -40%',sharepain:'잃은 체력의 50%만큼 피해',rend:'출혈 중첩 2배',smoke:'2턴 동안 회피 +30%',spiketrap:'다음에 공격해 오는 적에게 반격 + 다리 내구도 -30%',acid:'부위 내구도 -40% + 중독 1',detox:'중독 중첩 × 4 피해, 중첩 절반 소모',oil:'다음 화상 피해 2배',muscle:'최대 체력 +10 (원정 동안) + 10% 회복',regen:'3턴 동안 매 턴 8% 회복',focus:'다음 공격 확정 치명타',purify:'내 상태이상 하나 제거',threat:'적의 준비 취소 (정신력 4 이상)',lasso:'적의 준비 취소 + 약화',sand:'적 약화 2턴',roll:'이번 턴 회피 +40%',quickstep:'이번 턴 회피 +50%',stanch:'체력 15% 회복',brew:'체력 12% 회복 + 상태이상 하나 제거',ward:'보호막 + 다음 상태이상 막음',endure:'보호막 + 체력 5% 회복'};
 
 /* ════════ 캐릭터·각인 ════════ */
 const CH={
@@ -868,7 +883,7 @@ const COMMON_SK=['smash','flurry','ankle','sand','threat','block','roll','stanch
 const AUG={
  // 공용 실버
  body:{t:'s',n:'단련된 육체',d:'최대 체력 +10%'},whet:{t:'s',n:'숫돌',d:'공격력 +10%'},stance:{t:'s',n:'견고한 자세',d:'방어력 +15%'},keen:{t:'s',n:'예리한 눈',d:'치명타율 +5%'},
- anatomy:{t:'s',n:'해부학 지식',d:'모든 부위 내구도 피해 +15%'},bandage:{t:'s',n:'붕대 숙련',d:'붕대 회복량 2배'},restm:{t:'s',n:'휴식의 달인',d:'휴식처 회복 +15%p'},
+ anatomy:{t:'s',n:'해부학 지식',d:'모든 부위 내구도 피해 +15%'},bandage:{t:'s',n:'붕대 숙련',d:'붕대 회복량 2배'},restm:{t:'s',n:'휴식의 달인',d:'휴식처에서 최대 체력의 15%를 더 회복'},
  looter:{t:'s',n:'약탈자',d:'전투 승리 시 잿불 조각 +50%'},haggle:{t:'s',n:'흥정꾼',d:'상점 가격 -15%'},veteran:{t:'s',n:'노련한 원정대',d:'경험치 +20%'},ready:{t:'s',n:'선제 준비',d:'전투 첫 턴에 방어력만큼 보호막'},
  // 공용 골드
  read:{t:'g',n:'의도 읽기',d:'적의 다음 의도까지 미리 봄'},quick:{t:'g',n:'빠른 손',d:'모든 스킬 재사용 대기 -1턴 (최소 1)'},counter:{t:'g',n:'반격 태세',d:'수비 스킬을 쓴 턴에 공격받으면 공격력 50%로 반격'},
@@ -925,7 +940,7 @@ const OPT={
  shieldPct:{l:()=>'보호막 +10%',slots:['chest','arm','trinket']},atkPct:{l:()=>'공격 스킬 위력 +8%',slots:['arm','weapon','trinket']},
  hit:{l:()=>'부위 명중 +5%',slots:['arm','weapon','head']},regenF:{l:()=>'층 이동 시 체력 2% 회복',slots:['leg','chest']},
  bleedHit:{l:()=>'공격 시 출혈 1',slots:['weapon']},critHeal:{l:()=>'치명타 시 체력 3 회복',slots:['weapon']},
- ashPct:{l:()=>'잿불 조각 +20%',slots:['trinket']},xpPct:{l:()=>'경험치 +10%',slots:['trinket']},restPct:{l:()=>'휴식처 회복 +10%p'},
+ ashPct:{l:()=>'잿불 조각 +20%',slots:['trinket']},xpPct:{l:()=>'경험치 +10%',slots:['trinket']},restPct:{l:()=>'휴식처에서 최대 체력의 10% 더 회복'},
  eliteDmg:{l:()=>'정예에게 피해 +8%'},injAtk:{l:()=>'부상 상태일 때 공격력 +10%'}
 };
 function makeGear(slot,grade){
@@ -992,7 +1007,7 @@ function gainDiff(a,b){const o=[],n=(l,d)=>{d=Math.round(d);if(d)o.push({t:`${l}
  if(b.spare&&b.spare!==a.spare)o.push({t:`+ 예비 의수 ${b.spare}`});return o}
 function gainHTML(){const g=G.ui.gain;return g&&g.length?`<div class="gains fade-in">${g.map(x=>`<span class="gain ${x.neg?'neg':''}">${x.t}</span>`).join('')}</div>`:''}
 const GLOSS={'정신력':'이벤트에서 운에 맡기는 선택이 잘 풀릴 확률을 올려요. 기본 30%에 정신력 1마다 7%씩 더해져요. 7 이상이면 ★ 숨은 선택지가 보여요. 머리를 다치면 3 내려가요.',
- '방어력':'보호막 카드가 주는 보호막 크기를 정해요. 보호막 = 방어력 × 카드 배수.','회피율':'적 공격을 통째로 피할 확률이에요.','치명타율':'내 공격이 1.5배 피해로 들어갈 확률이에요.',
+ '방어력':'보호막 카드가 주는 보호막 크기를 정해요. 보호막 = 방어력 × 카드 배수.','잿불 조각':'상점과 몇몇 이벤트에서 쓰는 돈이에요. 전투에서 이기면 받고, 원정이 끝나면 사라져요.','회피율':'적 공격을 통째로 피할 확률이에요.','치명타율':'내 공격이 1.5배 피해로 들어갈 확률이에요.',
  '부위 보호':'그 부위로 들어오는 피해를 %만큼 줄여요. 모두 합쳐 최대 50%까지.','출혈':'매 턴 쌓인 수만큼 피해를 주고, 한 턴마다 1씩 줄어요.','중독':'매 턴 쌓인 수의 2배 피해를 주고, 한 턴마다 1씩 줄어요.','약화':'주는 피해가 30% 줄어요.'};
 function glossify(h){if(!h)return h;for(const k in GLOSS){const i=h.indexOf(k);if(i<0)continue;const lt=h.lastIndexOf('<',i),gt=h.lastIndexOf('>',i);if(lt>gt)continue;h=h.slice(0,i)+`<u class="gl" data-gl="${k}">${k}</u>`+h.slice(i+k.length)}return h}
 function glossTip(k){document.querySelectorAll('.gltx').forEach(x=>x.remove());const x=document.createElement('div');x.className='toastx gltx';x.innerHTML=`<b>${k}</b> · ${GLOSS[k]}`;document.body.appendChild(x);setTimeout(()=>x.remove(),5500)}
@@ -1187,20 +1202,22 @@ function intentOf(f){
   if(it.dmg&&G.run&&G.run.mode!=='tut')it=Object.assign({},it,{dmg:Math.round(it.dmg*ENEMY_DMG)});
   return it;
 }
+/* 12/22: 이름이 같은 적 둘은 '왼쪽/오른쪽'을 붙여 예고·이름 칸·기록이 누구 것인지 알게 함. 하나만 남으면 뗌 */
+function nameFoes(r){const fs=r.foes||[];if(!fs.length)return;const dup=fs.length===2&&fs[0].id===fs[1].id&&fs.every(f=>f.hp>0);fs.forEach((f,i)=>{if(EN[f.id])f.n=(dup?(i?'오른쪽 ':'왼쪽 '):'')+EN[f.id].n})}
 function startCombat(group,kind){
   const r=G.run;
   /* 12/16 user: 보스전에는 보스만 (쌍둥이 보스가 생기면 보스끼리만). '잿비 피하기' 쥐떼는 다음 일반 전투로 미룸 */
   const bossFight=kind==='boss'||group.some(id=>EN[id]&&EN[id].tier==='b');
   if(bossFight){const bs=group.filter(id=>EN[id]&&EN[id].tier==='b');if(bs.length)group=bs}
   else if(r.flags.rainCamp){group=group.concat(['rat']);r.flags.rainCamp=0}
-  r.foes=group.slice(0,2).map((id,i)=>spawn(id,i));
+  r.foes=group.slice(0,2).map((id,i)=>spawn(id,i));nameFoes(r);
   r.kind=kind;r.log=[];r.turn=0;r.P.shield=0;r.P.fl={};r.P.st={};r.P.cd={};r.combatBonus=false;
   const S=stats();
   if(has('ready'))r.P.shield=S.def;
   if(r.ch==='alch'&&r.mode==='main'&&r.bag.length<6){r.bag.push('bombi');r.tempBomb=1}
   if(has('beartrap')){const f=r.foes[0];if(f.parts.leg)f.parts.leg.dur=Math.ceil(f.parts.leg.dur/2)}
   r.foes.forEach(f=>f.it=intentOf(f));
-  r.cs={names:r.foes.map(f=>f.n).join('·'),hp0:r.P.hp,grazes:0,breaks:0,sealed:0};
+  r.cs={names:r.foes.map(f=>EN[f.id].n).join('·'),hp0:r.P.hp,grazes:0,breaks:0,sealed:0};
   if(r.mode==='main'&&G.meta.tutScar){const cf=r.foes.find(x=>x.id==='captain'),p=cf&&cf.parts[G.meta.tutScar];if(p){p.dur=Math.round(p.max*.85);r.log=[`${cf.n}의 ${PN[G.meta.tutScar]}에 오래된 금이 보인다. 튜토리얼에서 당신이 낸 상처다.`]}}
   G.ui.focus=0;
   if(fateBad('reckless')&&r.mode==='main'){r.preStrike=true}
@@ -1418,8 +1435,8 @@ function noteSeal(f,old,F){
   const before=old.dmg*(old.hits||1),after=stop?0:(nw.dmg||0)*(nw.hits||1);
   if(!(stop||nw.k!==old.k||after<before))return;
   const saved=before-after;if(saved<=0)return;
-  T().sealed+=saved;if(r.cs)r.cs.sealed+=saved;if(!stop){f.sealLab=label(old);f.sealPart=old.need&&f.br[old.need]?old.need:null;f.sealKeep=1}
-  F.push({t:'seal',fi:f.idx,saved,tg:old.tg,why:stop?(f.skip?'쓰러짐':'기절'):'취소됨',part:old.need&&f.br[old.need]?old.need:null});
+  T().sealed+=saved;if(r.cs)r.cs.sealed+=saved;if(!stop){f.sealLab=nw.k===old.k?`${label(old)} 약해짐`:`${label(old)} → ${actName(nw)}`;f.sealPart=old.need&&f.br[old.need]?old.need:null;f.sealKeep=1}
+  F.push({t:'seal',fi:f.idx,saved,tg:old.tg,why:stop?(f.skip?'쓰러짐':'기절'):nw.k===old.k?'약해짐':'취소됨',part:old.need&&f.br[old.need]?old.need:null});
 }
 function processDeaths(L,F){
   const r=G.run;
@@ -1465,7 +1482,7 @@ function enemyPhase(L,F){
     const W=[];
     if(ab&&r.imp==='iron'){P.fl.ironDef=Math.min(5,(P.fl.ironDef||0)+1)}
     if(ab)T().blocked+=ab;
-    r.lastHit={n:f.n,id:f.id,lab:label(it),tg:it.tg,need:it.need,floor:r.floor};
+    r.lastHit={n:EN[f.id].n,id:f.id,lab:label(it),tg:it.tg,need:it.need,floor:r.floor};
     L.push(`${f.n}의 ${label(it)}${it.tg?`(${PN[it.tg]})`:''} — ${it.dmg*it.hits}${ab?`, 보호막이 ${ab} 막음`:''}${blk?`, ${PN[it.tg]} 보호구가 ${blk} 막음`:''}.`);
     if(it.tg==='head'&&pros('eye')&&dmg>0)dmg=Math.round(dmg*1.2);
     hurtP(dmg,it.tg,{fated:it.fated},L,W);total=dmg;
@@ -1538,8 +1555,8 @@ function win(L){
   G.ui.busy=false;pushLog(L.concat(['적을 모두 쓰러뜨렸다.']));
   r.P.st={};r.P.fl={};r.P.shield=0;r.P.cd={};
   if(r.mode==='tut'){go('clear');return}
-  const cs=r.cs||{};trail(`전투 ${cs.names||''} 승리 · ${r.turn}턴 · 잃은 체력 ${Math.max(0,(cs.hp0||0)-r.P.hp)} · 스침 ${cs.grazes||0} · 부위 파괴 ${cs.breaks||0}${cs.sealed?` · 봉인으로 막은 피해 ${cs.sealed}`:''}`);
-  const sealMsg=cs.sealed?`봉인으로 막은 피해 ${cs.sealed}`:'';
+  const cs=r.cs||{};trail(`전투 ${cs.names||''} 승리 · ${r.turn}턴 · 잃은 체력 ${Math.max(0,(cs.hp0||0)-r.P.hp)} · 스침 ${cs.grazes||0} · 부위 파괴 ${cs.breaks||0}${cs.sealed?` · 부위를 부숴 막은 피해 ${cs.sealed}`:''}`);
+  const sealMsg=cs.sealed?`부위를 부숴 막은 피해 ${cs.sealed}`:'';
   if(r.tempBomb){const i=r.bag.lastIndexOf('bombi');if(i>=0)r.bag.splice(i,1);r.tempBomb=0}
   if(has('hyper')){r.P.bonusMax+=5;r.P.hp+=5}
   const S=stats();
@@ -1593,6 +1610,7 @@ function skillLine(id){
   if(s.bleed)t.push(`출혈 ${s.bleed}`);if(s.poison)t.push(`중독 ${s.poison}`);if(s.burn)t.push(`화상 ${s.burn}턴`);if(s.weak)t.push(`약화 ${s.weak}턴`);if(s.stun)t.push(`기절 ${s.stun}`);
   if(s.shield){if(live){const St=stats();t.push(`보호막 ${Math.round(St.def*s.shield*St.shieldMul)} (방어력 ×${s.shield})`)}else t.push(`보호막 방어력 ×${s.shield}`)}if(isGuardCard(id))t.push('연달아 내면 보호막 -15%씩, 공격하면 풀림');if(s.heal)t.push(`체력 ${s.heal*100}% 회복`);if(s.eva)t.push(`회피 +${s.eva}%`);
   if(s.critB)t.push(`치명타 +${s.critB}%`);if(s.cancelPrep)t.push('준비 끊기');
+  if(s.sp==='wall')t.push('남은 보호막의 절반만큼 반격');if(s.stGuard)t.push('다음 상태이상 한 번 막음');
   if(SK_DESC[id]&&t.length<2)t=[SK_DESC[id]];
   const q=reqText(id);if(q)t.push(`조건: ${q}`);
   if(s.cd)t.push(`대기 ${skillCd(id)}`);
@@ -1765,7 +1783,7 @@ function deathTip(d){if(!d)return '';
   if(d.dot)return '출혈·중독은 쌓일수록 아파요. 씻어내는 카드나 회복 수단을 일찍 쓰세요.';
   return '빨간 테두리의 강공 예고를 보면 그 턴엔 방어 카드를 먼저 쓰세요.'}
 function runBadges(){const t=T(),b=[];
-  if(t.sealed)b.push(`봉인으로 막은 피해 ${t.sealed}`);
+  if(t.sealed)b.push(`부위를 부숴 막은 피해 ${t.sealed}`);
   if(t.breaks)b.push(`부위 ${t.breaks}곳 파괴`);
   if(t.heads)b.push(`머리 ${t.heads}번 부숨`);
   if(t.blocked)b.push(`보호막이 막은 피해 ${t.blocked}`);
@@ -1776,7 +1794,7 @@ function trailTextOf(r,victory,how){const d=new Date(),p=n=>String(n).padStart(2
    `${CH[r.ch].n} · ${IMP[r.imp].n} · 운명 「${FATE[r.fate].n}」${r.fate2?` + 「${FATE2[r.fate2].n}」`:''}`,
    `결과: ${victory?'1구역 돌파':how==='abandon'?'포기':'원정 종료'} · 도달 ${r.floor}층 · 처치 ${r.kills} · Lv ${r.lv} · 약 ${runMinutes(r)}분`,
    victory?'':`끝난 까닭: ${how==='abandon'?`${r.floor}층에서 원정을 그만둠`:deathLine(r.deathInfo)}`,
-   `부위 파괴 ${t.breaks} · 봉인으로 막은 피해 ${t.sealed} · 보호막이 막은 피해 ${t.blocked} · 스침 ${t.grazes}번(${t.grazeDmg})`,
+   `부위 파괴 ${t.breaks} · 부위를 부숴 막은 피해 ${t.sealed} · 보호막이 막은 피해 ${t.blocked} · 스침 ${t.grazes}번(${t.grazeDmg})`,
    tutStateText(),'— 진행 —',...(r.trail||[])].filter(Boolean).join('\n')}
 function endRunScreen(victory,how){
   const r=G.run,m=G.meta;
@@ -1911,7 +1929,7 @@ const FX={
   seal:async e=>{const ib=document.querySelector(`.ib[data-fi="${e.fi}"]`);
     if(ib&&!ib.classList.contains('sealed')){ib.classList.add('sealed');const st=document.createElement('i');st.className='stamp';st.textContent=e.part?`${PN[e.part]} 파괴 · ${e.why}`:e.why;ib.appendChild(st)}
     if(e.tg)document.querySelectorAll(`.msil [data-mp="${e.tg}"],.mr[data-mr="${e.tg}"]`).forEach(b=>b.classList.remove('tg'));
-    spawnFxAt(meEl(),'float word','공격 막음',{color:'var(--verd)'},50,12);sfx('block');await wait(700)},
+    spawnFxAt(meEl(),'float word',e.why==='약해짐'?'공격 약해짐':'공격 막음',{color:'var(--verd)'},50,12);sfx('block');await wait(700)},
   scar:async e=>{const el=foeEl(e.fi),[x,y]=ppos(e.fi,e.part);flash('ember');cls(el,'hurt',380);spawnFxAt(el,'slash',null,null,x,y);spawnFxAt(el,'ward crack',null,{borderColor:'var(--ember)',boxShadow:'0 0 18px var(--ember)'},x,y);sfx('crit');shake(false);
     banner(`${PN[e.part]}에 금을 냈다`,'이 상처는 10층에서 다시 만난다');await wait(1300)},
   banner:async e=>{banner(e.b,e.s);sfx('prep');await wait(1000)},
@@ -1995,6 +2013,9 @@ function fitMst(){const m=document.querySelector('#mebox .mst');if(!m)return;m.q
   if(m.scrollWidth<=m.clientWidth+1)return;const more=document.createElement('span');more.className='chip more';m.appendChild(more);
   let n=0;for(let i=cs.length-1;i>=0&&m.scrollWidth>m.clientWidth+1;i--){cs[i].style.display='none';n++;more.textContent=`+${n}`}
   if(m.scrollWidth>m.clientWidth+1)more.textContent=`+${n}`}
+/* 전투 밖에서도 보는 부위 체력 한 줄 (12/22) */
+function partRow(){const P=G.run.P,pm=P._pm||partMaxes(stats().maxhp);if(!P.ph)return '';
+  return `<div class="prow" aria-label="부위 체력">${PK.map(k=>`<span class="mr s${P.parts[k]}"><span>${PN[k]}</span><span class="num">${P.ph[k]}/${pm[k]}</span></span>`).join('')}</div>`}
 function meSheet(){
   const r=G.run;if(!r||!r.P)return;const P=r.P,St=stats(),pm=P._pm||partMaxes(St.maxhp),cr=P.cr||{};
   const rows=PK.map(k=>{const l=P.parts[k],pa=(k==='arm'&&pros('arm')&&l===2)?PROS.arm:(k==='leg'&&pros('leg')&&l===2)?PROS.leg:null;
@@ -2013,7 +2034,7 @@ function setMeParts(ph){
     const row=document.querySelector(`.mr[data-mr="${k}"]`);if(row){row.classList.remove('s0','s1','s2');row.classList.add('s'+l);const n=row.querySelector('.num');if(n)n.textContent=`${ph[k]}/${pm[k]}`}});
 }
 S.combat=()=>{
-  const r=G.run,P=r.P,St=stats(),foes=r.foes,duo=foes.length>1,ff=focusFoe(),fi=ff?ff.idx:0;
+  const r=G.run;nameFoes(r);const P=r.P,St=stats(),foes=r.foes,duo=foes.length>1,ff=focusFoe(),fi=ff?ff.idx:0;
   const boss=foes.some(f=>f.tier==='b');
   const danger=alive().some(f=>f.it&&(f.it.k==='strong'||f.it.k==='multi')&&!f.st.stun&&!f.skip);
   const enter=G.ui.enter;G.ui.enter=false;
@@ -2027,11 +2048,11 @@ S.combat=()=>{
   const ints=foes.filter(f=>f.hp>0).slice(0,2).map(f=>{const it=f.it,stn=f.st.stun>0||f.skip;
     const k=stn?'weak':it.k;const lab=stn?'○ 행동 불가':{strong:'▲ 강공',weak:'△ 약공',prep:'◇ 준비',multi:'≡ 연타',hex:'✶ 주술',guard:'▣ 방어'}[it.k];
     let nx='';if((has('read')||pros('eye'))&&!stn){const tmp=Object.assign({},f,{step:f.step+1,sub:f.sub+(it.k==='prep'?1:0)});const n2=intentOf(tmp);nx=`<div class="nx">다음: ${({strong:'강공',weak:'약공',prep:'준비',multi:'연타',hex:'주술',guard:'방어'})[n2.k]}</div>`}
-    return `<div class="ib ${k}" data-fi="${f.idx}"><div class="k">${duo?`<span class="who">${f.n}</span>`:''}<b>${lab}</b>${!stn&&it.tg?`<span class="tg">→ 내 ${PN[it.tg]}</span>`:''}${f.sealLab?`<span class="sl">✕ ${f.sealLab} 취소${f.sealPart?` (${PN[f.sealPart]} 파괴)`:''}</span>`:''}</div><div class="t">${stn?(f.skip?'쓰러져 일어나지 못한다.':'기절해 움직이지 못한다.'):partText(it)}</div>${!stn&&it.need&&!f.br[it.need]&&f.parts[it.need]&&!f.hidden?`<div class="cut" data-fi="${f.idx}" data-k="${it.need}">✂ 적 ${jo(PN[it.need],'을')} 부수면 이 ${actName(it)} 취소 · 내구 <span class="num">${f.parts[it.need].dur}</span></div>`:''}${nx}</div>`}).join('');
+    return `<div class="ib ${k}" data-fi="${f.idx}"><div class="k">${duo?`<span class="who">${f.n}</span>`:''}<b>${lab}</b>${!stn&&it.tg?`<span class="tg">→ 내 ${PN[it.tg]}</span>`:''}${f.sealLab?`<span class="sl">✕ ${f.sealPart?`${PN[f.sealPart]} 파괴: `:''}${/→|약해짐/.test(f.sealLab)?f.sealLab:f.sealLab+' 취소'}</span>`:''}</div><div class="t">${stn?(f.skip?'쓰러져 일어나지 못한다.':'기절해 움직이지 못한다.'):partText(it)}</div>${!stn&&it.need&&!f.br[it.need]&&f.parts[it.need]&&!f.hidden?`<div class="cut ${canBreakNow(f,it.need)?'':'no'}" data-fi="${f.idx}" data-k="${it.need}">✂ 적 ${jo(PN[it.need],'을')} 부수면 이 ${actName(it)} 취소 · 내구 <span class="num">${f.parts[it.need].dur}</span>${canBreakNow(f,it.need)?'':' (한 번엔 못 부숨)'}</div>`:''}${nx}</div>`}).join('');
   const h=r.mode==='tut'?tutHint():null;
   const hd=handInner();
   return `
-  ${topBar(boss?'10층 · 계단 위':zoneTitle(),'<button class="iconbtn qbtn" data-a="partHelp" data-v="foe" aria-label="부위 파괴 설명">?</button>')}
+  ${topBar(boss?`${r.mode==='tut'?3:r.floor}층 · 계단 위`:zoneTitle(),'<button class="iconbtn qbtn" data-a="partHelp" data-v="foe" aria-label="부위 파괴 설명">?</button>')}
   <section class="stage cbst ${boss?'boss':''} ${danger?'danger':''}" id="stage">
    ${ART.bg?`<img class="bgimg" src="${ART.bg}" alt="">`:''}<div class="floor"></div>
    ${foeHTML}
@@ -2074,24 +2095,41 @@ function layoutStage(){
    빈 자리를 재서 왼쪽 적은 예고 상자 아래~내 캐릭터 머리 위, 오른쪽 적은 이름 칸 아래~내 몸 상자 위에 둠. 두 적은 같은 배율 */
 function placeDuo(st,foes,dd){
   if(foes.length<2||foes.some(f=>f.classList.contains('big')))return;
-  const W=st.clientWidth,H=st.clientHeight,sr=st.getBoundingClientRect(),G6=6;
-  const rb=el=>{if(!el)return null;const q=el.getBoundingClientRect();return q.height?{t:q.top-sr.top,b:q.bottom-sr.top}:null};
-  const ib=rb(st.querySelector('.ibox')),me=rb(st.querySelector('.mebox')),he=rb(st.querySelector('#heroFig'));
-  const hudB=Math.max(0,...[...st.querySelectorAll('.fhud')].map(rb).filter(Boolean).map(x=>x.b));
-  const mid=W*.5;
-  const t0=(ib?ib.b:0)+G6,t1=hudB+G6;
-  let b0=he?he.t+H*.03:H*.7;if(b0-t0<H*.3)b0=Math.min(H*.97,t0+H*.3); /* 자리가 너무 좁으면 발끝만 내 캐릭터 뒤로 */
-  let b1=me?me.t-G6:H*.8;if(b1-t1<H*.3)b1=Math.min(H*.97,t1+H*.3);
-  const reg=[{l:W*.02,r:mid-G6/2,t:t0,b:b0},{l:mid+G6/2,r:W*.98,t:t1,b:b1}];
-  const fs=foes.slice(0,2);
-  if(dd){const q=Math.max(1,Math.min(dd.qE,...fs.map((f,i)=>{const g=reg[i];return dd.fitQ(f.dataset.art,g.r-g.l,g.b-g.t,dd.k*2)})));
-    fs.forEach(f=>{const a=f.dataset.art;f.style.height=dd.rows(a)*q/dd.dpr*(DOTN[a]?1:(+f.dataset.size||1))+'px'})}
-  else{const sz=fs.map(f=>{const q=f.getBoundingClientRect();return [q.width||1,q.height||1]});
-    const k=Math.min(...fs.map((f,i)=>{const g=reg[i];return Math.min((g.r-g.l)/sz[i][0],(g.b-g.t)/sz[i][1])}));
-    fs.forEach((f,i)=>{f.style.height=sz[i][1]*k+'px'})}
-  fs.forEach((f,i)=>{const g=reg[i],w=f.getBoundingClientRect().width||((g.r-g.l)*.6);
-    const cx=Math.min(g.r-w/2,Math.max(g.l+w/2,(g.l+g.r)/2));
-    Object.assign(f.style,{right:Math.max(0,W-cx-w/2)+'px',bottom:Math.max(0,H-g.b)+'px'})});
+  /* 12/22: 글 상자·이름 칸·내 캐릭터·내 몸 상자를 피하고 서로도 안 겹치는 자리를 찾음. 못 찾으면 배율을 한 칸씩 줄임 */
+  const W=st.clientWidth,H=st.clientHeight,sr=st.getBoundingClientRect();
+  const rb=(el,p)=>{if(!el)return null;const q=el.getBoundingClientRect();return q.height?{l:q.left-sr.left-p,r:q.right-sr.left+p,t:q.top-sr.top-p,b:q.bottom-sr.top+p}:null};
+  const ob=[...st.querySelectorAll('.fhud'),st.querySelector('.mebox')].map(x=>rb(x,5)).filter(Boolean);
+  const ibs=[...st.querySelectorAll('.ibox .ib')].map(x=>rb(x,5)).filter(Boolean),ib=rb(st.querySelector('.ibox'),5);
+  if(ib){ib.b=Math.max(ib.b,...ibs.map(x=>x.b+44));ib.t=-9;ob.push(ib)} /* 전투 기록 두 줄 자리는 미리 비움 */
+  const hf=st.querySelector('#heroFig'),he=rb(hf,0);if(he){he.r-=(he.r-he.l)*(dd&&hf.dataset.art==='hero'?.22:.05);he.l=-9;ob.push(he)} /* 뒷모습 도트는 오른쪽 1/4이 빈칸 */
+  const me=ob.find((x,i)=>i===st.querySelectorAll('.fhud').length);
+  const hit=(a,b)=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t;
+  const fs=foes.slice(0,2),live=fs.map((f,i)=>i).filter(i=>!fs[i].classList.contains('dead'));
+  const f0=he?he.t-3:H*.66,f1=me?me.t-3:H*.8;
+  const goal=[[W*.27,Math.min(f0,H*.8)],[W*.74,Math.min(f1,H*.8)]];
+  const stp=Math.max(6,Math.round(W/46));
+  const spots=(sz,g,low)=>{const o=[],w=sz[0],h=sz[1];for(let y=Math.round(H*low);y<=H-4;y+=stp)for(let x=w/2+6;x<=W-w/2-6;x+=stp){
+      const q={l:x-w/2,r:x+w/2,t:y-h,b:y,x};if(q.t<0||ob.some(z=>hit(q,z)))continue;q.c=Math.hypot(x-g[0],(y-g[1])*1.3);o.push(q)}
+    return o.sort((a,b)=>a.c-b.c)};
+  const pair=(sz,low)=>{const A=spots(sz[0],goal[0],low),B=spots(sz[1],goal[1],low);let best=null;
+    for(const a of A){if(best&&a.c>=best.c)break;for(const b of B){if(best&&a.c+b.c>=best.c)break;if(a.x<b.x-W*.12&&!hit({l:a.l-4,r:a.r+4,t:a.t-4,b:a.b+4},b)){best={c:a.c+b.c,p:[a,b]};break}}}
+    return best};
+  let sizes=[];
+  if(dd){for(let q=Math.min(dd.qE,...fs.map(f=>dd.fitQ(f.dataset.art,W*.56,H*.5,dd.k*2)));q>=1;q--)sizes.push(fs.map(f=>{const a=f.dataset.art,h=dd.rows(a)*q/dd.dpr*(DOTN[a]?1:(+f.dataset.size||1)),b=f.getBoundingClientRect();return [DOTN[a]?DOTN[a][0]*q/dd.dpr:h*(b.width/(b.height||1)||.7),h]}))}
+  else{const z=fs.map(f=>{const q=f.getBoundingClientRect();return [q.width||1,q.height||1]});for(let k=1.1;k>.3;k*=.93)sizes.push(z.map(q=>[q[0]*k,q[1]*k]))}
+  if(!sizes.length)return;
+  let got=null,sz=null;const top=sizes[0][0][1];
+  /* 크게 보이는 것과 좌우로 나란히 서는 것 사이에서 고름: 조금 줄여서 제자리에 가까워지면 줄임 */
+  for(const low of [.56,.4]){for(const q of sizes){const z=q[0][1]/top;if(low>.5&&z<.6)break;if(got&&(1-z)*W*.9>=got.c)break;
+      const g=pair(q,low);if(g){g.c+=(1-z)*W*.9;if(!got||g.c<got.c){got=g;sz=q}if(got.c<W*.1)break}}if(got)break}
+  let P;if(got)P=got.p;
+  else{sz=sizes[Math.min(sizes.length-1,Math.floor(sizes.length/2))];P=goal.map((g,i)=>({x:g[0],b:g[1]}))} /* 아주 좁은 화면 */
+  if(live.length===1){const i=live[0],o=spots(sz[i],[W*.68,Math.min(H*.66,f1)],.5)[0];if(o)P[i]=o} /* 하나만 남으면 가운데 오른쪽으로 */
+  const od=G.ui.dpos||{},nd={};
+  fs.forEach((f,i)=>{const w=sz[i][0],x=Math.round(P[i].x-w/2),y=Math.round(P[i].b);nd[i]=[x,y,sz[i][1]];
+    Object.assign(f.style,{height:sz[i][1]+'px',right:Math.round(W-x-w)+'px',bottom:(H-y)+'px'});
+    if(!reduced&&od[i]&&od.W===W&&od.H===H&&f.animate&&Math.hypot(od[i][0]-x,od[i][1]-y)>4)f.animate([{transform:`translate(${od[i][0]-x}px,${od[i][1]-y}px)`},{transform:'none'}],{duration:320,easing:'ease-out'})});
+  G.ui.dpos=Object.assign(nd,{W,H});
 }
 addEventListener('resize',()=>{if(G.screen==='combat'){layoutStage();fitMst()}});
 const EMB_HOT=[65,27,3,75,27,3,65,28,3,73,28,3,74,28,3,75,28,3,65,29,3,66,29,3,72,29,3,73,29,4,74,29,4,75,29,3,65,30,3,66,30,4,67,30,3,72,30,3,73,30,4,74,30,4,75,30,3,65,31,3,66,31,4,67,31,3,72,31,3,73,31,4,74,31,3,66,32,3,67,32,3,72,32,5,73,32,3,74,32,3,63,33,5,72,33,5,64,34,5,70,36,5,41,54,4,40,55,4,41,55,4,63,70,4,64,70,4,65,70,4,79,71,3,79,72,3,76,76,3,77,76,3,75,77,3,76,77,4,77,77,4,78,77,3,75,78,3,76,78,4,77,78,3,74,79,3,75,79,4,76,79,3,74,80,3,75,80,4,76,80,3,74,81,3,75,81,3,76,81,3,76,85,4,77,85,4,78,85,4,102,97,3,103,97,3,53,101,3,87,101,3,52,102,3,87,102,3,88,102,3,87,103,3,88,103,3,89,103,3,86,104,4,86,105,4,86,106,4,97,136,3,98,136,3,98,138,3,98,139,3];
@@ -2355,7 +2393,7 @@ function handInner(){
   let c=L.indexOf(G.ui.hcId);
   if(h&&h.hl&&L.includes(h.hl)){const hi=L.indexOf(h.hl);if(c<0||(hi!==c&&hi!==(c+1)%n&&hi!==(c+n-1)%n))c=hi}
   if(c<0)c=0;G.ui.hcId=L[c];cancelAnimationFrame(CAR.anim);CAR.anim=0;G.ui.hpos=c;CAR.c=c;
-  return {cls:'carousel',html:L.map((id,i)=>{const k=carK(i,c,n);return one(id,carCls(k),0,0,{i,st:carStyle(k)})}).join('')+`<div class="hdots">${L.map((_,i)=>`<i class="${i===c?'on':''}"></i>`).join('')}</div>`};
+  return {cls:'carousel',html:L.map((id,i)=>{const k=carK(i,c,n);return one(id,carCls(k),0,0,{i,st:carStyle(k)})}).join('')+`<div class="htabs">${L.map((id,i)=>`<i data-ht="${i}" class="${i===c?'on':''} ${P.cd[id]?'cdn':''} ${h&&h.hl===id&&!P.cd[id]?'lit':''}">${SK[id].n}</i>`).join('')}</div>`};
 }
 /* 회전판 위치: 손가락을 1:1로 따라오는 실수 위치(G.ui.hpos). 카드마다 가운데에서 떨어진 정도 k로 크기·높이·기울기·투명도를 이어서 바꿈 */
 const CAR={anim:0,c:0};
@@ -2373,7 +2411,7 @@ function carSet(pos){
     const want=carCls(k);if(el.dataset.cc!==want){el.classList.remove('mid','side','l','r','far','gone');el.classList.add(...want.split(' '));el.dataset.cc=want}});
   const c=((Math.round(pos)%n)+n)%n;
   if(c!==CAR.c){CAR.c=c;const el=cs[c];G.ui.hcId=el.dataset.card;
-    hand.querySelectorAll('.hdots i').forEach((d,i)=>d.classList.toggle('on',i===c));
+    hand.querySelectorAll('.htabs i').forEach((d,i)=>d.classList.toggle('on',i===c));
     if(!reduced){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');clearTimeout(el._pp);el._pp=setTimeout(()=>el.classList.remove('pop'),280)}
     sfx('click');try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}
     if(DG&&DG.car&&!DG.moved){DG.el=el;DG.id=el.dataset.card;DG.off=el.classList.contains('off');DG.mode=cardMode(DG.id);markSel(el)}}
@@ -2391,6 +2429,13 @@ function dgUp(){const tr=DG.tr,a=tr[0],b=tr[tr.length-1];if(!a)return false;cons
 function handCards(){return [...document.querySelectorAll('#hand .card[data-card]')]}
 function nearestCard(x){let best=null,bd=1e9;handCards().forEach(c=>{const b=c.getBoundingClientRect(),d=Math.abs(b.left+b.width/2-x);if(d<bd){bd=d;best=c}});return best}
 function markSel(c){document.querySelectorAll('#hand .card.sel').forEach(e=>e.classList.remove('sel'));if(c)c.classList.add('sel')}
+/* 12/22: 손가락이 처음부터 곧게 비스듬히 올라왔는지. 옆으로 고른 뒤 꺾어 올린 것과 구분 */
+function dgStraight(e){
+  if(DG.noDiag)return false;const dx=e.clientX-DG.X0,dy=e.clientY-DG.Y0,L=Math.hypot(dx,dy);
+  if(L<16||-dy<.3*Math.abs(dx))return false;
+  return DG.path.every(([x,y])=>Math.abs((x-DG.X0)*dy-(y-DG.Y0)*dx)/L<=Math.max(9,L*.13));
+}
+function dgFirst(){const c=DG.c0;carSet(DG.P0);DG.el=c;DG.id=c.dataset.card;DG.off=c.classList.contains('off');DG.mode=cardMode(DG.id);markSel(c)}
 function dgLift(e){
   if(DG.off){cls(DG.el,'hurt',300);if(!DG.slide){markSel(null);endDrag()}else DG.ly=e.clientY;return false}
   DG.moved=true;dgBegin();dgMove(e.clientX,e.clientY);return true;
@@ -2399,10 +2444,10 @@ document.addEventListener('pointerdown',e=>{
   if(G.screen!=='combat'||G.ui.busy||DG)return;
   const hand=e.target.closest('#hand');if(!hand)return;
   const car=hand.classList.contains('carousel');if(car&&CAR.anim){cancelAnimationFrame(CAR.anim);CAR.anim=0}
-  const direct=e.target.closest('.card[data-card]:not(.gone)'),c=direct||(car?hand.querySelector('.card.mid'):nearestCard(e.clientX));if(!c)return;
+  const tab=e.target.closest('.htabs i'),direct=e.target.closest('.card[data-card]:not(.gone)'),c=direct||(car?hand.querySelector('.card.mid'):nearestCard(e.clientX));if(!c)return;
   e.preventDefault();
   const list=handCards(),w=c.getBoundingClientRect().width;
-  DG={el:c,id:c.dataset.card,x0:e.clientX,y0:e.clientY,moved:false,slide:false,direct:!!direct,list,s0:list.indexOf(c),si:list.indexOf(c),step:car?Math.max(32,Math.min(56,(hand.querySelector('.card.mid')||c).getBoundingClientRect().width*.45)):Math.max(26,Math.min(40,w*.6)),car,p0:G.ui.hpos||0,sp:car?((hand.querySelector('.card.mid')||c).offsetWidth*.875+6):0,tr:[[performance.now(),e.clientX,e.clientY]],off:c.classList.contains('off'),mode:cardMode(c.dataset.card)};
+  DG={el:c,id:c.dataset.card,c0:c,X0:e.clientX,Y0:e.clientY,P0:G.ui.hpos||0,T0:performance.now(),path:[],ht:tab?+tab.dataset.ht:null,x0:e.clientX,y0:e.clientY,moved:false,slide:false,direct:!!direct,list,s0:list.indexOf(c),si:list.indexOf(c),step:car?Math.max(32,Math.min(56,(hand.querySelector('.card.mid')||c).getBoundingClientRect().width*.45)):Math.max(26,Math.min(40,w*.6)),car,p0:G.ui.hpos||0,sp:car?((hand.querySelector('.card.mid')||c).offsetWidth*.875+6):0,tr:[[performance.now(),e.clientX,e.clientY]],off:c.classList.contains('off'),mode:cardMode(c.dataset.card)};
   markSel(c);
   try{hand.setPointerCapture(e.pointerId)}catch(_){}
   DG.lp=setTimeout(()=>{if(DG&&!DG.moved&&!DG.slide&&DG.direct){const id=DG.id;markSel(null);endDrag();sfx('click');cardSheet(id)}},480);
@@ -2411,18 +2456,20 @@ document.addEventListener('pointermove',e=>{
   if(!DG)return;
   if(DG.moved){dgMove(e.clientX,e.clientY);return}
   if(DG.tr)dgTrack(e);
+  if(DG.path.length<200)DG.path.push([e.clientX,e.clientY]);
   const dx=e.clientX-DG.x0,dy=e.clientY-DG.y0;
   if(!DG.slide){
-    if(Math.hypot(dx,dy)<8)return;
+    const far=Math.hypot(dx,dy);if(far<8)return;
     clearTimeout(DG.lp);
+    if(dy<0&&-dy>=Math.abs(dx)){dgLift(e);return}
+    if(dy<0&&-dy>=.55*Math.abs(dx)){if(far>=14)dgLift(e);return} /* 비스듬히 위로: 누른 카드를 듦 */
     if(Math.abs(dx)>Math.abs(dy)){DG.slide=true;DG.ly=e.clientY}
-    else if(dy<0){dgLift(e);return}
     else return;
   }
   dgTrack(e);
   DG.ly=Math.max(DG.ly,e.clientY);
   const rise=DG.ly-e.clientY;
-  if((rise>=24&&dgUp())||rise>=60){if(DG.car)carGo(Math.round(G.ui.hpos),0);if(!dgLift(e)&&DG&&DG.car){DG.p0=G.ui.hpos;DG.x0=e.clientX}return}
+  if((rise>=24&&dgUp())||rise>=60){if(DG.car){if(DG.direct&&dgStraight(e))dgFirst();else carGo(Math.round(G.ui.hpos),0)}if(!dgLift(e)&&DG&&DG.car){DG.p0=G.ui.hpos;DG.x0=e.clientX;DG.noDiag=1}return}
   if(DG.car){carSet(DG.p0-(e.clientX-DG.x0)/DG.sp)}
   else if(rise<12){
     const n=Math.max(0,Math.min(DG.list.length-1,DG.s0+Math.round(dx/DG.step)));
@@ -2432,11 +2479,17 @@ document.addEventListener('pointermove',e=>{
 document.addEventListener('pointerup',e=>{
   if(!DG)return;clearTimeout(DG.lp);
   if(DG.moved){dgMove(e.clientX,e.clientY);dgDrop();return}
-  if(DG.car&&DG.slide){const pos=G.ui.hpos,r0=Math.round(pos),v=dgVel();let t=Math.round(pos-v*170/DG.sp);t=Math.max(r0-2,Math.min(r0+2,t));markSel(null);endDrag();carGo(t,Math.min(380,200+Math.abs(t-pos)*90));return}
-  const id=DG.id,tap=!DG.slide&&DG.direct,n=DG.car?$('#hand').querySelectorAll('.card[data-card]').length:0,kk=DG.car?Math.round(carK(+DG.el.dataset.i,G.ui.hpos,n)):0;markSel(null);endDrag();
+  if(DG.car&&DG.slide){const pos=G.ui.hpos,v=dgVel(),mv=e.clientX-DG.X0;let t=Math.round(pos);if(performance.now()-DG.T0<320&&Math.abs(v)>.25&&v*mv>0)t=Math.round(DG.P0)-Math.sign(mv); /* 12/22: 휙 밀면 꼭 한 장, 천천히 끌면 손가락이 멈춘 카드 */markSel(null);endDrag();carGo(t,Math.min(380,200+Math.abs(t-pos)*90));return}
+  const ht=!DG.slide?DG.ht:null,id=DG.id,tap=!DG.slide&&DG.direct,n=DG.car?$('#hand').querySelectorAll('.card[data-card]').length:0,kk=DG.car?Math.round(carK(+DG.el.dataset.i,G.ui.hpos,n)):0;markSel(null);endDrag();
+  if(ht!=null&&n){const d=Math.round(carK(ht,G.ui.hpos,n));if(d)carGo(Math.round(G.ui.hpos)+d,200+Math.abs(d)*60);return}
   if(tap){if(kk)carGo(Math.round(G.ui.hpos)+kk,260);else{sfx('click');cardSheet(id)}}
 });
 document.addEventListener('pointercancel',()=>{const car=DG&&DG.car;markSel(null);endDrag();if(car)carGo(Math.round(G.ui.hpos||0),200)});
+/* 지금 낼 수 있는 공격 카드 한 장으로 이 부위를 부술 수 있는지 (12/22) */
+function canBreakNow(f,k){const r=G.run,p=f.parts[k];if(!p||f.br[k])return false;
+  return r.P.skills.filter(Boolean).some(id=>{const s=SK[id];if(!(s.coef||s.maxHpDmg)||r.P.cd[id]||!canUse(id,f))return false;
+    if(s.aoe?k!==(f.parts.torso?'torso':Object.keys(f.parts)[0]):s.part?s.part!==k:cardMode(id)!=='part')return false;
+    return dmgCalc(f,id,false)*(s.hits||1)*(has('anatomy')?1.15:1)>=p.dur})}
 function tutHint(){
   const r=G.run,f=r.foes[0];if(!f)return null;const it=f.it,P=r.P,hd=r.flags.hd||{};
   if(r.floor===1){if(it.k==='strong'){if(hd.f1s)return null;return {id:'f1s',t:'강공이 예고됐어요. 강공은 노린 부위에 그대로 들어가요. <b>방패 들기</b> 카드를 위로 밀어 올려 선 위에서 놓아 보세요.',hl:'shield_up'}}
@@ -2445,9 +2498,10 @@ function tutHint(){
     if(P.cr&&P.cr.head&&P.ph&&P.ph.head>0)return {t:'머리가 한 방은 버텼지만 <b>위독</b>해요. 한 번 더 맞으면 끝입니다.',hl:it.k==='strong'?'shield_up':null};
     if(P.parts.head===1)return {t:'머리 체력이 절반 아래로 떨어져 부상이에요. <b>머리나 몸통 체력이 0이 되면 죽습니다.</b>',hl:it.k==='strong'?'shield_up':null};
     if(f.br.arm&&!hd.f2x)return {id:'f2x',once:1,t:'팔이 부서져 사격이 사라졌어요. 적 그림 위 <b>✕ 표시</b>가 무엇이 봉인됐는지 알려 줘요.',hl:null};
-    if(it.k==='strong'&&!hd.f2s)return {id:'f2s',t:'머리를 노린 사격이 날아와요. <b>방패 들기</b>로 버티세요. 오른쪽 아래 내 몸 그림에서 노리는 부위가 빨갛게 표시돼요.',hl:'shield_up'};
     if(f.br.arm)return null;
-    return {t:'궁수의 <b>팔</b>은 "파괴 시 사격 봉인"이에요. 공격 카드를 밀어 올려 <b>팔</b> 딱지에 놓아 보세요. 손패는 <b>좌우로 밀어</b> 고를 수 있어요.',hl:'shield_bash'}}
+    if(it.k==='strong')return canBreakNow(f,'arm')?{id:'f2s',t:'또 머리를 노려요. 지금 <b>팔</b>을 부수면 사격이 취소되지만, 빗맞으면 그대로 맞아요. 안전하게 <b>방패 들기</b>로 막고 다음 턴에 팔을 노리세요.',hl:'shield_up'}
+      :{id:'f2s',t:'머리를 노린 사격이 날아와요. 팔은 아직 튼튼해서 이번 턴엔 못 부숴요. <b>방패 들기</b>로 버티세요. 오른쪽 아래 내 몸 그림에서 노리는 부위가 빨갛게 표시돼요.',hl:'shield_up'};
+    return {t:'궁수가 화살을 메기는 지금이 때리기 좋은 때예요. <b>팔</b>을 부수면 사격을 못 해요. 공격 카드를 밀어 올려 <b>팔</b> 딱지에 놓아 보세요. 손패는 <b>좌우로 밀어</b> 고를 수 있어요.',hl:'shield_bash'}}
   if(f.id==='captainT'&&!r.flags.scar)return {t:r.flags.capHits===1?'머리가 한 방은 버텼어요. 위독해요. 쓰러지기 전에 원정대장의 <b>팔</b>을 노려 보세요.':'갑옷 틈이 보여요. 공격 카드를 원정대장의 <b>팔</b>에 놓아 보세요.',hl:'shield_bash'};
   if(r.flags.capHits===1)return {t:'머리가 한 방은 버텼습니다. 위독. 한 번 더 맞으면…',hl:null};
   return null;
@@ -2494,13 +2548,14 @@ S.imprint=()=>{const r=G.run,ch=G.ui.ch||(r&&r.ch),sel=G.ui.imp;if(G.ui.tut)retu
  <button class="btn main" data-a="toFate" ${sel?'':'disabled'}>운명 카드 고르기</button>`};
 S.fate=()=>{const opts=G.ui.fates,sel=G.ui.fate;return `${topBar('운명 카드')}<div class="scroll">
  <p class="note" style="margin:0">운명 카드는 이번 원정의 규칙을 바꿔요. 좋은 점과 나쁜 점이 함께 있고, 평온한 하늘은 언제나 고를 수 있어요.</p>
- <div class="choose">${opts.map(k=>{const f=FATE[k];return `<button class="cc ${sel===k?'sel':''}" data-fate="${k}"><span class="cn">${f.n}</span><span class="cx good">+ ${f.g}</span><span class="cx bad">− ${f.b}</span></button>`}).join('')}</div></div>
+ <div class="choose">${opts.map(k=>{const f=FATE[k];return `<button class="cc ${sel===k?'sel':''}" data-fate="${k}"><span class="cn">${f.n}</span><span class="cx good">+ ${glossify(f.g)}</span><span class="cx bad">− ${glossify(f.b)}</span></button>`}).join('')}</div></div>
  <button class="btn main" data-a="startRun" data-s="confirm" ${sel?'':'disabled'}>원정 출발</button>`};
 
 S.doors=()=>{const r=G.run,ds=r.doors,show=fateIs('prophet');
  const desc=d=>{if(!show)return'';if(d.enc)return d.enc.map(e=>EN[e].n).join(' + ');if(d.ev)return EV[d.ev].t;return''};
  return `${topBar(`${r.floor}층 · 잿빛 회랑`)}${track()}
  <div class="note" style="display:flex;justify-content:space-between"><span>체력 <span class="num">${r.P.hp}/${stats().maxhp}</span></span><span>Lv ${r.lv} · 경험 <span class="num">${r.lv>=LV_MAX?'최대':`${r.xp}/${r.lv*10}`}</span></span></div>
+ ${partRow()}
  <p class="note" style="margin:0">${r.floor===1?'첫 층이에요. 앞으로는 층마다 문 두세 개 중 하나를 고릅니다.':r.floor===10?'계단 위에서 쇠 끄는 소리가 들린다.':'문 위에는 방의 종류만 보여요. 위험과 보상을 저울질해 보세요.'}${r.floor===5?' 이 층을 지나면 증강을 하나 받아요.':''}</p>
  <div class="doors ${ds.length===3?'three':''}" style="flex:1;align-content:center;${ds.length===1?'grid-template-columns:1fr;max-width:220px;margin:0 auto;width:100%':''}">
  ${ds.map((d,i)=>`<button class="door ${d.k}" data-door="${i}"><span class="dico">${ROOM[d.k].ico}</span><span class="dk">${ROOM[d.k].n}</span><span class="dd">${desc(d)}</span></button>`).join('')}</div>`};
@@ -2513,8 +2568,27 @@ S.augment=()=>{const u=G.ui,r=G.run;if(r.mode==='tut')return S.tutAug();return `
  <div class="stack" style="gap:6px;text-align:center"><div class="eyebrow">${u.eliteAug?'정예 처치 보상 · 실버 증강 하나를 고르세요':`${r.floor}층 돌파 · 증강 하나를 고르세요`}</div><p class="note" style="margin:0">원정이 끝날 때까지 유지돼요. 각인과 맞는 증강이 더 자주 나와요.</p></div>
  <div class="choose">${u.choices.map(k=>{const a=AUG[k];return `<button class="cc ${u.sel===k?'sel':''}" data-aug="${k}"><span class="ct ${a.t==='g'?'tier-gold':'tier-silver'}" style="font-size:11.5px;letter-spacing:.1em">${a.t==='g'?'골드':'실버'}${a.imp?` · ${IMP[a.imp].n}`:' · 공용'}</span><span class="cn">${a.n}</span><span class="cx">${a.d}</span></button>`}).join('')}</div>
  <div style="flex:1"></div><button class="btn main" data-a="takeAug" data-s="heal" ${u.sel?'':'disabled'}>받는다</button>`};
+/* 12/22: 이벤트 그림 자리. 회랑 배경 위에 이벤트마다 간단한 표식(진짜 삽화가 나오면 바꿈) */
+const EVG={ /* 48칸 선 그림 */
+ lab:'<path d="M20 8h8M22 8v12L13 36q-2 5 3 5h16q5 0 3-5L26 20V8"/><path class="f" d="M17 31h14l3 6q1 2-2 2H16q-3 0-2-2z"/>',
+ cart:'<path d="M6 16h30l-3 14H10zM36 16l6-4"/><circle cx="15" cy="36" r="5"/><path class="f" d="M14 10h4v6h-4zM23 7h4v9h-4z"/>',
+ corpse:'<path d="M6 38h36M10 36q4-9 14-8l10 2q4 2 4 6"/><circle cx="11" cy="28" r="4"/><path class="f" d="M27 14h5v12h-5zM26 10h7v4h-7z"/>',
+ bag:'<path d="M11 20h26l3 20H8zM17 20q0-10 7-10t7 10"/><path class="f" d="M20 26h8v6h-8z"/>',
+ rain:'<path d="M8 40V26q0-14 16-14t16 14v14M17 40V30q0-6 7-6t7 6v10"/><path class="f" d="M10 6h2v5h-2zM20 3h2v5h-2zM30 5h2v5h-2zM39 8h2v5h-2z"/>',
+ herald:'<path d="M14 6v36M14 8h22l-5 8 5 8H14"/><path class="f" d="M20 12h7v8h-7z"/>',
+ armory:'<path d="M12 8l24 28M36 8L12 36M9 31l8 8M39 31l-8 8"/><path class="f" d="M22 19h4v5h-4z"/>',
+ diary:'<path d="M10 9h24q4 0 4 4v26H14q-4 0-4-4zM10 35q0-4 4-4h24"/><path class="f" d="M17 16h13v2H17zM17 21h9v2h-9z"/>',
+ survivor:'<circle cx="21" cy="14" r="5"/><path d="M12 40q0-18 10-18 7 0 9 9l8 1M20 40l2-9 9 1v8"/><path class="f" d="M30 30h6v4h-6z"/>',
+ gamble:'<circle cx="24" cy="24" r="15"/><circle cx="24" cy="24" r="11"/><path class="f" d="M24 15l3 7-3 10-3-10z"/>',
+ whisper:'<path d="M12 40V20q0-12 12-12t12 12v20l-6-4-6 4-6-4z"/><path class="f" d="M18 20h4v5h-4zM26 20h4v5h-4z"/>',
+ sword:'<path d="M22 17h4v21h-4zM15 13h18v4H15zM22 5h4v8h-4zM8 41q16-7 32 0"/>',
+ ashes:'<path d="M15 16h18l3 8q0 12-6 16H18q-6-4-6-16zM17 11h14v5H17zM26 18l-4 7 5 4-3 8"/><path class="f" d="M20 5h2v3h-2zM26 3h2v4h-2z"/>',
+ fire:'<path d="M9 40l30-6M9 34l30 6"/><path class="f" d="M24 8q9 10 7 17-1 7-7 7t-7-7q0-5 4-8 0 4 2 5 3-6 1-14z"/>'};
+function evArt(k){const two=(a,w)=>ART[a]?`<img class="evf ${w}" src="${ART[a]}" alt="" style="left:22%"><img class="evf ${w}" src="${ART[a]}" alt="" style="right:20%">`:'';
+  const fg=k==='horde'?two('husk',''):k==='nest'?two('raven','sm'):'';
+  return `<div class="evart" aria-hidden="true">${ART.bg?`<img class="evbg" src="${ART.bg}" alt="">`:''}${fg||`<svg class="evg" viewBox="0 0 48 48">${EVG[k]||EVG.bag}</svg>`}</div>`}
 S.event=()=>{const r=G.run,e=EV[r.ev],done=G.ui.res;const ho=hiddenOpen();return `${topBar(e.t)}
- <div class="evart"></div>
+ ${evArt(r.ev)}
  <div class="scroll" style="justify-content:center"><div class="tale"><p>${e.p}</p>${done?`<p class="fade-in" style="color:var(--ember)">${done}</p>${gainHTML()}`:''}</div></div>
  <div class="stack">${done?`<button class="btn main" data-a="evDone" data-s="confirm">${r.pend?'맞선다':'계속'}</button>`:e.o.map((o,i)=>{if(o.hidden&&!ho)return'';const ok=!o.req||o.req(r);
   return `<button class="btn" data-opt="${i}" style="text-align:left" ${ok?'':'disabled'}><div>${o.hidden?'★ ':''}${o.l}</div>${o.d?`<div class="note">${glossify(o.d)}${ok?'':' (조건 부족)'}</div>`:''}</button>`}).join('')}</div>`};
@@ -2542,12 +2616,12 @@ S.bossIntro=()=>`<div class="center"><div class="tale fade-in"><div class="eyebr
 S.death=()=>{const r=G.run,d=r.death;
  if(d.stage==='tut'){const up=d.pick!=null;return `<div class="center"><div class="tale"><div class="eyebrow">사망</div><p>대검이 투구째 머리를 가른다. 시야가 잿빛으로 물든다.</p>
   <p class="note" style="font-family:var(--f-ui)">${up?'':'카드 네 장 가운데 하나를 고르세요. 사신 셋, 불씨 하나. 불씨를 고르면 최대 체력의 25%로 일어섭니다.'}</p></div>
-  <div class="fate">${[0,1,2,3].map(i=>`<button class="fc ${up?'up':''} ${d.embers.includes(i)?'ember':''}" data-fc="${i}" ${up?'disabled':''} aria-label="카드 ${i+1}"><span class="back"></span><span class="face"><b>${d.embers.includes(i)?'불씨':'사신'}</b>${i===d.pick?'<span>당신의 선택</span>':''}</span></button>`).join('')}</div>
+  <div class="fate">${[0,1,2,3].map(i=>`<button class="fc ${up?'up':''} ${up&&d.embers.includes(i)?'ember':''}" data-fc="${i}" ${up?'disabled':''} aria-label="카드 ${i+1}${up?(d.embers.includes(i)?' 불씨':' 사신'):''}"><span class="back"></span><span class="face"><b>${up?(d.embers.includes(i)?'불씨':'사신'):''}</b>${i===d.pick?'<span>당신의 선택</span>':''}</span></button>`).join('')}</div>
   ${up?`<div class="tale fade-in" style="animation-delay:2.4s"><p style="color:var(--ember)">불씨가 잠시 빛나다 꺼진다.</p><p>이 불씨는 아직 당신의 것이 아니다.</p>${r.flags.scar?`<p>그래도 원정대장의 ${PN[r.flags.scar]}에는 당신이 낸 금이 남았다. 10층에서 다시 만난다.</p>`:''}</div><button class="btn main fade-in" style="animation-delay:3s" data-a="legacy" data-s="confirm">기록을 남긴다</button>`:''}</div>`}
  const cause={head:'머리가 부서졌다.',torso:'몸통이 무너졌다.',hp:'더는 버틸 힘이 없다.'}[d.cause];
  if(d.stage==='cards'){const up=d.pick!=null,won=up&&d.embers.includes(d.pick);return `<div class="center"><div class="tale"><div class="eyebrow">사망 · ${r.floor}층</div><p>${cause} 시야가 잿빛으로 물든다.</p>
   <p class="note" style="font-family:var(--f-ui)">${up?'':`카드 네 장 가운데 하나. 불씨 ${d.embers.length}장, 사신 ${4-d.embers.length}장. 불씨를 고르면 최대 체력의 25%로 일어섭니다.`}</p></div>
-  <div class="fate">${[0,1,2,3].map(i=>`<button class="fc ${up?'up':''} ${d.embers.includes(i)?'ember':''}" data-fc="${i}" ${up?'disabled':''} aria-label="카드 ${i+1}"><span class="back"></span><span class="face"><b>${d.embers.includes(i)?'불씨':'사신'}</b>${i===d.pick?'<span>당신의 선택</span>':''}</span></button>`).join('')}</div>
+  <div class="fate">${[0,1,2,3].map(i=>`<button class="fc ${up?'up':''} ${up&&d.embers.includes(i)?'ember':''}" data-fc="${i}" ${up?'disabled':''} aria-label="카드 ${i+1}${up?(d.embers.includes(i)?' 불씨':' 사신'):''}"><span class="back"></span><span class="face"><b>${up?(d.embers.includes(i)?'불씨':'사신'):''}</b>${i===d.pick?'<span>당신의 선택</span>':''}</span></button>`).join('')}</div>
   ${up?(won?`<div class="tale fade-in" style="animation-delay:1s"><p style="color:var(--ember)">불씨가 손안에서 타오른다. 몸이 다시 뜨거워진다.</p></div><button class="btn main fade-in" style="animation-delay:1.4s" data-a="emberRevive" data-s="heal">일어선다</button>`
    :`<div class="tale fade-in" style="animation-delay:1s"><p>사신이 고개를 젓는다.</p></div><button class="btn main fade-in" style="animation-delay:1.4s" data-a="toAd">계속</button>`):''}</div>`}
  if(d.stage==='ad'&&!r.revive.ad){return `<div class="center"><div class="tale"><div class="eyebrow">사망 · ${r.floor}층</div><p>${cause}</p><p class="note" style="font-family:var(--f-ui)">광고를 보면 최대 체력의 50%로 한 번 더 일어설 수 있어요. 원정당 한 번.</p>
@@ -2579,16 +2653,16 @@ S.tutFloor=()=>{const f=TUTF[G.run.floor];return `<div class="center"><div class
 S.clear=()=>{const r=G.run;return `<div class="center"><div class="tale fade-in"><div class="eyebrow">승리</div><p>${jo(r.foes[0].n,'이')} 재가 되어 흩어진다.</p>
  <ul class="log" style="font-family:var(--f-ui)">${r.log.slice(-3).map(x=>`<li>${x}</li>`).join('')}</ul><p class="note" style="font-family:var(--f-ui)">남은 체력 <span class="num">${r.P.hp}</span> · 체력은 층을 오른다고 회복되지 않아요.</p></div>
  <button class="btn main" data-a="tutNext" data-s="confirm">${r.floor===1?'다음 층으로':'갈림길로'}</button></div>`};
-S.tutDoors=()=>`${topBar('3층 · 갈림길')}<p class="note" style="margin:0">층마다 문 두세 개 중 하나를 고릅니다. 문 위에는 방의 종류만 보여요.</p>
+S.tutDoors=()=>`${topBar('3층 · 갈림길')}<p class="note" style="margin:0">층마다 문 두세 개 중 하나를 고릅니다. 본 원정에서는 방의 종류만 보이고 이름은 안 보여요.</p>
  <div class="doors" style="flex:1;align-content:center"><button class="door" data-tev="bag"><span class="dico">?</span><span class="dk">이벤트</span><span class="dd">쓰러진 원정대원</span></button><button class="door" data-tev="fire"><span class="dico">?</span><span class="dk">이벤트</span><span class="dd">꺼져가는 모닥불</span></button></div>`;
-S.tutEvent=()=>{const e=TEV[G.run.ev],done=G.ui.res;return `${topBar(e.t)}<div class="evart"></div>
+S.tutEvent=()=>{const e=TEV[G.run.ev],done=G.ui.res;return `${topBar(e.t)}${evArt(G.run.ev)}
  <div class="scroll" style="justify-content:center"><div class="tale"><p>${e.p}</p>${done?`<p class="fade-in" style="color:var(--ember)">${done}</p>${gainHTML()}`:''}</div></div>
  <div class="stack">${done?`<button class="btn main" data-a="tutReward" data-s="confirm">계속</button>`:e.o.map((o,i)=>`<button class="btn" data-topt="${i}" style="text-align:left"><div>${o.l}</div><div class="note">${o.d}</div></button>`).join('')}</div>`};
 const TREW=[{k:'skill',id:'smash'},{k:'gear',g:{slot:'head',grade:1,n:'녹슨 투구',base:{mind:1},opts:['protect']}},{k:'item',id:'bandage'}];
 S.tutReward=()=>{const sel=G.ui.sel,dealt=G.ui.dealt;G.ui.dealt=true;return `${topBar('보상')}<p class="note" style="margin:0">전투나 이벤트를 마치면 보상 세 가지 중 하나를 고릅니다. 본 원정에서는 다시 뽑기도 한 번 할 수 있어요.</p>
  <div class="rlist ${dealt?'dealt':''}">${TREW.map((c,i)=>cardHTML(c,i,sel===i)).join('')}</div><div class="rmore">▼ 아래로 밀면 더 있어요</div>
  <div class="rfoot"><button class="btn main" data-a="tutTake" data-s="confirm" ${sel==null?'disabled':''}>${sel==null?'한 가지를 골라 주세요':'가져간다'}</button></div>`};
-S.tutAug=()=>`<div class="center"><div class="stack" style="gap:6px;text-align:center"><div class="eyebrow">증강 획득 · 5층마다 한 번</div><p class="note" style="margin:0">층을 돌파하면 증강을 하나 고릅니다. 판이 끝날 때까지 유지돼요.</p></div>
+S.tutAug=()=>`<div class="center"><div class="stack" style="gap:6px;text-align:center"><div class="eyebrow">증강 획득 · 본 원정에서는 5층을 지날 때</div><p class="note" style="margin:0">층을 돌파하면 증강을 하나 고릅니다. 판이 끝날 때까지 유지돼요.</p></div>
  <div class="card on fade-in" style="min-height:0;max-width:280px;margin:0 auto;width:100%"><span class="ct tier-silver">실버 · 튜토리얼 전용</span><span class="cn">원정대원의 결의</span><span class="cd2">최대 체력 +10%. 늘어난 만큼 현재 체력도 오릅니다.</span></div>
  <button class="btn main" data-a="tutAugTake" data-s="heal">받는다</button></div>`;
 S.lastIntro=()=>`<div class="center"><div class="tale fade-in"><div class="eyebrow">3층 · 계단 위</div><p>위층으로 이어지는 계단에서 쇠 끄는 소리가 내려온다.</p><p>부서진 기사단 갑옷, 사람 키만 한 대검. 투구 틈에서 잿불이 두 점 타고 있다.</p><p>도망칠 길은 이미 재에 묻혔다.</p></div>
@@ -2634,7 +2708,7 @@ function foeFxList(){const rows=[];for(const id in EN){const d=EN[id];if(!d||d.h
 function partHelpHTML(tab,first){
   const r=G.run,inRun=!!(r&&r.P);
   let pmLine='';
-  if(inRun){try{const pm=r.P._pm||partMaxes(stats().maxhp);pmLine=` 지금은 머리 <span class="num">${pm.head}</span> · 몸통 <span class="num">${pm.torso}</span> · 팔 <span class="num">${pm.arm}</span> · 다리 <span class="num">${pm.leg}</span>이에요.`}catch(e){}}
+  if(inRun){try{const pm=r.P._pm||partMaxes(stats().maxhp);pmLine=` 지금 최대치는 머리 <span class="num">${pm.head}</span> · 몸통 <span class="num">${pm.torso}</span> · 팔 <span class="num">${pm.arm}</span> · 다리 <span class="num">${pm.leg}</span>이에요.`}catch(e){}}
   const lead=first?`<p class="lead">${first==='me'?'처음으로 내 몸이 다쳤어요.':'처음으로 부위가 부서졌어요.'} 부위 파괴는 이렇게 돌아가요. 전투 화면 위 <b>?</b> 버튼으로 언제든 다시 볼 수 있어요.</p>`:'';
   const tabs=`<div class="tabs"><button class="${tab==='foe'?'on':''}" data-a="partHelp" data-v="foe" data-s="select">적 부위 부수기</button><button class="${tab==='me'?'on':''}" data-a="partHelp" data-v="me" data-s="select">내 몸 지키기</button></div>`;
   const foe=`<div class="pic">${HELP_FOE_SVG}</div>
@@ -2684,13 +2758,13 @@ function partSheet(id,fi){
   const st=$('#stage');if(st)st.classList.add('picking');
 }
 function bagSheet(){
-  const r=G.run,S0=stats(),inC=G.screen==='combat';
+  syncHP();const r=G.run,S0=stats(),inC=G.screen==='combat';
   const items=r.bag.map((id,i)=>`<button class="shopitem" data-use="${i}" ${(id==='bombi'&&!inC)||(pros('arm')&&NO_ITEM_ARM.includes(id))?'disabled':''}><span class="si"><span>${ITEM[id].n}</span><span class="note">${ITEM[id].d}</span></span><span class="pr" style="color:var(--bone)">사용</span></button>`).join('')||'<p class="note" style="margin:0">비어 있어요.</p>';
   const gear=Object.keys(SLOTS).map(k=>{const g=r.gear[k];return `<div class="kv"><span>${SLOTS[k]}</span><span>${g?`${g.n} <span class="note">${gearLines(g).join(', ')}</span>`:'—'}</span></div>`}).join('');
   const augs=r.augs.map(k=>`<div class="kv"><span>${AUG[k].n}</span><span class="note">${AUG[k].d}</span></div>`).join('')||'<p class="note" style="margin:0">아직 없어요.</p>';
   openSheet(`<div class="foe-head"><span class="foe-name" style="font-size:20.5px">가방</span><button class="iconbtn" data-a="close" data-s="cancel">닫기</button></div>
    <div class="section-t">소모품 ${r.bag.length}/6${inC?' · 전투 중 사용은 턴을 쓰지 않아요':''}</div>${items}
-   <div class="section-t">능력치</div><div class="note num">체력 ${r.P.hp}/${S0.maxhp} · 공격 ${S0.atk} · 방어 ${S0.def} · 치명 ${S0.crit}% · 회피 ${S0.eva}% · 정신 ${S0.mind}</div>
+   <div class="section-t">능력치</div><div class="note num">체력 ${r.P.hp}/${S0.maxhp} · 공격 ${S0.atk} · 방어 ${S0.def} · 치명 ${S0.crit}% · 회피 ${S0.eva}% · 정신 ${S0.mind}</div>${partRow()}
    <div class="section-t">각인 · ${IMP[r.imp].n}</div><div class="note">${IMP[r.imp].pas}${r.lv>=3?` · 특성: ${IMP[r.imp].t1}`:' · 3레벨에 특성'}</div>
    <div class="section-t">운명 카드 · ${FATE[r.fate].n}</div><div class="note">+ ${FATE[r.fate].g} / − ${FATE[r.fate].b}${r.flags.fateFree||has('defy')?' (나쁜 점 무시 중)':''}</div>${Object.keys(r.P.pros||{}).length?`<div class="section-t">의수</div>${Object.keys(r.P.pros).map(k=>`<div class="note">${PROS[k].n} · + ${PROS[k].g} / − ${PROS[k].b}</div>`).join('')}`:''}${r.fate2?`<div class="section-t">판 중간 운명 카드 · ${FATE2[r.fate2].n}</div><div class="note">+ ${FATE2[r.fate2].g} / − ${FATE2[r.fate2].b}</div>`:''}
    <div class="section-t">장비</div>${gear}<div class="section-t">증강</div>${augs}`);
@@ -2769,7 +2843,7 @@ document.addEventListener('click',e=>{
   if(d.fac){buyFac(d.fac);return}
   if(d.buy){const x=G.ui.stock[+d.buy];if(r.ash<x.p)return;
     if(x.k==='gear'){r.gear[x.g.slot]=x.g;toast(`${x.g.n} 장착`)}
-    else if(x.k==='item'){if(r.bag.length>=6){toast('가방이 가득 찼어요');return}r.bag.push(x.id)}
+    else if(x.k==='item'){if(r.bag.length>=6){toast('가방이 가득 찼어요');return}r.bag.push(x.id);toast(`${ITEM[x.id].n} 샀어요 · 가방에 넣었어요`)}
     else if(x.k==='heal'){const k=['head','torso','arm','leg'].find(k=>r.P.parts[k]===1);if(!k)return;r.P.parts[k]=0;toast(`${PN[k]} 부상 치료`)}
     else{const res=takeReward({k:'skill',id:x.id});if(res==='sheet'){G.ui.buying=+d.buy;trail(`상점 → ${SK[x.id].n}`);return}}
     if(x.k!=='skill')trail(`상점 → ${x.k==='gear'?x.g.n:x.k==='item'?ITEM[x.id].n:'부상 치료'}`);else trail(`상점 → ${SK[x.id].n}`);
