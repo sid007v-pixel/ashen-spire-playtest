@@ -8,7 +8,7 @@ const SK = {
   strike: { n: '방패 치기', c: '공격', m: 1, cd: 0, aim: true, pose: 'hit', d: '부위 하나를 친다.' },
   guard: { n: '방패 들기', c: '수비', blk: 1, cd: 0, d: '방어력만큼 보호막. 연달아 쓰면 약해진다.' },
   wall: { n: '성벽 세우기', c: '수비', blk: 2, cd: 4, rampart: 1, d: '큰 보호막. 턴이 끝날 때 남은 보호막의 절반만큼 적을 친다.' },
-  execute: { n: '처형', c: '공격', m: 3, cd: 4, aim: 'head', sure: 1, need: '적 체력 60% 이하', nd: '체력 60%↓', ok: (R, B, e) => e.hp <= e.max * .6, pose: 'hit', d: '적의 머리를 반드시 맞힌다.' },
+  execute: { n: '처형', c: '공격', m: 3, cd: 4, aim: 'head', sure: 1, need: '적 체력 60% 이하', nd: '체력 60%↓', ok: (R, B, e) => e.hp <= e.max * .6, pose: 'hit', d: '적의 머리를 반드시 맞힌다. 머리가 없으면 몸통을 친다.' },
   shove: { n: '방패 밀치기', c: '방해', m: .5, cd: 4, aim: true, stun: 1, pose: 'bash', d: '맞히면 1턴 기절. 예고한 행동을 끊는다.' },
   endure: { n: '견디기', c: '정비', blk: 1, heal: .05, cd: 3, d: '방어력만큼 보호막, 체력 5% 회복.' },
   smash: { n: '강타', c: '공격', m: 1.8, cd: 2, aim: true, pose: 'hit', d: '부위 하나를 세게 친다.' },
@@ -23,7 +23,7 @@ const SK = {
   tower: { n: '방패 벽', c: '수비', blk: 2.5, cd: 3, w: 'iron', d: '아주 두꺼운 보호막.' },
   mace: { n: '철퇴 반격', c: '공격', m: 1.6, cd: 2, aim: true, w: 'iron', need: '내 보호막이 있을 때', nd: '보호막 필요', ok: (R, B) => B.blk > 0, pose: 'bash', d: '보호막을 쓰지 않고 그대로 밀어 친다.' },
   steady: { n: '굳건함', c: '수비', cd: 5, steady: 2, blk: .5, w: 'iron', d: '2턴 동안 받는 피해 -40%.' },
-  helm: { n: '투구 깨기', c: '공격', m: 1.3, cd: 2, aim: 'head', acc: 15, w: 'exec', pose: 'hit', d: '머리를 친다. 머리 명중 불이익 절반.' },
+  helm: { n: '투구 깨기', c: '공격', m: 1.3, cd: 2, aim: 'head', acc: 15, w: 'exec', pose: 'hit', d: '머리를 친다. 머리 명중 불이익 절반. 머리가 없으면 몸통을 친다.' },
   collar: { n: '쇄골 강타', c: '공격', m: 1.6, cd: 3, aim: 'arm', weak: 2, w: 'exec', pose: 'hit', d: '팔을 세게 친다. 맞히면 2턴 약화. 팔이 없으면 몸통을 친다.' },
   verdict: { n: '심판', c: '공격', m: 2.2, cd: 4, aim: true, w: 'exec', need: '부서진 부위가 있는 적', nd: '부서진 적만', ok: (R, B, e) => Object.values(e.parts).some(p => p.broken), pose: 'hit', d: '있는 힘껏 내리친다.' }
 };
@@ -60,12 +60,12 @@ const EN = {
   rat: { n: '잿가루 쥐', hp: 19, small: 1, parts: { body: 1 }, pat: [{ k: 'multi', d: 2, n: 3, by: 'body', t: '이빨을 갈며 달려들 틈을 잰다' }], tip: '한 마리씩 빨리 줄여야 한다. 휩쓸기가 잘 듣는다.' },
   starving: { n: '굶주린 원정대원', hp: 36, parts: { head: .55, body: .5, arm: .3, leg: .35 }, pat: [{ k: 'light', d: 5, by: 'head', bleed: 1, t: '방독면 너머로 이를 딱딱거린다' }, { k: 'light', d: 6, by: 'arm', t: '떨리는 손톱을 세운다' }], low: [{ k: 'prep', by: 'arm', t: '바닥을 짚고 온몸을 웅크린다' }, { k: 'heavy', d: 15, by: 'arm', at: 'body', t: '두 손으로 당신의 배를 찢으려 한다' }], tip: '체력이 절반이 되면 난폭해진다. 그 전에 팔을 부숴야 한다.' },
   archer: { n: '재의 궁수', hp: 29, parts: { head: .4, body: .5, arm: .5, leg: .25 }, pat: [{ k: 'prep', by: 'arm', draw: 1, t: '화살을 메기고 천천히 시위를 당긴다' }, { k: 'heavy', d: 14, by: 'arm', at: 'head', t: '당신의 머리를 겨눈다', shot: 1 }], tip: "'준비' 턴이 기회다. 팔을 부수거나 기절시키면 화살이 날아오지 않는다." },
-  shieldman: { n: '녹슨 방패병', hp: 42, parts: { head: .4, body: .5, arm: .5, leg: .25 }, pat: [{ k: 'guard', b: 9, by: 'arm', t: '녹슨 방패 뒤로 몸을 숨긴다' }, { k: 'light', d: 6, by: 'arm', t: '방패 너머로 칼을 내민다' }, { k: 'guard', b: 9, by: 'arm', t: '방패를 바닥에 박는다' }, { k: 'heavy', d: 15, by: 'arm', at: 'arm', t: '칼을 뒤로 빼며 당신의 팔을 노린다' }], tip: "'방어' 예고가 뜬 턴에 쳐야 한다. 그다음 턴에는 보호막에 막힌다." },
+  shieldman: { n: '녹슨 방패병', hp: 42, parts: { head: .4, body: .5, arm: .5, leg: .25 }, pat: [{ k: 'guard', b: 9, by: 'arm', t: '녹슨 방패 뒤로 몸을 숨긴다' }, { k: 'light', d: 6, by: 'arm', t: '방패 너머로 칼을 내민다' }, { k: 'guard', b: 9, by: 'arm', t: '방패를 바닥에 박는다' }, { k: 'heavy', d: 15, by: 'arm', at: 'arm', t: '칼을 뒤로 빼며 당신의 팔을 노린다' }], tip: "'방어' 예고가 뜬 턴에 쳐야 한다. 그다음 턴에는 보호막에 막힌다. 팔을 부수면 방패도 강공도 사라진다." },
   crow: { n: '잿빛 까마귀', hp: 20, small: 1, eva: 25, parts: { body: 1, wing: .5 }, pat: [{ k: 'multi', d: 3, n: 2, by: 'body', t: '머리 위를 맴돌며 부리를 벌린다' }], tip: '날개를 부수면 더는 피하지 못한다.' },
   spider: { n: '잿가루 거미', hp: 33, parts: { body: 1, leg: .45 }, pat: [{ k: 'hex', fx: 'web', by: 'leg', t: '앞다리로 끈끈한 재 거미줄을 잣는다' }, { k: 'heavy', d: 14, by: 'leg', at: 'leg', t: '앞다리를 쳐들고 당신의 다리를 노린다' }], tip: '다리를 부수면 거미줄도 강공도 사라진다.' },
   maggot: { n: '재 구더기 덩어리', hp: 38, parts: { body: 1 }, burst: 5, pat: [{ k: 'guard', b: 7, by: 'body', t: '몸을 둥글게 말고 꿈틀거린다' }, { k: 'hex', fx: 'poison', v: 3, by: 'body', t: '배를 부풀려 독을 끌어올린다' }, { k: 'light', d: 6, by: 'body', t: '온몸으로 덮쳐 온다' }], tip: '죽을 때 터진다. 마지막 일격 전에 보호막을 남겨 둬야 한다.' },
-  knight: { n: '재에 먹힌 기사', hp: 82, rank: 1, helm: 15, parts: { head: .4, body: .5, arm: .42, leg: .25 }, pat: [{ k: 'prep', by: 'arm', t: '대검을 어깨에 걸치고 숨을 고른다' }, { k: 'heavy', d: 17, by: 'arm', at: 'body', t: '대검이 당신의 몸통을 향해 떨어지려 한다' }, { k: 'guard', b: 12, by: 'arm', t: '대검을 세워 몸을 가린다' }, { k: 'multi', d: 5, n: 2, by: 'arm', t: '대검을 좌우로 크게 휘두를 태세다' }], tip: '투구 때문에 머리는 잘 안 맞는다. 다리는 약하다.' },
-  porter: { n: '시체 짐꾼', hp: 76, rank: 1, parts: { body: .6, arm: .3, pack: .3 }, pat: [{ k: 'light', d: 7, by: 'body', t: '짐을 추스르며 배로 밀어붙인다' }, { k: 'heavy', d: 18, by: 'arm', at: 'leg', t: '굵은 팔을 쳐들고 당신의 다리를 내려다본다' }], tip: '등짐을 부수면 잿불이 쏟아진다. 팔은 생각보다 약하다.' },
+  knight: { n: '재에 먹힌 기사', hp: 82, rank: 1, helm: 15, parts: { head: .4, body: .5, arm: .42, leg: .25 }, pat: [{ k: 'prep', by: 'arm', t: '대검을 어깨에 걸치고 숨을 고른다' }, { k: 'heavy', d: 17, by: 'arm', at: 'body', t: '대검이 당신의 몸통을 향해 떨어지려 한다' }, { k: 'guard', b: 12, by: 'arm', t: '대검을 세워 몸을 가린다' }, { k: 'multi', d: 5, n: 2, by: 'arm', t: '대검을 좌우로 크게 휘두를 태세다' }], tip: '팔을 부수면 강공과 연타가 사라진다. 투구 때문에 머리는 잘 안 맞고, 다리는 약하다.' },
+  porter: { n: '시체 짐꾼', hp: 76, rank: 1, parts: { body: .6, arm: .3, pack: .3 }, pat: [{ k: 'light', d: 7, by: 'body', t: '짐을 추스르며 배로 밀어붙인다' }, { k: 'heavy', d: 18, by: 'arm', at: 'leg', t: '굵은 팔을 쳐들고 당신의 다리를 내려다본다' }], tip: '팔을 부수면 강공이 사라진다. 팔은 생각보다 약하다. 등짐을 부수면 잿불이 쏟아진다.' },
   captain: { n: '망령 원정대장', hp: 165, rank: 2, parts: { head: .3, body: .45, arm: .3, leg: .25 }, pat: [{ k: 'light', d: 8, by: 'arm', t: '대검 끝으로 거리를 잰다' }, { k: 'heavy', d: 17, by: 'arm', at: 'body', t: '대검을 양손으로 치켜든다. 몸통을 노린다' }, { k: 'guard', b: 14, by: 'arm', t: '망토를 두르고 칼을 세운다' }], p2: [{ k: 'prep', by: 'arm', t: '드러난 얼굴로 당신을 보며 숨을 모은다' }, { k: 'multi', d: 7, n: 3, by: 'arm', t: '대검이 세 번 번뜩일 것이다' }, { k: 'heavy', d: 18, by: 'arm', at: 'head', t: '당신의 머리를 향해 대검을 치켜든다' }, { k: 'guard', b: 14, by: 'arm', t: '비틀거리며 칼 뒤로 물러선다' }], tip: "절반까지는 머리가 부서지지 않는다. 부순 부위는 3턴 뒤 되살아난다. 팔을 미리 깎아 두었다가 강공이 뜬 턴에 부숴야 한다." }
 };
 const WEAK = { k: 'light', d: 5, by: 'body', t: '부서진 몸으로 들이받으려 한다' };
@@ -114,7 +114,7 @@ const guardMul = (R, B, at) => (B && B.st && B.st.vuln ? 1.3 : 1) * (B && B.stea
 const foeDmg = (R, B, e, m) => { // 예고 숫자. 뜻은 하나다: 내 보호막이 이만큼 있으면 이 한 방에 체력이 닳지 않는다. 막지 않으면 이만큼 맞고, 잘린 팔다리 몫만 덜 맞는다(cutTxt)
   const d = Math.max(1, Math.round(dmgBase(R, m.d, EN[e.id].rank) * (e.st.weak ? .7 : 1) * (m.wound && partSt(R, m.at) ? m.wound : 1) * guardMul(R, B, m.at))); return m.at === 'head' && pros(R, 'head') ? Math.round(d * 1.2) : d;
 };
-const cutTxt = (hp, m) => m.at ? hp[m.at] <= 0 ? '몸통이 대신 70%만 맞는다' : '' : hp.arm <= 0 || hp.leg <= 0 ? '잘린 곳은 70%만 맞는다' : ''; // 막지 않았을 때 예고보다 덜 맞는 까닭
+const cutTxt = (hp, m) => m.at ? hp[m.at] <= 0 ? '피해의 70%만 몸통이 대신 받는다' : '' : hp.arm <= 0 || hp.leg <= 0 ? '잘린 곳 몫은 70%만 몸통이 받는다' : ''; // 막지 않았을 때 예고보다 덜 맞는 까닭
 const weakOf = e => ({ ...WEAK, d: EN[e.id].z === 2 ? 7 : 5 });
 function legal(e, m) { return !(e.parts[m.by] && e.parts[m.by].broken); }
 function moveAt(e, i) { const P = patOf(e); for (let j = 0; j < P.length; j++) { const m = P[(i + j) % P.length]; if (legal(e, m)) return m; if (m.gap) return weakOf(e); } return e.parts.arm || e.parts.leg ? weakOf(e) : P[i % P.length]; }
@@ -170,13 +170,25 @@ function sealIntent(R, B, e, say, why, p) { // p가 있으면 그 부위가 맡�
   const hurt = x => x.d && (strikes(x) || x.k === 'hex') ? Math.round(foeDmg(R, B, e, x)) * (x.n || 1) : 0, n = Math.max(0, cut.reduce((a, m) => a + hurt(m), 0) - (e.st.stun || why === '기절' || left.length ? 0 : hurt(weakOf(e))));
   B.sealed += n; R.st.seal += n; say('seal', { e: B.en.indexOf(e), k: INT[cut[0].k], n, why, stun: !!e.st.stun, w: cut.map(m => L.indexOf(m)), left: left.length > 0 }); e.int2 = null; e.intent = e.st.stun ? { k: 'stun', t: '비틀거린다' } : left[0] || { ...weakOf(e), sealed: 1 };
 }
+const roll = R => q => chance(R, q.hit) ? chance(R, q.crit) ? 2 : 1 : 0; // 타격 하나의 결과: 0 스침, 1 맞음, 2 치명타
+function swing(R, B, s, ei, part, say, out = roll(R)) { // 스킬 하나의 모든 타격. 실제 공격, 화면의 노란 칸(ui.js rollOut), 확률(odds)이 모두 이것을 쓴다. out만 바꿔 끼운다
+  const K = SK[s.id]; for (const x of K.aim === 'all' ? alive(B) : [B.en[ei]]) for (let h = 0; h < (K.hits || 1) && !x.dead; h++) {
+    const q = preview(R, B, s, x, part); if (h) say('swing', {}); const o = out(q, x);
+    if (o) { B.graze = 0; const c = o > 1, mul = c ? 1.5 : 1, P = x.parts[q.part]; if (!q.armor && P && !P.broken) P.d = Math.max(0, P.d - Math.round(q.pd * mul)); hurtEnemy(R, B, x, Math.round(q.dmg * mul), say, { part: q.part, crit: c }); if (c && rel(R, 'fang')) heal(R, 3, B); if (!x.dead && !q.armor && P && !P.broken && P.d <= 0) breakPart(R, B, x, q.part, say); if (!x.dead && K.stun) { x.st.stun = Math.max(x.st.stun, 1); sealIntent(R, B, x, say, '기절'); x.intent = { k: 'stun', t: '비틀거린다' }; x.int2 = null; } if (!x.dead && K.weak) x.st.weak = Math.max(x.st.weak, K.weak); }
+    else { B.graze++; R.st.graze++; hurtEnemy(R, B, x, q.graze, say, { part: q.part, graze: 1 }); } B.focus = 0;
+  }
+}
+function odds(R, B, s, ei, part, ok) { // 이 스킬을 쓰면 ok(적, 부위 상태)가 될 확률(%). 타격마다 스침·맞음·치명타를 모두 갈라 swing에 돌려 더한다. 스쳐서 쓰러지는 것, 세 번 스친 뒤 반드시 맞는 것도 들어간다
+  let sum = 0; const at = aimPart(SK[s.id], B.en[ei], part), todo = [[]];
+  while (todo.length) { const way = todo.pop(), r = clone(R), b = clone(B); let i = 0, p = 1; const did = [];
+    swing(r, b, s, ei, part, Stepper(r, b, true), q => { const h = q.hit / 100, c = q.crit / 100, P = [1 - h, h * (1 - c), h * c]; let k = way[i++]; if (k === undefined) { const L = [0, 1, 2].filter(o => P[o] > 0); k = L[0]; for (const o of L.slice(1)) todo.push([...did, o]); } did.push(k); p *= P[k]; return k; });
+    if (ok(b.en[ei], b.en[ei].parts[at] || {})) sum += p; }
+  const n = Math.round(sum * 100); return sum > .9999999 ? 100 : Math.max(1, Math.min(99, n));
+}
 function useSkill(R, B, si, ei, part, quiet) {
   const s = R.sk[si], K = SK[s.id], say = Stepper(R, B, quiet), e = B.en[ei] && !B.en[ei].dead ? B.en[ei] : alive(B)[0]; R.st.turns++; // 스킬 하나가 한 턴이다. 쓰러뜨린 턴도 센다
   say('card', { id: s.id, pose: K.pose || (K.blk ? 'guard' : 'idle') });
-  if (K.m) { const T = K.aim === 'all' ? alive(B) : [e]; for (const x of T) { for (let h = 0; h < (K.hits || 1) && !x.dead; h++) {
-    const q = preview(R, B, s, x, part); if (h) say('swing', {}); const i = B.en.indexOf(x);
-    if (chance(R, q.hit)) { B.graze = 0; const c = chance(R, q.crit), mul = c ? 1.5 : 1; const P = x.parts[q.part]; if (!q.armor && P && !P.broken) P.d = Math.max(0, P.d - Math.round(q.pd * mul)); hurtEnemy(R, B, x, Math.round(q.dmg * mul), say, { part: q.part, crit: c }); if (c && rel(R, 'fang')) heal(R, 3, B); if (!x.dead && !q.armor && P && !P.broken && P.d <= 0) breakPart(R, B, x, q.part, say); if (!x.dead && K.stun) { x.st.stun = Math.max(x.st.stun, 1); sealIntent(R, B, x, say, '기절'); x.intent = { k: 'stun', t: '비틀거린다' }; x.int2 = null; } if (!x.dead && K.weak) x.st.weak = Math.max(x.st.weak, K.weak); }
-    else { B.graze++; R.st.graze++; hurtEnemy(R, B, x, q.graze, say, { part: q.part, graze: 1 }); } B.focus = 0; } } B.brand >>= 1; B.fat = 0; } /* 낙인: 1은 이번 공격에 쓸 것, 2는 이번 공격에서 새로 켜진 것. 쓴 것은 지우고 새것은 다음 공격으로 넘긴다 */
+  if (K.m) { swing(R, B, s, B.en.indexOf(e), part, say); B.brand >>= 1; B.fat = 0; } /* 낙인: 1은 이번 공격에 쓸 것, 2는 이번 공격에서 새로 켜진 것. 쓴 것은 지우고 새것은 다음 공격으로 넘긴다 */
   if (K.blk) { const b = blkOf(R, B, s); B.blk += b; if (K.c === '수비') { B.fat++; B.defd = 1; } say('block', { n: b }); }
   if (K.rampart) B.ramp = 1; if (K.steady) B.steady = K.steady; if (K.focus) B.focus = 1; if (K.clean) { B.st.bleed = 0; B.st.poison = 0; B.st.burn = 0; } if (K.heal) { const g = heal(R, healBase(R, s), B); say('heal', { n: g }); }
   if (K.foe) { if (K.weak) { e.st.weak = K.weak; say('note', { txt: `${e.n}의 눈에 재가 들어갔다. 약화 ${K.weak}턴` }); } if (K.cancel) { sealIntent(R, B, e, say, '위협', e.intent.by); e.i = -1; } }
@@ -187,10 +199,10 @@ const dead = R => R.hp.head <= 0 || R.hp.body <= 0;
 function hurtPart(R, B, p, d, say, src) {
   if (d <= 0) return; if (p === 'head' && pros(R, 'head')) d = Math.round(d * 1.2);
   if ((p === 'arm' || p === 'leg') && R.hp[p] <= 0) { hurtPart(R, B, 'body', Math.round(d * .7), say, src); return; }
-  const vital = p === 'head' || p === 'body', was = R.hp[p]; let now = was - d; if (now <= 0 && vital && was >= R.max[p] / 2) now = 1; if (p === 'head' && rel(R, 'crown')) now = Math.max(1, now); R.hp[p] = Math.max(0, now); say('phit', { part: p, dmg: was - R.hp[p], crit: vital && R.hp[p] === 1 && was > 1 }); if (R.hp[p] === 0) { say('pbreak', { part: p }); if (vital && !R.cause) R.cause = src; }
+  const vital = p === 'head' || p === 'body', was = R.hp[p]; let now = was - d; if (now <= 0 && vital && was >= R.max[p] / 2) now = 1; if (p === 'head' && rel(R, 'crown')) now = Math.max(1, now); R.hp[p] = Math.max(0, now); say('phit', { part: p, dmg: was - R.hp[p], crit: vital && R.hp[p] === 1 && was > 1 }); if (R.hp[p] === 0) { say('pbreak', { part: p }); if (vital && !R.cause) { R.cause = src; R.by = B && B.by || ''; } }
 }
 function hurtMe(R, B, d, at, say, e, src) {
-  d = Math.max(1, Math.round(d * guardMul(R, B, at))); const b = Math.min(B.blk, d); B.blk -= b; d -= b; R.st.block += b;
+  B.by = e ? e.id : ''; /* 지금 나를 다치게 하는 적. 쓰러지면 R.by에 남아 진 화면의 도움말이 된다 */ d = Math.max(1, Math.round(d * guardMul(R, B, at))); const b = Math.min(B.blk, d); B.blk -= b; d -= b; R.st.block += b;
   if (b) { say('soak', { n: b, all: d === 0 }); if (R.eng === 'iron' && B.iron < 3) B.iron++; if (has(R, 'thorn') && e && !e.dead) hurtEnemy(R, B, e, Math.max(1, Math.round(b * .4)), say, { raw: 1, thorn: 1 }); }
   if (d > 0) { if (at) hurtPart(R, B, at, d, say, src); else { const a = Math.round(d * .25), c = Math.round(d * .25); hurtPart(R, B, 'body', d - a - c, say, src); hurtPart(R, B, 'arm', a, say, src); hurtPart(R, B, 'leg', c, say, src); } }
   if (e && !e.dead && rel(R, 'heart')) hurtEnemy(R, B, e, 3, say, { raw: 1, thorn: 1 }); return d;
@@ -200,18 +212,18 @@ function enemyAct(R, B, e, say) {
   for (const m of ints(e)) if (m.k !== 'stun' && !e.dead && !dead(R)) enemyMove(R, B, e, m, say);
 }
 const STN = { burn: v => `화상 ${v}턴. 회복 절반`, weak: v => `약화 ${v}턴. 주는 피해 -30%`, vuln: v => `취약 ${v}턴. 받는 피해 +30%` };
-function hexMe(R, B, m, imm, say) { // 나에게 거는 나쁜 상태
+function hexMe(R, B, m, imm, say, id) { // 나에게 거는 나쁜 상태
   if (imm) return say('note', { txt: '보호막이 주술을 막았다' });
   if (m.fx === 'web') { B.st.web = 2; return say('status', { txt: '거미줄에 걸렸다. 명중 -20%' }); }
-  if (m.fx === 'poison') { if (rel(R, 'lantern')) return say('note', { txt: '정화 등불이 독을 태운다' }); B.st.poison = Math.min(6, B.st.poison + m.v); return say('status', { txt: `중독 ${B.st.poison}. 턴 끝마다 몸통 피해` }); }
+  if (m.fx === 'poison') { if (rel(R, 'lantern')) return say('note', { txt: '정화 등불이 독을 태운다' }); B.from = { ...B.from, poison: id }; B.st.poison = Math.min(6, B.st.poison + m.v); return say('status', { txt: `중독 ${B.st.poison}. 턴 끝마다 몸통 피해` }); }
   B.st[m.fx] = Math.max(B.st[m.fx] || 0, m.v); say('status', { txt: STN[m.fx](m.v - 1) }); // 이번 턴이 끝나며 1 줄어든다
 }
 function enemyMove(R, B, e, m, say) {
   const i = B.en.indexOf(e), E = EN[e.id]; say('eact', { e: i, k: m.k, txt: m.t, shot: m.shot, toss: m.toss, fx: m.fx }); const src = `${e.n}의 ${INT[m.k]}${m.at ? ` (${PN[m.at]})` : ''}`, imm = R.eng === 'iron' && trait(R, 2) && B.blk > 0, w = (e.st.weak ? .7 : 1) * (m.wound && partSt(R, m.at) ? m.wound : 1);
-  if (strikes(m)) for (let h = 0; h < (m.n || 1) && !dead(R) && !e.dead; h++) { if (h) say('eswing', { e: i }); if (R.eva && !pros(R, 'leg') && partSt(R, 'leg') === 0 && !B.st.web && chance(R, R.eva)) { say('dodge', {}); continue; } const got = hurtMe(R, B, dmgBase(R, m.d, E.rank) * w, m.at, say, e, src); if (got && m.bleed && !imm) B.st.bleed = Math.min(5, B.st.bleed + m.bleed); if (got && m.haze && !imm) B.st.haze = Math.min(4, (B.st.haze || 0) + 1); }
+  if (strikes(m)) for (let h = 0; h < (m.n || 1) && !dead(R) && !e.dead; h++) { if (h) say('eswing', { e: i }); if (R.eva && !pros(R, 'leg') && partSt(R, 'leg') === 0 && !B.st.web && chance(R, R.eva)) { say('dodge', {}); continue; } const got = hurtMe(R, B, dmgBase(R, m.d, E.rank) * w, m.at, say, e, src); if (got && m.bleed && !imm) B.from = { ...B.from, bleed: e.id }, B.st.bleed = Math.min(5, B.st.bleed + m.bleed); if (got && m.haze && !imm) B.st.haze = Math.min(4, (B.st.haze || 0) + 1); }
   if (m.k === 'guard') for (const x of m.all ? alive(B) : [e]) { x.blk = m.b; say('eblock', { e: B.en.indexOf(x), n: m.b }); }
   if (m.k === 'mend') { const x = alive(B).sort((a, b) => a.hp / a.max - b.hp / b.max)[0], n = Math.min(m.v, x.max - x.hp); x.hp += n; say('emend', { e: B.en.indexOf(x), n }); }
-  if (m.k === 'hex') { if (m.d) hurtMe(R, B, dmgBase(R, m.d, E.rank) * w, null, say, e, src); if (!dead(R)) hexMe(R, B, m, imm, say); }
+  if (m.k === 'hex') { if (m.d) hurtMe(R, B, dmgBase(R, m.d, E.rank) * w, null, say, e, src); if (!dead(R)) hexMe(R, B, m, imm, say, e.id); }
   if (E.aura && e.phase === 2 && !m.turn && !imm && !dead(R)) { const on = B.st[E.aura]; B.st[E.aura] = Math.max(on, 2); if (!on) say('status', { txt: '몸에서 번진 불길이 옮겨붙는다. 화상' }); }
   if (B.defd && strikes(m) && has(R, 'counter') && !e.dead && !dead(R)) hurtEnemy(R, B, e, Math.round(atkOf(R, B) * .7), say, { raw: 1, thorn: 1 });
   if (m.boom && !e.dead && !dead(R)) { say('note', { txt: `${e.n}이(가) 약병과 함께 터진다` }); killEnemy(R, B, e, say); }
@@ -221,7 +233,7 @@ function endTurn(R, B, say) {
   for (const e of [...B.en]) { if (dead(R)) break; if (!e.dead) enemyAct(R, B, e, say); } if (dead(R)) return;
   if (B.ramp) { B.ramp = 0; const d = Math.round(B.blk / 2); if (d) for (const e of alive(B)) hurtEnemy(R, B, e, d, say, { raw: 1, thorn: 1 }); }
   if (R.eng === 'iron' && trait(R, 3) && B.blk > 4) for (const e of alive(B)) hurtEnemy(R, B, e, Math.round(B.blk * .2), say, { raw: 1, thorn: 1 });
-  if (B.st.bleed) { hurtPart(R, B, 'body', B.st.bleed, say, '출혈'); B.st.bleed--; } if (B.st.poison && !dead(R)) { hurtPart(R, B, 'body', B.st.poison, say, '중독'); B.st.poison--; } if (dead(R)) return;
+  if (B.st.bleed) { B.by = B.from && B.from.bleed; hurtPart(R, B, 'body', B.st.bleed, say, '출혈'); B.st.bleed--; } if (B.st.poison && !dead(R)) { B.by = B.from && B.from.poison; hurtPart(R, B, 'body', B.st.poison, say, '중독'); B.st.poison--; } if (dead(R)) return;
   if (B.st.web) B.st.web--; for (const k of ['weak', 'burn', 'vuln']) if (B.st[k]) B.st[k]--; if (B.steady) B.steady--;
   for (const e of alive(B)) { if (e.st.weak) e.st.weak--; for (const p in e.parts) { const P = e.parts[p]; if (P.back && --P.back === 0) { P.broken = false; P.d = Math.round(P.max * .7); say('note', { txt: `재가 모여 ${e.n}의 ${PN[p]}이(가) 되살아난다` }); } } e.i++; setIntent(R, e); if (e.st.stun) { e.intent = { k: 'stun', t: '아직 정신을 차리지 못했다' }; e.int2 = null; } }
   B.blk = Math.floor(B.blk / 2); B.defd = 0; R.sk.forEach(s => { if (s.cd > 0) s.cd--; }); B.turn++; say('turn', {});
