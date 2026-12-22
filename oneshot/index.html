@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>잿빛 첨탑 원샷판</title>
+<meta name="claude:search" content="세로 화면으로 하는 한국어 턴제 로그라이크 게임. 적의 다음 행동을 읽고 머리, 몸통, 팔, 다리 중 하나를 노려 부수며 10층 탑을 오른다. 스무 가지 색 도트 그림이 관절 단위로 움직이고, 부순 부위는 그림에서도 떨어져 나간다. 다크 판타지 덱 빌딩 RPG, 부위 파괴 게임.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--a1:#0e0d0c;--a2:#1d1c1a;--a3:#2b2926;--a4:#3b3833;--a5:#4f4a43;--a6:#6a645a;--a7:#8c857a;--a8:#b3ab9d;--ink:#ebe4d6;--ember:#e3a64a;--rust:#a8541f;--blood:#cf5d4c;--deep:#8f2f27;--verd:#86ad9f;--px:Galmuri11,'IBM Plex Sans KR',sans-serif}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--a3);color:var(--ink);font:16px/1.5 'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow:hidden;word-break:keep-all;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;text-align:left}button:focus-visible{outline:2px solid var(--ember);outline-offset:2px}button:disabled{cursor:default}
+#app{position:relative;height:100%;max-width:470px;margin:0 auto;display:flex;flex-direction:column;background:var(--a2);overflow:hidden}
+#top{display:flex;align-items:center;gap:14px;height:44px;padding:0 6px 0 14px;font-family:var(--px);font-size:14px;flex:none}#top b{font-weight:400;color:var(--ember)}#top span:nth-child(3){flex:1}#top button{height:44px;padding:0 10px;color:var(--a8)}
+#stage{position:relative;flex:1 1 0;min-height:200px;overflow:hidden;background:var(--a2)}#stage canvas{position:absolute;left:0;top:0;image-rendering:pixelated}
+#over{position:absolute;inset:0}
+#panel{flex:none;padding:8px 10px 12px;background:var(--a2)}
+h1,h2,p{margin:0}h1{font:400 44px/1.05 Galmuri14,var(--px)}h2{font:400 22px/1.3 Galmuri14,var(--px)}
+.sub{color:var(--a8);font-size:15px}.scrollp{max-height:62vh;overflow-y:auto}
+/* 전투 */
+.intent{position:absolute;top:0;background:var(--a1);padding:7px 11px 9px;min-height:62px}.intent .r{display:flex;gap:8px;align-items:center;font-family:var(--px);font-size:13px}.intent .r i{font-style:normal;margin-left:auto;color:var(--a8)}
+.intent .k{padding:1px 6px;background:var(--a5)}.k.heavy{background:var(--deep)}.k.multi{background:var(--rust)}.k.hex{background:#3e5a52}.k.prep{background:var(--ember);color:var(--a1)}
+.intent p{font-size:14px;line-height:1.35;margin-top:4px}.intent .nx{color:var(--a7);font-size:13px}.hpb{height:4px;background:var(--a4);margin-top:5px;position:relative}.hpb i{display:block;height:100%;background:var(--blood);transition:width .2s}
+.intent.sealed p{text-decoration:line-through;color:var(--a7)}.stamp{position:absolute;right:12px;top:22px;font:400 24px/1 Galmuri14,var(--px);color:var(--ember);border:3px solid var(--ember);padding:5px 8px 3px;background:var(--a1);animation:stamp .18s steps(3)}@keyframes stamp{from{transform:scale(2);opacity:0}}
+.tag{position:absolute;width:92px;height:46px;padding:4px 7px;background:var(--a1);font-family:var(--px);font-size:13px;line-height:1.35;border:2px solid var(--a5)}.tag b{font-weight:400;color:var(--ember)}.tag small{display:block;font-size:13px;color:var(--a8);white-space:nowrap}.tag .d{position:absolute;left:0;bottom:0;height:3px;background:var(--a8)}
+.tag.on{border-color:var(--a8)}.tag.on:active{background:var(--a4)}.tag.cut{border-color:var(--ember)}.tag.off{opacity:.62}.tag.brk{opacity:.5;text-decoration:line-through;border-color:transparent}
+.pop{position:absolute;transform:translate(-50%,0);font:400 26px/1 Galmuri14,var(--px);color:var(--ink);text-shadow:2px 2px 0 var(--a1),-2px 0 0 var(--a1),0 -2px 0 var(--a1),0 2px 0 var(--a1);animation:pop .8s steps(12) forwards;pointer-events:none;white-space:nowrap}.pop.crit{color:var(--ember);font-size:36px}.pop.me{color:var(--blood)}.pop.ok{color:var(--verd)}.pop.sm{font-size:18px}@keyframes pop{0%{margin-top:8px}25%{margin-top:-16px}75%{margin-top:-24px;opacity:1}100%{margin-top:-30px;opacity:0}}
+.banner{position:absolute;left:0;right:0;top:42%;text-align:center;background:var(--a1);color:var(--ember);font:400 26px/1 Galmuri14,var(--px);padding:14px 0 12px;pointer-events:none}
+#me{display:grid;grid-template-columns:repeat(4,1fr) 62px;gap:5px;font-family:var(--px);font-size:13px}#me div{background:var(--a3);padding:5px 7px 9px;position:relative;border:2px solid transparent}#me .aim{border-color:var(--blood)}#me .aim::after{content:'노림';position:absolute;right:3px;top:-10px;background:var(--deep);font-size:12px;line-height:1;padding:3px 4px 2px}#me u{text-decoration:none;color:var(--a8)}#me s{position:absolute;left:0;bottom:0;height:4px;background:var(--verd);transition:width .2s}#me .hurt s{background:var(--ember)}#me .gone{opacity:.55}#me .gone u{color:var(--blood)}#me .sh{text-align:center;background:#3e5a52;color:var(--ink)}#me .sh.no{background:var(--a3);color:var(--a7)}
+#stat{min-height:20px;font-size:13px;color:var(--blood);padding:3px 2px 0}
+#say{display:flex;align-items:center;gap:8px;min-height:50px;font-size:14px;line-height:1.35;padding:2px 2px 4px}#say p{flex:1}#say b{font-weight:500;color:var(--ember)}
+.go{flex:none;min-height:44px;padding:0 16px;background:var(--ember);color:var(--a1);font-family:var(--px);text-align:center}.go:active{background:#f6d88a}.go:disabled{background:var(--a4);color:var(--a7)}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.card{height:62px;background:var(--a4);padding:6px 8px;position:relative;border:2px solid transparent;overflow:hidden}.card b{display:block;font:400 14px/1.35 var(--px);white-space:nowrap}.card small{font-size:13px;color:var(--a8);white-space:nowrap}.card i{position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--a7)}.c공격 i{background:var(--blood)}.c수비 i{background:var(--verd)}.c방해 i{background:var(--ember)}
+.card.sel{border-color:var(--ember);background:var(--a5)}.card.no{background:var(--a3)}.card.no b,.card.no small{color:var(--a6)}.card em{position:absolute;right:8px;bottom:4px;font:400 22px/1 Galmuri14,var(--px);color:var(--a8)}.card.empty{background:none;border:2px dashed var(--a4)}
+/* 고르기 */
+.list{display:grid;gap:7px;margin-top:12px}.opt{background:var(--a4);padding:11px 14px;min-height:52px;border:2px solid transparent;width:100%;display:block}.opt b{font:400 16px/1.4 var(--px);display:block}.opt small{font-size:14px;color:var(--a8);display:block;line-height:1.4}.opt small.bad{color:var(--blood)}.opt small.good{color:var(--verd)}.opt:active,.opt.sel{border-color:var(--ember)}.opt:disabled{opacity:.45}.opt.main{background:var(--ember);color:var(--a1)}.opt.main small{color:var(--a3)}.opt .pr{float:right;font-family:var(--px);color:var(--ember)}
+.two{grid-template-columns:1fr 1fr}.row{display:flex;gap:7px;margin-top:9px}.row button{flex:1;min-height:46px;background:var(--a3);text-align:center;font-family:var(--px);font-size:14px;color:var(--a8)}.gold b:first-child{color:var(--ember)}
+.door{position:absolute;bottom:0;top:22%;text-align:center;font-family:var(--px);font-size:15px;display:flex;align-items:flex-end;justify-content:center}.door span{background:var(--a1);padding:7px 10px 5px;margin-bottom:8px;border:2px solid var(--a5)}.door:active span,.door:hover span{border-color:var(--ember)}
+.titlebox{position:absolute;left:0;right:0;top:0;padding:26px 20px;text-align:left}
+#sheet{position:absolute;inset:0;background:var(--a2);padding:14px;overflow-y:auto;z-index:9}#sheet[hidden]{display:none}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:12px 0;font-size:15px}.kv span{color:var(--a8)}.badge{display:inline-block;background:var(--deep);font-family:var(--px);font-size:14px;padding:5px 9px 3px;margin:0 6px 6px 0}
+.flip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.flip button{height:104px;background:var(--a4);border:3px solid var(--a6);text-align:center;font:400 15px/1.3 var(--px)}.flip .e{background:var(--rust);border-color:var(--ember)}.flip .x{background:var(--a1);color:var(--a7)}
+@media(max-height:640px){#stat{min-height:0}.card{height:54px}#say{min-height:44px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head>
+<body><div id="app"><div id="top"><span id="fl"></span><span id="gd"></span><span id="lv"></span><button id="bagb">가방</button><button id="menub">메뉴</button></div>
+<div id="stage"><canvas id="cv"></canvas><div id="over"></div></div><div id="panel"></div><div id="sheet" hidden></div></div>
+<script src="art.js"></script><script src="core.js"></script><script src="ui.js"></script></body></html>
