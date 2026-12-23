@@ -2,7 +2,7 @@
 const PN = { head: '머리', body: '몸통', arm: '팔', leg: '다리', wing: '날개', pack: '등짐', core: '핵', headA: '늑대머리', headB: '뱀머리' };
 const MYP = ['head', 'body', 'arm', 'leg'], HITB = { head: 70, body: 100, arm: 90, leg: 90, wing: 80, pack: 85, core: 60, headA: 75, headB: 75 };
 const DMG = 1.42; // 적 피해 보정
-const MAIM = 30, maimed = e => EN[e.id].rank === 1 && !!e.parts.arm && e.parts.arm.broken; // 팔이 부서진 정예가 더 받는 피해(%). 센 공격을 잃은 싸움이 늘어지지 않게 한다. 보스와 팔이 없는 쌍두 키메라에는 없다. 몸통 파괴처럼 내 스킬에만 붙고, 글도 이 숫자를 쓴다
+const MAIM = 30, maimed = e => EN[e.id].rank === 1 && !!e.parts.arm && e.parts.arm.broken; /* 몸통과 팔이 부서져 늘어난 스킬 피해(%). 둘은 곱한다 */ const CRUSH = 30, crushed = e => !!e.parts.body && e.parts.body.broken, hurtX = e => (crushed(e) ? 1 + CRUSH / 100 : 1) * (maimed(e) ? 1 + MAIM / 100 : 1), hurtUp = e => Math.round((hurtX(e) - 1) * 100); // MAIM: 팔이 부서진 정예가 더 받는 피해(%). 센 공격을 잃은 싸움이 늘어지지 않게 한다. 보스와 팔이 없는 쌍두 키메라에는 없다. 몸통 파괴처럼 내 스킬에만 붙고, 글도 이 숫자를 쓴다
 
 /* ---------- 스킬 ---------- m 계수, cd 재사용, aim: true 부위 지정 / 'leg' 고정 / 'all' 전체 */
 const SK = {
@@ -73,8 +73,8 @@ const EN = {
   crow: { n: '잿빛 까마귀', hp: 20, small: 1, eva: 25, parts: { body: 1, wing: .5 }, pat: [{ k: 'multi', d: 3, n: 2, by: 'body', t: '허공을 맴돌며 부리로 _연달아_ 쪼려 한다' }], tip: '날개를 부수면 더는 피하지 못한다.' },
   spider: { n: '잿가루 거미', hp: 33, parts: { body: 1, leg: .45 }, pat: [{ k: 'hex', fx: 'web', by: 'leg', t: '끈끈한 재 _거미줄을 뽑아_ 당신을 옭아매려 한다' }, { k: 'heavy', d: 14, by: 'leg', at: 'leg', t: '앞다리를 쳐들고 당신의 *다리를 힘껏* 찍으려 한다' }], tip: '다리를 부수면 거미줄도 센 공격도 사라진다.' },
   maggot: { n: '재 구더기 덩어리', hp: 38, parts: { body: 1 }, burst: 5, pat: [{ k: 'guard', b: 7, by: 'body', t: '몸을 둥글게 말아 ~막으려 한다~' }, { k: 'hex', fx: 'poison', v: 3, by: 'body', t: '배를 부풀려 _독을 뿜으려_ 한다' }, { k: 'light', d: 6, by: 'body', t: '물컹한 몸으로 툭 부딪치려 한다' }], tip: '죽을 때 터진다. 마지막 일격 전에 보호막을 남겨 둬야 한다.' },
-  knight: { n: '재에 먹힌 기사', hp: 82, rank: 1, helm: 15, parts: { head: .4, body: .5, arm: .42, leg: .25 }, pat: [{ k: 'prep', by: 'arm', t: '대검을 어깨에 걸치고 _힘을 모은다_' }, { k: 'heavy', d: 17, by: 'arm', at: 'body', t: '대검으로 당신의 *몸통을 힘껏* 내려치려 한다' }, { k: 'guard', b: 12, by: 'arm', t: '대검을 세워 ~막으려 한다~' }, { k: 'multi', d: 5, n: 2, by: 'arm', t: '대검을 좌우로 _연달아_ 휘두를 태세다' }], tip: `팔을 부수면 센 공격과 연타가 사라지고, 내 스킬 피해가 ${MAIM}% 는다. 투구 때문에 머리는 잘 안 맞고, 다리는 약하다.` },
-  porter: { n: '시체 짐꾼', hp: 76, rank: 1, parts: { body: .6, arm: .3, pack: .3 }, pat: [{ k: 'light', d: 7, by: 'body', t: '짐을 추스르며 배로 툭 밀치려 한다' }, { k: 'heavy', d: 18, by: 'arm', at: 'leg', t: '굵은 팔로 당신의 *다리를 힘껏* 내려치려 한다' }], tip: `팔을 부수면 센 공격이 사라지고, 내 스킬 피해가 ${MAIM}% 는다. 팔은 생각보다 약하다. 등짐을 부수면 잿불이 쏟아진다.` },
+  knight: { n: '재에 먹힌 기사', hp: 82, rank: 1, helm: 15, parts: { head: .4, body: .5, arm: .42, leg: .25 }, pat: [{ k: 'prep', by: 'arm', t: '대검을 어깨에 걸치고 _힘을 모은다_' }, { k: 'heavy', d: 17, by: 'arm', at: 'body', t: '대검으로 당신의 *몸통을 힘껏* 내려치려 한다' }, { k: 'guard', b: 12, by: 'arm', t: '대검을 세워 ~막으려 한다~' }, { k: 'multi', d: 5, n: 2, by: 'arm', t: '대검을 좌우로 _연달아_ 휘두를 태세다' }], tip: `팔을 부수면 센 공격과 연타가 사라지고, 적이 받는 스킬 피해가 ${MAIM}% 는다. 투구 때문에 머리는 잘 안 맞고, 다리는 약하다.` },
+  porter: { n: '시체 짐꾼', hp: 76, rank: 1, parts: { body: .6, arm: .3, pack: .3 }, pat: [{ k: 'light', d: 7, by: 'body', t: '짐을 추스르며 배로 툭 밀치려 한다' }, { k: 'heavy', d: 18, by: 'arm', at: 'leg', t: '굵은 팔로 당신의 *다리를 힘껏* 내려치려 한다' }], tip: `팔을 부수면 센 공격이 사라지고, 적이 받는 스킬 피해가 ${MAIM}% 는다. 팔은 생각보다 약하다. 등짐을 부수면 잿불이 쏟아진다.` },
   captain: { n: '망령 원정대장', hp: 165, rank: 2, parts: { head: .3, body: .45, arm: .3, leg: .25 }, pat: [{ k: 'light', d: 8, by: 'arm', t: '대검 끝으로 가볍게 찌르며 거리를 재려 한다' }, { k: 'heavy', d: 17, by: 'arm', at: 'body', t: '대검을 양손으로 치켜들고 당신의 *몸통을 힘껏* 베려 한다' }, { k: 'guard', b: 14, by: 'arm', t: '망토를 두르고 칼을 세워 ~막으려 한다~' }], p2: [{ k: 'prep', by: 'arm', t: '드러난 얼굴로 당신을 보며 _힘을 모은다_' }, { k: 'multi', d: 7, n: 3, by: 'arm', t: '대검을 *세 번 연달아 힘껏* 휘두를 태세다' }, { k: 'heavy', d: 18, by: 'arm', at: 'head', t: '대검을 치켜들고 당신의 *머리를 힘껏* 내려치려 한다' }, { k: 'guard', b: 14, by: 'arm', t: '비틀거리며 칼 뒤에서 ~막으려 한다~' }], tip: "절반까지는 머리가 부서지지 않는다. 부순 부위는 3턴 뒤 되살아난다. 팔을 미리 깎아 두었다가 센 공격을 하려는 턴에 부숴야 한다." }
 };
 const WEAK = { k: 'light', d: 5, by: 'body', t: '부서진 몸으로 힘없이 들이받으려 한다' };
@@ -154,7 +154,7 @@ function preview(R, B, s, e, part) { // 카드 s로 적 e의 part를 치면
   const still = e.st.stun || (e.parts.leg && e.parts.leg.broken) || (e.parts.wing && e.parts.wing.broken);
   if (K.aim !== 'all' && !still) hit -= E.eva || 0; if (isHead(p)) { if (E.helm) hit -= E.helm; if (partSt(R, 'head') === 1) hit -= 10; } hit += K.acc || 0;
   if (B.st.web) hit -= 20; hit -= 5 * (B.st.haze || 0); if (K.sure || B.graze >= 3) hit = 100; hit = Math.max(5, Math.min(100, hit));
-  let d = atkOf(R, B) * K.m * (s.up === 1 ? 1.3 : 1); if (B.st.weak) d *= .7; if (B.brand & 1) d *= 1.5; if (e.parts.body && e.parts.body.broken) d *= 1.3; if (maimed(e)) d *= 1 + MAIM / 100; if (has(R, 'hunter') && E.rank) d *= 1.2; if (R.eng === 'exec' && trait(R, 2) && e.st.stun) d *= 1.4; if (has(R, 'opening') && ints(e).every(m => ['guard', 'prep', 'mend', 'stun'].includes(m.k))) d *= 1.25; if (has(R, 'ram')) d += B.blk * .25 / (K.hits || 1); /* 여러 번 치면 나눠 더한다 */ if (pros(R, 'arm')) d += 2; if (E.res && E.res[p]) d *= E.res[p];
+  let d = atkOf(R, B) * K.m * (s.up === 1 ? 1.3 : 1); if (B.st.weak) d *= .7; if (B.brand & 1) d *= 1.5; d *= hurtX(e); if (has(R, 'hunter') && E.rank) d *= 1.2; if (R.eng === 'exec' && trait(R, 2) && e.st.stun) d *= 1.4; if (has(R, 'opening') && ints(e).every(m => ['guard', 'prep', 'mend', 'stun'].includes(m.k))) d *= 1.25; if (has(R, 'ram')) d += B.blk * .25 / (K.hits || 1); /* 여러 번 치면 나눠 더한다 */ if (pros(R, 'arm')) d += 2; if (E.res && E.res[p]) d *= E.res[p];
   d = Math.max(1, Math.round(d)); const crit = B.focus ? 100 : Math.min(75, R.crit), n = K.hits || 1; let pd = d; if (has(R, 'anatomy')) pd *= 1.2; if (isHead(p) && R.eng === 'exec' && trait(R, 1)) pd *= 1.25; pd = Math.round(pd);
   const P = e.parts[p], armor = p === 'head' && e.id === 'captain' && e.phase === 1;
   let turns = false; if (E.renew && e.phase === 1) { let h = e.hp, k = e.blk; for (let i = 0; i < n && !turns; i++) { h -= Math.max(0, d - k); k = Math.max(0, k - d); turns = h > 0 && h <= e.max / 2; } } // 이 공격으로 변신하면 부위가 되살아난다
@@ -177,7 +177,7 @@ function breakPart(R, B, e, p, say) {
   if (isHead(p)) { if (!E.rank || (E.rank === 1 && R.eng === 'exec' && trait(R, 3) && e.hp <= e.max * .25)) { killEnemy(R, B, e, say); return; } if (p === 'head') e.st.stun = Math.max(e.st.stun, E.rank === 2 ? 1 : 2); }
   if (rel(R, 'gaunt') && !B.firstBrk) { B.firstBrk = 1; e.st.stun = Math.max(e.st.stun, 1); }
   if (!e.dead && ints(e).some(m => m.by === p)) sealIntent(R, B, e, say, `${PN[p]} 파괴`, p);
-  if (p === 'arm' && !e.dead && maimed(e)) say('note', { txt: `이제 내 스킬 피해 +${MAIM}%` });
+  if (p === 'arm' && !e.dead && maimed(e)) say('note', { txt: `이제 적이 받는 스킬 피해 +${hurtUp(e)}%` });
 }
 function sealIntent(R, B, e, say, why, p) { // p가 있으면 그 부위가 맡은 의도만 끊는다. 막은 피해는 남는 약공을 뺀 값
   const L = ints(e), cut = L.filter(m => m.k !== 'stun' && (!p || m.by === p)); if (!cut.length) return; const left = L.filter(m => !cut.includes(m));
@@ -229,7 +229,7 @@ function enemyAct(R, B, e, say) {
   if (e.st.stun) { e.st.stun--; if (e.i >= 0 && moveAt(e, e.i).draw) e.i--; /* 힘을 모으던 중이면 처음부터 다시 모은다 */ say('note', { txt: `${e.n}은(는) 움직이지 못한다`, e: B.en.indexOf(e), stun: 1 }); return; }
   for (const m of ints(e)) if (m.k !== 'stun' && !e.dead && !dead(R)) enemyMove(R, B, e, m, say);
 }
-const STN = { burn: v => `화상 ${v}턴. 회복 절반`, weak: v => `약화 ${v}턴. 주는 피해 -30%`, vuln: v => `취약 ${v}턴. 받는 피해 +30%` };
+const STN = { burn: v => `화상 ${v}턴. 회복 절반`, weak: v => `약화 ${v}턴. 주는 피해 -30%`, vuln: v => `취약 ${v}턴. 내가 받는 피해 +30%` };
 function hexMe(R, B, m, imm, say, id) { // 나에게 거는 나쁜 상태
   if (imm) return say('note', { txt: '보호막이 주술을 막았다' });
   if (!(m.fx === 'poison' && rel(R, 'lantern'))) B.ill = 1; if (m.fx === 'web') { B.st.web = 2; return say('status', { txt: '거미줄에 걸렸다. 명중 -20%' }); }
@@ -270,7 +270,7 @@ function useItem(R, B, id) { const say = Stepper(R, B || { en: [] }); if (!R.bag
 
 /* ---------- 원정 진행 ---------- */
 const MIX = [['rat', 'rat'], ['crow', 'rat'], ['crow', 'crow'], ['maggot', 'rat']];
-const zone = R => R.floor > 10 ? 2 : 1, eliteId = R => pick(R, zone(R) === 2 ? Z2.elite : ['knight', 'porter']), bossId = R => zone(R) === 2 ? 'orben' : 'captain';
+const zone = R => R.floor > 10 ? 2 : 1, eliteId = R => R.lastE = pick(R, (zone(R) === 2 ? Z2.elite : ['knight', 'porter']).filter(k => k !== R.lastE)), /* 바로 앞에 만난 정예는 뺀다. 옛 저장에는 lastE가 없어 처음 한 번은 아무나 나온다 */ bossId = R => zone(R) === 2 ? 'orben' : 'captain';
 function rollFight2(R) { const f = R.floor; if (f === 11) return ['subject']; let a; for (let i = 0; i < 6; i++) { a = chance(R, f < 14 ? 25 : 38) ? pick(R, Z2.duo) : [pick(R, Z2.solo)]; if (String(a) !== String(R.lastF)) break; } R.lastF = a; return a; }
 function rollFight(R) { const f = R.floor; if (f > 10) return rollFight2(R); if (f === 1) return ['husk']; if (f === 2) return ['archer']; const solo = f < 6 ? ['husk', 'starving', 'archer', 'shieldman', 'spider', 'maggot'] : ['starving', 'archer', 'shieldman', 'spider', 'maggot']; let a; for (let i = 0; i < 6; i++) { a = chance(R, f < 4 ? 30 : 38) ? pick(R, f < 5 ? MIX.slice(0, 2) : MIX) : [pick(R, solo)]; if (String(a) !== String(R.lastF)) break; } R.lastF = a; return a; }
 function rollDoors(R) { // 다음 층의 문
