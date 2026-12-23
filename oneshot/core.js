@@ -309,6 +309,13 @@ const EVT = [
 ];
 function rollEvent(R) { const Z = EVT.filter(e => (e.z || 1) === zone(R)), l = Z.filter(e => !R.seen.includes(e.id)), e = pick(R, l.length ? l : Z); R.seen.push(e.id); return e; }
 
+/* ---------- 상자 ---------- 유물을 얻거나, 못 얻고 팔을 다치거나 둘 중 하나다. 화면과 자동 플레이가 같이 쓴다 */
+const chestOk = R => evP(R, 62, 3), chestHurt = R => Math.min(8, R.hp.arm), chestTxt = R => `${chestOk(R)}%로 ${relTxt(R, 50)}${chestOk(R) >= 100 ? '' : ` · 아니면 ${chestHurt(R) ? `팔 -${chestHurt(R)}` : `빈손(${pros(R, 'arm') ? '의수라 다치지 않는다' : '팔은 이미 잘렸다'})`}`}`;
+function openChest(R) { // ok: 상자를 열어 냈는지. 줄 유물이 남지 않았으면 유물 대신 잿불 조각을 준다
+  if (chance(R, chestOk(R))) { const k = offerRels(R, 1)[0]; if (k) { addRel(R, k); return { ok: true, t: `「${REL[k].n}」을(를) 얻었다. ${REL[k].d}.` }; } R.gold += 50; return { ok: true, t: '쓸 만한 유물은 이미 다 가졌다. 대신 잿불 조각 50개를 챙긴다.' }; }
+  const d = chestHurt(R); R.hp.arm -= d; return { ok: false, t: `바늘이 튀어나오고 뚜껑이 도로 닫힌다. ${relPool(R).length ? '유물은' : '잿불 조각은'} 얻지 못했다. ${d ? `팔 -${d}` : pros(R, 'arm') ? '의수라 다치지는 않았다.' : '더 다칠 팔은 없다.'}` };
+}
+
 /* ---------- 자동 플레이 (밸런스 측정용) ---------- */
 function botTurn(R, B) {
   const es = alive(B), hitOf = e => e.st.stun ? 0 : ints(e).reduce((a, m) => a + (m.d && (strikes(m) || m.k === 'hex') ? Math.round(foeDmg(R, B, e, m)) * (m.n || 1) : 0), 0), cutV = (e, p) => ints(e).reduce((a, m) => a + ((!p || m.by === p) && m.d && (strikes(m) || m.k === 'hex') ? dmgBase(R, m.d, EN[e.id].rank) * (m.n || 1) : 0), 0), inc = es.reduce((a, e) => a + hitOf(e), 0); let best = null, bs = -1e9; const low = sum(R.hp) / sum(R.max);
@@ -321,6 +328,6 @@ function simRun(eng, fate, hard, seed, noise = 0, top = 20) {
     if (k === 'fight' || k === 'elite' || k === 'boss') { const B = newBattle(R, k === 'fight' ? rollFight(R) : k === 'elite' ? [eliteId(R)] : [bossId(R)]); if (R.fate === 'rush') { const s = Stepper(R, B, 1); hurtMe(R, B, 5, null, s, B.en[0], '기습'); }
       let g = 0; while (alive(B).length && !dead(R) && g++ < 80) { if (sum(R.hp) < sum(R.max) * .5) { if (R.bag.potion) useItem(R, B, 'potion'); if (R.bag.bandage) useItem(R, B, 'bandage'); } if (k !== 'fight' && R.bag.bomb) useItem(R, B, 'bomb'); if (!alive(B).length) break; let c = botTurn(R, B); if (noise && rnd(R) < noise) { const u = R.sk.map((s, i) => i).filter(i => usable(R, B, R.sk[i])); c = [pick(R, u), B.en.indexOf(alive(B)[0]), pick(R, Object.keys(alive(B)[0].parts))]; } useSkill(R, B, ...c, true); }
       if (dead(R) || g >= 80) return { win: false, floor: R.floor, cause: R.cause || 'timeout', lvl: R.lvl, turns: R.st.turns }; winBattle(R, B, k); if (k === 'boss') { if (R.floor >= top) break; crossZone(R); takeA(true); continue; } if (k === 'fight') for (let j = 1; j < 3 && (j < 2 || twice(R)); j++) { const o = offerSkills(R, j), h = R.sk.find(q => q.id === o[0]); if (h) h.up = SK[h.id].m || SK[h.id].blk || SK[h.id].heal ? 1 : 2; else { const s = pick(R, o); if (s && R.sk.length < SLOTS) R.sk.push({ id: s, cd: 0, up: 0 }); } } else if (chance(R, 50)) takeA(); else { const r = offerRels(R, 1)[0]; r && addRel(R, r); } if (AUGF.includes(R.floor)) takeA(augGold(R.floor)); takeR(); }
-    else { if (k === 'rest') { heal(R, restHeal(R)); while (temper(R)); } if (k === 'event') { const e = rollEvent(R), o = pick(R, e.o.filter(x => !x.q || x.q(R))); o.f(R); } if (k === 'chest') { const r = offerRels(R, 1)[0]; r && addRel(R, r); } if (k === 'shop' && R.gold > 32) { R.gold -= 32; giveItem(R, 'potion'); } if (AUGF.includes(R.floor)) takeA(augGold(R.floor)); takeR(); } }
+    else { if (k === 'rest') { heal(R, restHeal(R)); while (temper(R)); } if (k === 'event') { const e = rollEvent(R), o = pick(R, e.o.filter(x => !x.q || x.q(R))); o.f(R); } if (k === 'chest') openChest(R); if (k === 'shop' && R.gold > 32) { R.gold -= 32; giveItem(R, 'potion'); } if (AUGF.includes(R.floor)) takeA(augGold(R.floor)); takeR(); } }
   return { win: true, floor: R.floor, lvl: R.lvl, turns: R.st.turns, hp: sum(R.hp) / sum(R.max) };
 }
