@@ -39,7 +39,7 @@ Object.assign(PP, {
   // 철퇴 반격: 방패로 받아 낸 자세에서 뒤로 뺀 철퇴를 아래에서 퍼 올린다
   mace0: pose({ ...VP0, z: -3, sit: 22, yaw: 34, tw: 46, lean: 14, hd: 6, L: [-36, -4, 29], N: [-34, 8, 0], R: [150, -34, 30], W: [150, 24] }),
   mace1: pose({ ...VP1, z: 11, sit: 10, lean: 8, R: [-36, -14, 35], W: [-20, 40] }),
-  mace2: pose({ ...VP2, ...LOW, z: 11, sit: 4, lean: -5, hd: -6, R: [-14, 44, 39], W: [-16, 92] }),
+  mace2: pose({ ...VP2, ...LOW, z: 11, sit: 9, lean: -2, hd: -4, R: [-10, 14, 38], W: [-14, 62] }), // 철퇴 머리가 예고 칸 뒤로 들어가지 않는 높이까지만
   // 투구 깨기: 뛰어올라 정수리에 내리꽂는다
   helm0: pose({ ...VP0, sit: 28, yaw: 18, tw: 20, lean: 26, hd: -8, L: [-40, -40, 28], N: [-34, 14, 0], R: [60, -70, 33], W: [0, 60] }),
   helm1: pose({ ...VP0, sit: -2, yaw: 16, tw: 20, lean: -8, hd: 14, L: [-10, 0, 36], N: [-18, 0, 0], R: [14, 98, 34], W: [4, 138], ...AIR }),
@@ -90,10 +90,10 @@ for (const k in CUT) PP[k].ro = CUT[k];
    zoom 적을 확대하는 배율 / k 적에게 닿을 때 내 크기(서 있을 때가 1. 다가가면 카메라도 따라가므로 줄지 않는다) / slow 치명타가 닿는 순간 느려지는 시간(밀리초). 치명타가 아니면 안 느려진다
    wind 준비 동작: [자세, 밀리초, { k 적에게 다가간 정도 0~1, lift 뛰어오른 높이, hop 이동 중 튀는 높이, ez 빠르기(없으면 모으기 gather), spin 한 바퀴 돌기, glint 칼끝 빛, coil 같은 자세에서 더 감기, wait 다음 동작까지 기다리는 시간(없으면 밀리초와 같다) }]
    hits 타격마다: pre 앞 동작 / p 닿는 자세, ms 닿기까지 / hs 맞는 순간 멈추는 시간 / pow 적이 밀리는 세기 / lift 적이 뜨는 높이
-                  n 무기의 어디로 닿나(0 손잡이, 1 끝, 없으면 .7), at 'neck' 머리 대신 목, 'ankle' 다리의 발목, point 칼끝으로 겨눔, up 몸을 이만큼 올림(방해 스킬만), gap 닿기 전 남기는 틈, reel 맞은 뒤 비틀거림 / fx 맞는 그림(MFX), a 방향(라디안), snd 소리 / after 닿은 뒤 끝까지 휘두르는 동작 / rest 그다음 숨 / still 긋고 나서 맞기까지 멈춤
+                  n 무기의 어디로 닿나(0 손잡이, 1 끝, 없으면 .7), at 'neck' 머리 대신 목, 'ankle' 다리의 발목, point 칼끝으로 겨눔, up 몸을 이만큼 올림(방해 스킬만), gap 닿기 전 남기는 틈, edge 방패 한가운데가 아니라 적 쪽 가장자리로 닿음(칠 곳과 숫자가 방패 밖에 보인다), reel 맞은 뒤 비틀거림 / fx 맞는 그림(MFX), a 방향(라디안), snd 소리 / after 닿은 뒤 끝까지 휘두르는 동작 / rest 그다음 숨 / still 긋고 나서 맞기까지 멈춤
    타격이 표보다 많으면 마지막 줄을 되풀이한다. 새 공격 스킬을 더하면 여기에 한 줄 적는다. 없으면 강타의 움직임을 쓴다 */
 const MV = {
-  strike: { tr: 'shield', zoom: 1.75, k: 1.04, slow: 150, wind: [['strike0', 165, { k: .04 }]], hits: [{ p: 'strike1', n: .8, ms: 68, hs: 40, pow: 1.5, fx: 'bash', a: -.1, snd: 'clang', rest: 80 }], home: 220 },
+  strike: { tr: 'shield', zoom: 1.75, k: 1.04, slow: 150, wind: [['strike0', 165, { k: .04 }]], hits: [{ p: 'strike1', n: .8, edge: 1, ms: 68, hs: 40, pow: 1.5, fx: 'bash', a: -.1, snd: 'clang', rest: 80 }], home: 220 },
   shove: { tr: 'shield', zoom: 1.8, k: 1.06, slow: 170, wind: [['shove0', 230, { k: .06, dust: 1 }]], hits: [{ p: 'shove1', n: .9, ms: 88, hs: 55, pow: 2.6, lift: 7, reel: 1, fx: 'upper', a: -1.05, snd: 'push', after: [['shove2', 125, { k: 1, tr: 1 }]], rest: 110 }], home: 260 },
   kick: { tr: 'foot', zoom: 1.6, k: 1, slow: 150, wind: [['kick0', 190, { k: .45, hop: 8 }]], hits: [{ p: 'kick1', at: 'ankle', ms: 52, hs: 40, pow: 1.7, fx: 'kick', a: -.1, snd: 'kick', rest: 75 }], home: 230 },
   smash: { tr: 'blade', zoom: 1.95, k: 1.06, slow: 190, wind: [['smash0', 265, { k: .05 }]], hits: [{ p: 'smash1', n: .4, ms: 80, hs: 60, pow: 2.6, fx: 'cleave', a: 0.62, snd: 'heavy', after: [['smash2', 90, { k: 1, tr: 1 }]], rest: 95 }], home: 260 },
