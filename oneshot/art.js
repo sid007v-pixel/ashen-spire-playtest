@@ -310,8 +310,8 @@ const wearH = (g, name, view, A, B, K, code) => { if (g.ang) { const L = SKIN[su
   const L = SKIN[suitId], s = L && ((view >= 85 && L[name + '@110']) || L[name]); s ? stamp(g, s, A, B, K, 'body') : code(); };
 function drawHero(P, bob, look, K = 1) { // K: 화면에 그리는 배율. 내 캐릭터가 앞에 있으면 크다. 도트 옷은 늘 제 도트 크기(suit.dot)로 그리고 화면에 옮길 때 맞춘다(g.k: 그린 배율)
   const dots = suit.dot && SKIN[suitId]; if (dots) K = suit.dot;
-  const w = 640, h = 560, g = HBUF ??= new Spr(w, h); if (g.box) for (let y = g.box[1]; y <= g.box[3]; y++) { g.c.fill(0, y * w + g.box[0], y * w + g.box[2] + 1); g.p.fill(0, y * w + g.box[0], y * w + g.box[2] + 1); } g.box = [w, h, 0, 0]; g.k = K; { const v = (P.vw ?? EYE.yaw) + (P.spin || 0), n = a => (a % 360 + 360) % 360; g.ang = dots ? [n(v + P.tw), n(v + P.yaw), n(v + gaze(P))] : 0; g.lk = look; }
-  const fx = 260, by = 430, J = heroRig(P, bob), S = v => { const q = J.pr(v); return [fx + q[0] * K, by - q[1] * K, q[2] * K, q[3]]; }, at = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)], L = RAMP.fur, I = RAMP.iron, D = RAMP.dark, wp = look.wp || 'sword', Q = [];
+  const w = 640, h = 660, g = HBUF ??= new Spr(w, h); if (g.box) for (let y = g.box[1]; y <= g.box[3]; y++) { g.c.fill(0, y * w + g.box[0], y * w + g.box[2] + 1); g.p.fill(0, y * w + g.box[0], y * w + g.box[2] + 1); } g.box = [w, h, 0, 0]; g.k = K; { const v = (P.vw ?? EYE.yaw) + (P.spin || 0), n = a => (a % 360 + 360) % 360; g.ang = dots ? [n(v + P.tw), n(v + P.yaw), n(v + gaze(P))] : 0; g.lk = look; }
+  const fx = 260, by = 530, /* 발 자리. 위로는 무기를 끝까지 치켜들어도 남게 */ J = heroRig(P, bob), S = v => { const q = J.pr(v); return [fx + q[0] * K, by - q[1] * K, q[2] * K, q[3]]; }, at = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)], L = RAMP.fur, I = RAMP.iron, D = RAMP.dark, wp = look.wp || 'sword', Q = [];
   const od = g.ang && g.ang[0] >= 88 && g.ang[0] < 272 && suit.order110 || suit.order, view = P.vw ?? EYE.yaw, add = (d, f, n) => Q.push([d + (od[n] || 0), f]), lim = (a, b, r1, r2, ramp) => { a = S(a); b = S(b); g.limb(a, b, r1 * a[2], r2 * b[2], ramp); }, skin = (n, a, b, code) => { const s = S(a), e = S(b); wearH(g, n, view, s, e, (s[2] + e[2]) / 2, code); }, dep = v => J.pr(v)[3], bar = (n, a, b, bias, code) => add((dep(a) + dep(b)) / 2 + bias, () => skin(n, a, b, code), n), band = (a, b, t, r, c) => { const s = S(a), e = S(b), m = at(s, e, t), l = Math.hypot(e[0] - s[0], e[1] - s[1]) || 1, nx = -(e[1] - s[1]) / l * r * m[2], ny = (e[0] - s[0]) / l * r * m[2]; if (l > 6) g.line([m[0] - nx, m[1] - ny], [m[0] + nx, m[1] + ny], c); };
   const bar0 = (n, a, b, d, code) => add(d, () => g.ang ? skin(n, a, b, code) : code(), n); // 옷에만 그림 자리가 있는 부위
   g.ro = P.ro || 0; g.up = P.FR[2] - P.FL[2];
@@ -440,7 +440,7 @@ function bgTitle(w, h) {
 const BUF = document.createElement('canvas'), BC = BUF.getContext('2d', { willReadFrequently: true });
 function toCanvas(s, o = {}) {
   if (s.box) { // 큰 그림판은 그림이 있는 자리만 옮긴다
-    const c = o.to, x = c.getContext('2d'); if (c.width !== s.w || c.height !== s.h) { c.width = s.w; c.height = s.h; } x.clearRect(0, 0, s.w, s.h); const [x0, y0, x1, y1] = s.box; if (x1 < x0) return c; const im = s.im ??= new ImageData(s.w, s.h), d = s.d32 ??= new Uint32Array(im.data.buffer);
+    const c = o.to, x = c.getContext('2d'); if (c.width !== s.w || c.height !== s.h) { c.width = s.w; c.height = s.h; c.pb = null; } if (c.pb) x.clearRect(...c.pb); const [x0, y0, x1, y1] = s.box; c.pb = null; if (x1 < x0) return c; c.pb = [x0, y0, x1 - x0 + 1, y1 - y0 + 1]; const im = s.im ??= new ImageData(s.w, s.h), d = s.d32 ??= new Uint32Array(im.data.buffer);
     for (let y = y0; y <= y1; y++) for (let i = y * s.w + x0, e = y * s.w + x1; i <= e; i++) { const v = s.c[i]; d[i] = v ? R32[o.flash ? v === A1 || s.ang && suit.dark.has(v) ? A8 : A9 : v] : 0; } x.putImageData(im, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1); return c;
   }
   const im = new ImageData(s.w, s.h), d = im.data;
