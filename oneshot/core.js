@@ -8,7 +8,7 @@ const SK = {
   strike: { n: '방패 치기', c: '공격', m: 1, cd: 0, aim: true, pose: 'hit', d: '부위 하나를 친다.' },
   guard: { n: '방패 들기', c: '수비', blk: 1, cd: 0, d: '방어력만큼 보호막. 연달아 쓰면 약해진다.' },
   wall: { n: '성벽 세우기', c: '수비', blk: 2, cd: 4, rampart: 1, d: '큰 보호막. 턴이 끝날 때 남은 보호막의 절반만큼 적을 친다.' },
-  execute: { n: '처형', c: '공격', m: 3, cd: 4, aim: 'head', sure: 1, need: '적 체력 60% 이하', nd: '체력 60%↓', ok: (R, B, e) => e.hp <= e.max * .6, pose: 'hit', d: '적의 머리를 반드시 맞힌다. 머리가 없으면 몸통을 친다.' },
+  execute: { n: '처형', c: '공격', m: 3.3, cd: 4, aim: 'head', sure: 1, need: '적 체력 60% 이하', nd: '체력 60%↓', ok: (R, B, e) => e.hp <= e.max * .6, pose: 'hit', d: '적의 머리를 반드시 맞힌다. 머리가 없으면 몸통을 친다.' },
   shove: { n: '방패 밀치기', c: '방해', m: .5, cd: 4, aim: true, stun: 1, pose: 'bash', d: '맞히면 1턴 기절. 예고한 행동을 끊는다.' },
   endure: { n: '견디기', c: '정비', blk: 1, heal: .05, cd: 3, d: '방어력만큼 보호막, 체력 5% 회복.' },
   smash: { n: '강타', c: '공격', m: 1.8, cd: 2, aim: true, pose: 'hit', d: '부위 하나를 세게 친다.' },
@@ -23,9 +23,9 @@ const SK = {
   tower: { n: '방패 벽', c: '수비', blk: 2.5, cd: 3, w: 'iron', d: '아주 두꺼운 보호막.' },
   mace: { n: '철퇴 반격', c: '공격', m: 1.6, cd: 2, aim: true, w: 'iron', need: '내 보호막이 있을 때', nd: '보호막 필요', ok: (R, B) => B.blk > 0, pose: 'bash', d: '보호막을 쓰지 않고 그대로 밀어 친다.' },
   steady: { n: '굳건함', c: '수비', cd: 5, steady: 2, blk: .5, w: 'iron', d: '2턴 동안 받는 피해 -40%.' },
-  helm: { n: '투구 깨기', c: '공격', m: 1.3, cd: 2, aim: 'head', acc: 15, w: 'exec', pose: 'hit', d: '머리를 친다. 머리 명중 불이익 절반. 머리가 없으면 몸통을 친다.' },
-  collar: { n: '쇄골 강타', c: '공격', m: 1.6, cd: 3, aim: 'arm', weak: 2, w: 'exec', pose: 'hit', d: '팔을 세게 친다. 맞히면 2턴 약화. 팔이 없으면 몸통을 친다.' },
-  verdict: { n: '심판', c: '공격', m: 2.2, cd: 4, aim: true, w: 'exec', need: '부서진 부위가 있는 적', nd: '부서진 적만', ok: (R, B, e) => Object.values(e.parts).some(p => p.broken), pose: 'hit', d: '있는 힘껏 내리친다.' }
+  helm: { n: '투구 깨기', c: '공격', m: 1.4, cd: 2, aim: 'head', acc: 15, w: 'exec', pose: 'hit', d: '머리를 친다. 머리 명중 불이익 절반. 머리가 없으면 몸통을 친다.' },
+  collar: { n: '쇄골 강타', c: '공격', m: 1.75, cd: 3, aim: 'arm', weak: 2, w: 'exec', pose: 'hit', d: '팔을 세게 친다. 맞히면 2턴 약화. 팔이 없으면 몸통을 친다.' },
+  verdict: { n: '심판', c: '공격', m: 2.4, cd: 4, aim: true, w: 'exec', need: '부서진 부위가 있는 적', nd: '부서진 적만', ok: (R, B, e) => Object.values(e.parts).some(p => p.broken), pose: 'hit', d: '있는 힘껏 내리친다.' }
 };
 const POOL = Object.keys(SK).filter(k => !['strike', 'guard', 'wall', 'execute', 'shove', 'endure'].includes(k));
 const ENG = {

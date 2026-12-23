@@ -195,22 +195,26 @@ const PP = {
   hurt: { lean: -8, sit: 4, e: [14, 30], h: [18, 18], tip: [34, 8], se: [-19, 34], sh: [-23, 26], x: -5 },
   down: { lean: -10, sit: 16, e: [14, 24], h: [18, 14], tip: [36, 6], se: [-16, 24], sh: [-18, 14], x: -4 }
 };
-function drawHero(P, bob, look) {
-  const g = new Spr(100, 92), cx = 38 + P.x, by = 88, U = (x, y) => [cx + x + P.lean * y / 60, by - (y - P.sit) + bob], G = (x, y) => [cx + x - P.x * .4, by - y];
+for (const n in PP) Object.assign(PP[n], { fr: [9, 4], fl: [-9, 4] }); // 발 자리(오른발, 왼발). 스킬마다 다른 자세는 motion.js에 있다
+const WLEN = { sword: 27, great: 38, mace: 29 }; // 무기 길이. motion.js가 닿는 자리를 잴 때도 쓴다
+function drawHero(P, bob, look) { // look.wp: 손에 든 무기, look.cp: 망토가 뒤로 날리는 정도
+  const wp = look.wp || 'sword', cp = look.cp || 0, fr = P.fr || [9, 4], fl = P.fl || [-9, 4], g = new Spr(172, 132), cx = 66 + P.x, by = 128, U = (x, y) => [cx + x + P.lean * y / 60, by - (y - P.sit) + bob], G = (x, y) => [cx + x - P.x * .4, by - y];
   const L = RAMP.fur, I = RAMP.iron;
-  for (const s of [1, -1]) { const k = G(s * 7, 14 - P.sit * .3), f = G(s * 9, 4); if (s > 0 && look.leg === 2) { g.limb(U(5, 24), k, 4, 3, L); look.pLeg ? g.limb(k, f, 2, 2, [E2, E3, E4]) : g.stump(k[0], k[1]); continue; } g.limb(U(s * 5, 24), k, 4.6, 3.6, L); g.limb(k, f, 3.8, 3, I); g.limb([f[0] - 1, f[1]], [f[0] + 3, f[1] + 1], 3, 2.4, RAMP.dark); }
+  for (const s of [1, -1]) { const q = s > 0 ? fr : fl, k = G((s * 5 + q[0]) / 2, (24 + q[1]) / 2 - P.sit * .3), f = G(...q); if (s > 0 && look.leg === 2) { g.limb(U(5, 24), k, 4, 3, L); look.pLeg ? g.limb(k, f, 2, 2, [E2, E3, E4]) : g.stump(k[0], k[1]); continue; } g.limb(U(s * 5, 24), k, 4.6, 3.6, L); g.limb(k, f, 3.8, 3, I); g.limb([f[0] - 1, f[1]], [f[0] + 3, f[1] + 1], 3, 2.4, RAMP.dark); }
   const sw = () => { const e = U(...P.e), h = U(...P.h), t = U(...P.tip), s = U(12, 43); if (look.arm === 2 && !look.pArm) { const m = [mix(s[0], e[0], .7), mix(s[1], e[1], .7)]; g.limb(s, m, 4.4, 3.6, L); g.stump(m[0], m[1]); return; }
-    const R = look.arm === 2 ? [E1, E2, E3, E4] : L, d = [t[0] - h[0], t[1] - h[1]], l = Math.hypot(...d) || 1, A = n => [h[0] + d[0] / l * n, h[1] + d[1] / l * n]; g.blade(A(4), A(27), 2, 'arm'); const c = A(4), n = [-d[1] / l * 5, d[0] / l * 5]; g.limb([c[0] - n[0], c[1] - n[1]], [c[0] + n[0], c[1] + n[1]], 1.1, 1.1, RAMP.hide); g.limb(s, e, 4.4, 3.6, R); g.limb(e, h, 3.8, 3, R); g.ell(h[0], h[1], 3, 3, look.arm === 2 ? [E3, E4, E5] : I); };
+    const R = look.arm === 2 ? [E1, E2, E3, E4] : L, d = [t[0] - h[0], t[1] - h[1]], l = Math.hypot(...d) || 1, A = n => [h[0] + d[0] / l * n, h[1] + d[1] / l * n]; const c = A(4), z = wp === 'great' ? 7 : 5, n = [-d[1] / l * z, d[0] / l * z];
+    if (wp === 'mace') { g.limb(A(-5), A(19), 1.6, 1.6, RAMP.hide); const m = A(23); for (const [a, b] of [[8, 0], [-8, 0], [0, 8], [0, -8]]) g.limb(m, [m[0] + a, m[1] + b], 1.8, .7, RAMP.steel); g.ell(m[0], m[1], 6, 6, RAMP.iron); g.spot(m[0], m[1], [[0, 0, E5], [1, 0, E4], [0, 1, E4], [-1, 0, E3], [0, -1, E3]]); }
+    else { g.blade(A(4), A(WLEN[wp]), wp === 'great' ? 3 : 2, 'arm'); if (wp === 'great') g.line(A(9), A(31), E4); g.limb([c[0] - n[0], c[1] - n[1]], [c[0] + n[0], c[1] + n[1]], 1.1, 1.1, RAMP.hide); } g.limb(s, e, 4.4, 3.6, R); g.limb(e, h, 3.8, 3, R); g.ell(h[0], h[1], 3, 3, look.arm === 2 ? [E3, E4, E5] : I); };
   const front = P.h[1] > 30; if (front) sw();
   const sh = () => { const s = U(-11, 43), e = U(...P.se), h = U(...P.sh); g.limb(s, e, 4.4, 3.6, L); g.limb(e, h, 3.8, 3, L); g.poly([[h[0] - 8, h[1] - 12], [h[0] + 7, h[1] - 12], [h[0] + 8, h[1] + 3], [h[0], h[1] + 14], [h[0] - 8, h[1] + 3]], I); g.line([h[0], h[1] - 10], [h[0], h[1] + 11], A5); g.line([h[0] - 6, h[1] - 3], [h[0] + 6, h[1] - 3], A5); g.spot(h[0], h[1] - 3, [[0, 0, look.mark], [1, 0, look.mark], [0, 1, look.mark], [1, 1, look.mark], [-1, 0, look.mark], [0, -1, look.mark]]); };
   const far = P.se[0] > 0; if (far) sh();
   g.poly([U(-13, 45), U(13, 45), U(10, 22), U(-10, 22)], I);
-  g.poly([U(-11, 46), U(10, 46), U(13 - P.lean * .5, 14), U(5, 10), U(-3, 13), U(-13 - P.lean * .5, 9)], look.cape); g.line(U(-3, 40), U(-5, 16), look.cape[0]); g.line(U(4, 40), U(5, 15), look.cape[0]);
+  g.poly([U(-11, 46), U(10, 46), U(13 - P.lean * .5 + cp, 14 + Math.abs(cp) * .3), U(5 + cp, 10 + Math.abs(cp) * .5), U(-3 + cp, 13 + Math.abs(cp) * .4), U(-13 - P.lean * .5 + cp, 9 + Math.abs(cp) * .3)], look.cape); g.line(U(-3, 40), U(-5 + cp, 16 + Math.abs(cp) * .4), look.cape[0]); g.line(U(4, 40), U(5 + cp, 15 + Math.abs(cp) * .4), look.cape[0]);
   g.ell(...U(-13, 44), 6, 5, I); g.ell(...U(13, 44), 6, 5, I);
   const h = U(1 + P.lean * .1, 55); g.limb(U(0, 46), h, 3.6, 3.6, RAMP.dark); g.ell(h[0], h[1], 7.4, 8, I); g.line([h[0] + 1, h[1] - 8], [h[0] + 1, h[1] + 5], A8); g.line([h[0] - 6, h[1] + 4], [h[0] + 6, h[1] + 4], A4); g.limb([h[0] + 6, h[1] + 2], [h[0] + 9, h[1] + 3], 2.4, 2, RAMP.hide); if (look.head) g.crack(h[0] - 2, h[1] + 1);
   if (!far) sh(); if (!front) sw();
   const l = U(-7, 17); g.line(l, [l[0], l[1] + 3], A7); g.ell(l[0], l[1] + 7, 3.4, 4, [E2, E3, E4, E5]); g.put(l[0], l[1] + 6, A9); g.lamp = [l[0], l[1] + 7];
-  g.foot = [38, 88]; g.mid = U(2, 34); return g;
+  g.foot = [66, 128]; g.mid = U(2, 34); return g;
 }
 
 /* ---------- 배경 ---------- */
