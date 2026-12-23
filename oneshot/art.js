@@ -4,44 +4,48 @@ const PAL = ['', '#0e0d0c', '#1d1c1a', '#2b2926', '#3b3833', '#4f4a43', '#6a645a
   '#3a1f12', '#6e3418', '#a8541f', '#e3a64a', '#f6d88a', '#4a1a17', '#8f2f27', '#cf5d4c', '#3e5a52', '#86ad9f', '#5c6670'];
 const A1 = 1, A2 = 2, A3 = 3, A4 = 4, A5 = 5, A6 = 6, A7 = 7, A8 = 8, A9 = 9, E1 = 10, E2 = 11, E3 = 12, E4 = 13, E5 = 14, B1 = 15, B2 = 16, B3 = 17, V1 = 18, V2 = 19, S1 = 20;
 const RGB = PAL.map(h => h ? [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)) : [0, 0, 0]);
+const R32 = RGB.map(q => (255 << 24 | q[2] << 16 | q[1] << 8 | q[0]) >>> 0);
 const RAMP = {
   iron: [A3, A5, A6, A7, A8], dark: [A2, A3, A4, A5], ash: [A3, A4, A5, A6, A7], cloth: [A2, A3, A4], red: [B1, B1, B2, B2],
   hide: [E1, E1, E2], bone: [A5, A7, A8, A9], steel: [S1, A7, A8, A9], verd: [V1, V1, V2], fur: [A2, A3, A4, A5], pale: [A4, A6, A7, A8]
 };
 const PART_ID = { head: 1, body: 2, arm: 3, leg: 4, wing: 5, pack: 6 };
 
+let MASK = new Int8Array(65536);
 class Spr {
   constructor(w, h) { this.w = w; this.h = h; this.c = new Uint8Array(w * h); this.p = new Uint8Array(w * h); this.at = {}; }
-  put(x, y, c, p) { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const i = y * this.w + x; this.c[i] = c; if (p !== undefined) this.p[i] = PART_ID[p] || 0; }
+  put(x, y, c, p) { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const i = y * this.w + x, q = this.box; if (q) { if (x < q[0]) q[0] = x; if (y < q[1]) q[1] = y; if (x > q[2]) q[2] = x; if (y > q[3]) q[3] = y; } this.c[i] = c; if (p !== undefined) this.p[i] = PART_ID[p] || 0; }
   // 모양 하나를 칠한다: 왼쪽 위에서 오는 빛 + 1도트 외곽선
   fill(x0, y0, x1, y1, inside, ramp, part) {
     x0 = Math.floor(x0) - 1; y0 = Math.floor(y0) - 1; x1 = Math.ceil(x1) + 1; y1 = Math.ceil(y1) + 1;
-    const w = x1 - x0 + 1, h = y1 - y0 + 1, m = new Int8Array(w * h).fill(-1), n = ramp.length;
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, n = ramp.length; if (MASK.length < w * h) MASK = new Int8Array(w * h * 2); const m = MASK; m.fill(-1, 0, w * h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const s = inside(x + x0 + .5, y + y0 + .5);
       if (s !== null) m[y * w + x] = Math.max(0, Math.min(n - 1, Math.floor(s * n)));
     }
-    const on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && m[y * w + x] >= 0;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      if (m[y * w + x] >= 0) this.put(x + x0, y + y0, ramp[m[y * w + x]], part);
-      else if (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1)) this.put(x + x0, y + y0, A1, part);
+    const W = this.w, H = this.h, C = this.c, Q = this.p, id = part !== undefined ? PART_ID[part] || 0 : -1; let bx0 = W, by0 = H, bx1 = -1, by1 = -1;
+    for (let y = Math.max(0, -y0); y < h && y + y0 < H; y++) for (let x = Math.max(0, -x0), k = y * w + x; x < w && x + x0 < W; x++, k++) {
+      const v = m[k]; if (v < 0 && !((x > 0 && m[k - 1] >= 0) || (x < w - 1 && m[k + 1] >= 0) || (y > 0 && m[k - w] >= 0) || (y < h - 1 && m[k + w] >= 0))) continue;
+      const X = x + x0, Y = y + y0, i = Y * W + X; C[i] = v < 0 ? A1 : ramp[v]; if (id >= 0) Q[i] = id; if (X < bx0) bx0 = X; if (X > bx1) bx1 = X; if (Y < by0) by0 = Y; if (Y > by1) by1 = Y;
     }
+    const q = this.box; if (q && bx1 >= 0) { if (bx0 < q[0]) q[0] = bx0; if (by0 < q[1]) q[1] = by0; if (bx1 > q[2]) q[2] = bx1; if (by1 > q[3]) q[3] = by1; }
   }
   ell(cx, cy, rx, ry, ramp, part) {
     this.fill(cx - rx, cy - ry, cx + rx, cy + ry, (x, y) => { const a = (x - cx) / rx, b = (y - cy) / ry, d = a * a + b * b; return d > 1 ? null : .5 - .36 * a - .42 * b; }, ramp, part);
   }
   limb(a, b, r1, r2, ramp, part) {
-    const [x1, y1] = a, [x2, y2] = b, dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy || 1, R = Math.max(r1, r2);
+    const [x1, y1] = a, [x2, y2] = b, dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy || 1, R = Math.max(r1, r2), far = (R + 1) * Math.sqrt(L); // far: 뼈대에서 먼 점은 바로 거른다
     this.fill(Math.min(x1, x2) - R, Math.min(y1, y2) - R, Math.max(x1, x2) + R, Math.max(y1, y2) + R, (x, y) => {
-      const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / L)), r = r1 + (r2 - r1) * t, u = (x - x1 - dx * t) / r, v = (y - y1 - dy * t) / r;
+      if (L > 1 && Math.abs((x - x1) * dy - (y - y1) * dx) > far) return null; const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / L)), r = r1 + (r2 - r1) * t, u = (x - x1 - dx * t) / r, v = (y - y1 - dy * t) / r;
       return u * u + v * v > 1 ? null : .5 - .4 * u - .36 * v;
     }, ramp, part);
   }
   poly(pts, ramp, part) {
     const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), ax = Math.min(...xs), bx = Math.max(...xs), ay = Math.min(...ys), by = Math.max(...ys);
+    let row = NaN, X = []; // 한 줄에서 변과 만나는 자리는 한 번만 구한다
     this.fill(ax, ay, bx, by, (x, y) => {
-      let c = false;
-      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; }
+      if (y !== row) { row = y; X = []; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y)) X.push((xj - xi) * (y - yi) / (yj - yi) + xi); } }
+      let c = false; for (let i = 0; i < X.length; i++) if (x < X[i]) c = !c;
       return c ? 1 - (.62 * (x - ax) / (bx - ax || 1) + .38 * (y - ay) / (by - ay || 1)) : null;
     }, ramp, part);
   }
@@ -77,22 +81,22 @@ const HP = { // 무기 팔(w), 반대 팔(o), 상체 기울기, 앉는 정도
   stun: { lean: 5, sit: 9, we: [-17, 46], wh: [-19, 30], tip: [-35, 14], oe: [20, 46], oh: [20, 30], step: 0 }
 };
 function human(o, ps, br, bob) {
-  const k = o.k || 1, W = Math.round(136 * k), H = Math.round(116 * k), g = new Spr(W, H), cx = W * .55, by = H - 6, P = ps;
+  const k = o.k || 1, W = Math.round(136 * k), H = Math.round(116 * k), g = new Spr(W, H), cx = W * .55, by = H - 6, P = o.shield ? { ...ps, oe: o._up ? [20, 50] : [23, 52], oh: o._up ? [2, 54] : ps.oh[1] > 58 ? [21, 46] : [ps.oh[0] - 2, ps.oh[1] + 4] } : ps;
   const sit = P.sit + (br.leg ? 9 : 0), U = (x, y) => [cx + (x + P.step + P.lean * y / 80) * k, by - (y - sit) * k + bob], G = (x, y) => [cx + (x + P.step * .5) * k, by - y * k];
-  const A = o.armor, L = o.limb, hip = [U(-6, 37), U(6, 37)], t = o.thin || 1;
-  if (o.cape) g.poly([U(-10, 70), U(14, 70), U(22 + P.lean * -.4, 26), G(24, 6), G(6, 10), U(-6, 34)], o.cape, 'body');
+  const A = o.armor, L = o.limb, hip = [U(-6, 37), U(6, 37)], t = o.thin || 1, wr = (n, a, b, part, code) => wear(g, o._who, n, a, b, k, part, code); // wr: 덮을 그림이 있으면 그림, 없으면 코드. 부서진 부위는 늘 코드로 그린다
+  if (o.cape) wr('cape', U(2, 70), G(8, 8), 'body', () => g.poly([U(-10, 70), U(14, 70), U(22 + P.lean * -.4, 26), G(24, 6), G(6, 10), U(-6, 34)], o.cape, 'body'));
   // 다리
   const boot = (x, y) => g.limb([x + 2 * k, y], [x - 4 * k, y + k], 3.2 * k, 2.4 * k, o.boot || L, 'leg');
   if (br.leg) { const kn = G(13, 18); g.limb(hip[1], kn, 5 * k * t, 4 * k * t, L, 'leg'); g.stump(kn[0], kn[1] + 2, 'leg'); const k2 = G(-16, 9); g.limb(hip[0], k2, 5 * k * t, 4 * k * t, L, 'leg'); const f2 = G(0, 3); g.limb(k2, f2, 4 * k * t, 3 * k * t, L, 'leg'); }
   else {
-    const k1 = G(12, 19 - sit * .3), f1 = G(15, 4); g.limb(hip[1], k1, 5 * k * t, 3.8 * k * t, L, 'leg'); g.limb(k1, f1, 4 * k * t, 3 * k * t, o.shin || L, 'leg'); boot(f1[0], f1[1]);
-    const k2 = G(-13 + P.step * .4, 20 - sit * .3), f2 = G(-13 + P.step * .6, 3); g.limb(hip[0], k2, 5.4 * k * t, 4 * k * t, L, 'leg'); g.limb(k2, f2, 4.2 * k * t, 3.2 * k * t, o.shin || L, 'leg'); boot(f2[0], f2[1]);
-    if (o.knee) g.ell(k2[0], k2[1], 3.6 * k, 3.6 * k, o.knee, 'leg');
+    const k1 = G(12, 19 - sit * .3), f1 = G(15, 4); wr('thigh_L', hip[1], k1, 'leg', () => g.limb(hip[1], k1, 5 * k * t, 3.8 * k * t, L, 'leg')); wr('shin_L', k1, f1, 'leg', () => { g.limb(k1, f1, 4 * k * t, 3 * k * t, o.shin || L, 'leg'); boot(f1[0], f1[1]); });
+    const k2 = G(-13 + P.step * .4, 20 - sit * .3), f2 = G(-13 + P.step * .6, 3); wr('thigh_R', hip[0], k2, 'leg', () => g.limb(hip[0], k2, 5.4 * k * t, 4 * k * t, L, 'leg')); wr('shin_R', k2, f2, 'leg', () => { g.limb(k2, f2, 4.2 * k * t, 3.2 * k * t, o.shin || L, 'leg'); boot(f2[0], f2[1]); if (o.knee) g.ell(k2[0], k2[1], 3.6 * k, 3.6 * k, o.knee, 'leg'); });
   }
   // 반대 팔
   const os = U(14, 64), oe = U(...P.oe), oh = U(...P.oh);
-  g.limb(os, oe, 4.6 * k * t, 3.6 * k * t, L, 'arm'); g.limb(oe, oh, 3.8 * k * t, 3 * k * t, o.fore || L, 'arm'); g.ell(oh[0], oh[1], 3 * k, 3 * k, o.hand || L, 'arm');
+  wr('armU_L', os, oe, 'arm', () => g.limb(os, oe, 4.6 * k * t, 3.6 * k * t, L, 'arm')); wr('armL_L', oe, oh, 'arm', () => { g.limb(oe, oh, 3.8 * k * t, 3 * k * t, o.fore || L, 'arm'); g.ell(oh[0], oh[1], 3 * k, 3 * k, o.hand || L, 'arm'); });
   // 몸통
+  wr('torso', U(0, 69), U(0, 39), 'body', () => {
   if (o.skirt) g.poly([U(-11, 42), U(11, 42), U(15, 24), U(5, 27), U(-3, 22), U(-15, 26)], o.skirt, 'body');
   g.poly([U(-15, 69), U(15, 69), U(12, 52), U(10, 39), U(-10, 39), U(-12, 52)], A, 'body');
   if (o.plate) { const c = U(-3, 58); g.ell(c[0], c[1], 10 * k, 9 * k, A, 'body'); }
@@ -101,10 +105,12 @@ function human(o, ps, br, bob) {
   if (o.ember) { const c = U(-4, 57); g.crack(c[0], c[1], 'body'); }
   g.poly([U(-11, 42), U(11, 42), U(11, 38), U(-11, 38)], RAMP.hide, 'body');
   const bk = U(-3, 40); g.spot(bk[0], bk[1], [[0, 0, A8], [1, 0, A7], [0, 1, A6], [1, 1, A6]], 'body');
+  });
   if (br.body) { const c = U(1, 56); g.crack(c[0], c[1], 'body', 2); }
-  if (!o.bare) { const s1 = U(15, 66); g.ell(s1[0], s1[1], 6 * k, 5 * k, A, 'arm'); }
+  if (!o.bare) { const s1 = U(15, 66); wr('pad_L', U(15, 70), U(15, 61), 'arm', () => g.ell(s1[0], s1[1], 6 * k, 5 * k, A, 'arm')); }
   // 머리
   const hd = U(-3 + P.lean * -.15, 80), hx = hd[0], hy = hd[1], q = k;
+  const face = () => {
   g.limb(U(-1, 68), U(-2, 73), 3.6 * k, 3.4 * k, RAMP.dark, 'head');
   if (br.head && o.helm !== 'hood') { g.ell(hx, hy, 6.4 * q, 7.4 * q, RAMP.bone, 'head'); g.spot(hx, hy, [[-4, -1, A1], [-3, -1, A1], [-4, 0, A1], [-3, 0, E4], [1, -1, A1], [2, -1, A1], [1, 0, E4], [2, 0, A1], [-1, 3, A1]], 'head'); g.line([hx - 4 * q, hy + 5 * q], [hx + 2 * q, hy + 5 * q], A3, 'head'); g.crack(hx + 2 * q, hy - 3 * q, 'head'); }
   else if (o.helm === 'husk') { g.ell(hx, hy, 7 * q, 8 * q, RAMP.ash, 'head'); g.ell(hx - 3 * q, hy + 4 * q, 3 * q, 2.4 * q, RAMP.cloth, 'head'); g.eye(hx - 5 * q, hy - 1, 'head'); g.eye(hx + 1 * q, hy - 1, 'head'); g.line([hx + 3, hy - 7 * q], [hx + 1, hy - 3 * q], E3, 'head'); }
@@ -118,21 +124,26 @@ function human(o, ps, br, bob) {
     for (let i = 0; i < 3; i++) g.put(hx - 4 * q + i * 2, hy + 4 * q, A2, 'head');
     if (o.crest) { g.poly([[hx + 1 * q, hy - 9 * q], [hx + 2 * q, hy - 16 * q], [hx + 12 * q, hy - 14 * q], [hx + 15 * q, hy - 2 * q], [hx + 8 * q, hy - 5 * q]], RAMP.red, 'head'); }
   }
+  }; if (br.head) face(); else wr('head', [hx, hy - 9 * q], U(-1.5, 70), 'head', face);
+  // 방패는 반대 팔에
+  const shieldArm = () => { if (o.shield && !br.arm) { const s = [oh[0] - 2 * k, oh[1] - 4 * k]; wr('shield', [s[0], s[1] - 14 * k], [s[0], s[1] + 14 * k], 'arm', () => { g.ell(s[0], s[1], 12 * k, 14 * k, [E1, A4, E2, A6, A7], 'arm'); g.ell(s[0], s[1], 8.6 * k, 10.4 * k, [E1, E2, A5, A6], 'arm'); g.ell(s[0], s[1], 3 * k, 3 * k, RAMP.iron, 'arm'); }); } }; if (!o._up) shieldArm();
   // 무기 팔 (앞쪽)
   const ws = U(-14, 64), we = U(...P.we), wh = U(...P.wh), tp = U(...P.tip);
   if (br.arm) { const m = [mix(ws[0], we[0], .6), mix(ws[1], we[1], .6)]; g.limb(ws, m, 4.6 * k * t, 4 * k * t, L, 'arm'); g.stump(m[0], m[1], 'arm'); }
   else {
     const wp = o.weapon, wv = [tp[0] - wh[0], tp[1] - wh[1]], wl = Math.hypot(...wv) || 1, dir = [wv[0] / wl, wv[1] / wl];
     const along = d => [wh[0] + dir[0] * d * k, wh[1] + dir[1] * d * k];
+    const ak = o.armk || 1; wr('weapon', wh, along(28), 'arm', () => {
     if (wp === 'great') { g.limb(along(-9), along(6), 1.3 * k, 1.3 * k, RAMP.hide, 'arm'); g.blade(along(8), along(44), 3 * k, 'arm'); const c = along(7), n = [-dir[1] * 7 * k, dir[0] * 7 * k]; g.limb([c[0] - n[0], c[1] - n[1]], [c[0] + n[0], c[1] + n[1]], 1.4 * k, 1.4 * k, RAMP.iron, 'arm'); }
     if (wp === 'sword') { g.blade(along(3), along(28), 1.9 * k, 'arm'); const c = along(3), n = [-dir[1] * 5 * k, dir[0] * 5 * k]; g.limb([c[0] - n[0], c[1] - n[1]], [c[0] + n[0], c[1] + n[1]], 1.1, 1.1, RAMP.hide, 'arm'); }
     if (wp === 'bow') { const n = [-dir[1], dir[0]], a = along(4), s = 20 * k, pt = (u, v) => [a[0] + n[0] * u + dir[0] * v, a[1] + n[1] * u + dir[1] * v], q1 = pt(-s, -7 * k), q2 = pt(s, -7 * k), pull = o._pull ? oh : pt(0, -7 * k); g.line(q1, pull, A7, 'arm'); g.line(q2, pull, A7, 'arm'); g.limb(q1, pt(-s * .45, 0), 1, 1.8, RAMP.hide, 'arm'); g.limb(pt(-s * .45, 0), pt(s * .45, 0), 1.8, 1.8, RAMP.hide, 'arm'); g.limb(pt(s * .45, 0), q2, 1.8, 1, RAMP.hide, 'arm'); if (o._pull) { const e = along(15); g.line(pull, e, A9, 'arm'); g.spot(e[0], e[1], [[0, 0, E4], [-1, 0, E5], [0, 1, E3]], 'arm'); } }
-    if (WPN[wp]) WPN[wp](g, along, k, dir); const ak = o.armk || 1;
-    g.limb(ws, we, 5 * k * t * (ak > 1 ? 1.3 : 1), 3.8 * k * t * ak, L, 'arm'); g.limb(we, wh, 4 * k * t * ak, 3 * k * t * ak, o.fore || L, 'arm'); g.ell(wh[0], wh[1], 3.2 * k * ak, 3.2 * k * ak, o.hand || L, 'arm');
+    if (WPN[wp]) WPN[wp](g, along, k, dir);
+    });
+    wr('armU_R', ws, we, 'arm', () => g.limb(ws, we, 5 * k * t * (ak > 1 ? 1.3 : 1), 3.8 * k * t * ak, L, 'arm')); wr('armL_R', we, wh, 'arm', () => { g.limb(we, wh, 4 * k * t * ak, 3 * k * t * ak, o.fore || L, 'arm'); g.ell(wh[0], wh[1], 3.2 * k * ak, 3.2 * k * ak, o.hand || L, 'arm'); });
     if (wp === 'claw') for (let i = -1; i < 2; i++) { const e = along(9), n = [-dir[1] * i * 3 * k, dir[0] * i * 3 * k]; g.line([wh[0] + n[0] * .6, wh[1] + n[1] * .6], [e[0] + n[0], e[1] + n[1]], A9, 'arm'); g.line([wh[0] + n[0] * .6 + 1, wh[1] + n[1] * .6], [e[0] + n[0] + 1, e[1] + n[1]], A6, 'arm'); }
-    if (o.shield) { const s = [wh[0] + (o._up ? -3 : -1) * k, wh[1] - 1 * k]; g.ell(s[0], s[1], 12 * k, 14 * k, [E1, A4, E2, A6, A7], 'arm'); g.ell(s[0], s[1], 8.6 * k, 10.4 * k, [E1, E2, A5, A6], 'arm'); g.ell(s[0], s[1], 3 * k, 3 * k, RAMP.iron, 'arm'); }
   }
-  if (!o.bare) g.ell(ws[0], ws[1] - 2 * k, 7 * k, 5.6 * k, A, 'arm');
+  if (!o.bare) wr('pad_R', [ws[0], ws[1] - 7 * k], [ws[0], ws[1] + 4 * k], 'arm', () => g.ell(ws[0], ws[1] - 2 * k, 7 * k, 5.6 * k, A, 'arm'));
+  if (o._up) shieldArm(); // 막을 때는 방패가 맨 앞
   g.at = { head: hd, body: U(1, 54), arm: br.arm ? ws : [(we[0] + wh[0]) / 2, (we[1] + wh[1]) / 2], leg: G(-13, 20) };
   g.foot = [cx, by]; return g;
 }
@@ -178,44 +189,134 @@ const KIND = {
   captain: { k: 1.32, armor: RAMP.iron, limb: RAMP.iron, helm: 'full', crest: 1, weapon: 'great', plate: 1, tabard: RAMP.cloth, knee: RAMP.iron, cape: RAMP.red }
 };
 function drawEnemy(kind, pose, br, bob, T, tag) {
-  if (KIND[kind]) { const o = { ...KIND[kind], k: (KIND[kind].k || 1) * artK, _pull: kind === 'archer' && tag === 'wind', _up: tag === 'guard' }; return human(o, pose, br, bob); }
+  if (KIND[kind]) { const o = { ...KIND[kind], _who: kind, k: (KIND[kind].k || 1) * artK, _pull: kind === 'archer' && tag === 'wind', _up: tag === 'guard' }; return human(o, pose, br, bob); }
   return MON[kind](pose, br, bob, T);
 }
 const poseOf = (kind, name) => (KIND[kind] ? HP : MP)[name];
 // 활은 겨누는 자세가 다르다
 const ARCHER = { wind: { lean: 4, sit: 2, we: [-26, 64], wh: [-36, 64], tip: [-60, 58], oe: [12, 72], oh: [-6, 66], step: 0 }, hit: { lean: -2, sit: 1, we: [-27, 64], wh: [-38, 62], tip: [-60, 56], oe: [24, 66], oh: [22, 76], step: 0 } };
 
-/* ---------- 내 캐릭터 (뒷모습) ---------- */
-const PP = {
-  idle: { lean: 0, sit: 0, e: [18, 34], h: [21, 24], tip: [38, 44], se: [-15, 32], sh: [-15, 20], x: 0 },
-  wind: { lean: -5, sit: 2, e: [14, 46], h: [4, 58], tip: [-14, 74], se: [-13, 36], sh: [-9, 26], x: -3 },
-  hit: { lean: 9, sit: 2, e: [23, 42], h: [33, 42], tip: [58, 50], se: [-17, 32], sh: [-20, 24], x: 9 },
-  bash: { lean: 10, sit: 2, e: [14, 32], h: [12, 22], tip: [24, 6], se: [12, 46], sh: [28, 46], x: 10 },
-  guard: { lean: 1, sit: 6, e: [16, 32], h: [16, 22], tip: [30, 34], se: [2, 42], sh: [15, 42], x: 0 },
-  hurt: { lean: -8, sit: 4, e: [14, 30], h: [18, 18], tip: [34, 8], se: [-19, 34], sh: [-23, 26], x: -5 },
-  down: { lean: -10, sit: 16, e: [14, 24], h: [18, 14], tip: [36, 6], se: [-16, 24], sh: [-18, 14], x: -4 }
-};
-for (const n in PP) Object.assign(PP[n], { fr: [9, 4], fl: [-9, 4] }); // 발 자리(오른발, 왼발). 스킬마다 다른 자세는 motion.js에 있다
-const WLEN = { sword: 27, great: 38, mace: 29 }; // 무기 길이. motion.js가 닿는 자리를 잴 때도 쓴다
-function drawHero(P, bob, look) { // look.wp: 손에 든 무기, look.cp: 망토가 뒤로 날리는 정도
-  const wp = look.wp || 'sword', cp = look.cp || 0, fr = P.fr || [9, 4], fl = P.fl || [-9, 4], g = new Spr(172, 132), cx = 66 + P.x, by = 128, U = (x, y) => [cx + x + P.lean * y / 60, by - (y - P.sit) + bob], G = (x, y) => [cx + x - P.x * .4, by - y];
-  const L = RAMP.fur, I = RAMP.iron;
-  for (const s of [1, -1]) { const q = s > 0 ? fr : fl, k = G((s * 5 + q[0]) / 2, (24 + q[1]) / 2 - P.sit * .3), f = G(...q); if (s > 0 && look.leg === 2) { g.limb(U(5, 24), k, 4, 3, L); look.pLeg ? g.limb(k, f, 2, 2, [E2, E3, E4]) : g.stump(k[0], k[1]); continue; } g.limb(U(s * 5, 24), k, 4.6, 3.6, L); g.limb(k, f, 3.8, 3, I); g.limb([f[0] - 1, f[1]], [f[0] + 3, f[1] + 1], 3, 2.4, RAMP.dark); }
-  const sw = () => { const e = U(...P.e), h = U(...P.h), t = U(...P.tip), s = U(12, 43); if (look.arm === 2 && !look.pArm) { const m = [mix(s[0], e[0], .7), mix(s[1], e[1], .7)]; g.limb(s, m, 4.4, 3.6, L); g.stump(m[0], m[1]); return; }
-    const R = look.arm === 2 ? [E1, E2, E3, E4] : L, d = [t[0] - h[0], t[1] - h[1]], l = Math.hypot(...d) || 1, A = n => [h[0] + d[0] / l * n, h[1] + d[1] / l * n]; const c = A(4), z = wp === 'great' ? 7 : 5, n = [-d[1] / l * z, d[0] / l * z];
-    if (wp === 'mace') { g.limb(A(-5), A(19), 1.6, 1.6, RAMP.hide); const m = A(23); for (const [a, b] of [[8, 0], [-8, 0], [0, 8], [0, -8]]) g.limb(m, [m[0] + a, m[1] + b], 1.8, .7, RAMP.steel); g.ell(m[0], m[1], 6, 6, RAMP.iron); g.spot(m[0], m[1], [[0, 0, E5], [1, 0, E4], [0, 1, E4], [-1, 0, E3], [0, -1, E3]]); }
-    else { g.blade(A(4), A(WLEN[wp]), wp === 'great' ? 3 : 2, 'arm'); if (wp === 'great') g.line(A(9), A(31), E4); g.limb([c[0] - n[0], c[1] - n[1]], [c[0] + n[0], c[1] + n[1]], 1.1, 1.1, RAMP.hide); } g.limb(s, e, 4.4, 3.6, R); g.limb(e, h, 3.8, 3, R); g.ell(h[0], h[1], 3, 3, look.arm === 2 ? [E3, E4, E5] : I); };
-  const front = P.h[1] > 30; if (front) sw();
-  const sh = () => { const s = U(-11, 43), e = U(...P.se), h = U(...P.sh); g.limb(s, e, 4.4, 3.6, L); g.limb(e, h, 3.8, 3, L); g.poly([[h[0] - 8, h[1] - 12], [h[0] + 7, h[1] - 12], [h[0] + 8, h[1] + 3], [h[0], h[1] + 14], [h[0] - 8, h[1] + 3]], I); g.line([h[0], h[1] - 10], [h[0], h[1] + 11], A5); g.line([h[0] - 6, h[1] - 3], [h[0] + 6, h[1] - 3], A5); g.spot(h[0], h[1] - 3, [[0, 0, look.mark], [1, 0, look.mark], [0, 1, look.mark], [1, 1, look.mark], [-1, 0, look.mark], [0, -1, look.mark]]); };
-  const far = P.se[0] > 0; if (far) sh();
-  g.poly([U(-13, 45), U(13, 45), U(10, 22), U(-10, 22)], I);
-  g.poly([U(-11, 46), U(10, 46), U(13 - P.lean * .5 + cp, 14 + Math.abs(cp) * .3), U(5 + cp, 10 + Math.abs(cp) * .5), U(-3 + cp, 13 + Math.abs(cp) * .4), U(-13 - P.lean * .5 + cp, 9 + Math.abs(cp) * .3)], look.cape); g.line(U(-3, 40), U(-5 + cp, 16 + Math.abs(cp) * .4), look.cape[0]); g.line(U(4, 40), U(5 + cp, 15 + Math.abs(cp) * .4), look.cape[0]);
-  g.ell(...U(-13, 44), 6, 5, I); g.ell(...U(13, 44), 6, 5, I);
-  const h = U(1 + P.lean * .1, 55); g.limb(U(0, 46), h, 3.6, 3.6, RAMP.dark); g.ell(h[0], h[1], 7.4, 8, I); g.line([h[0] + 1, h[1] - 8], [h[0] + 1, h[1] + 5], A8); g.line([h[0] - 6, h[1] + 4], [h[0] + 6, h[1] + 4], A4); g.limb([h[0] + 6, h[1] + 2], [h[0] + 9, h[1] + 3], 2.4, 2, RAMP.hide); if (look.head) g.crack(h[0] - 2, h[1] + 1);
-  if (!far) sh(); if (!front) sw();
-  const l = U(-7, 17); g.line(l, [l[0], l[1] + 3], A7); g.ell(l[0], l[1] + 7, 3.4, 4, [E2, E3, E4, E5]); g.put(l[0], l[1] + 6, A9); g.lamp = [l[0], l[1] + 7];
-  g.foot = [66, 128]; g.mid = U(2, 34); return g;
+/* ---------- 관절에 덮는 그림(스킨) ---------- 나중에 도트 그림을 관절마다 옷처럼 덮는 자리
+   loadSkin('hero', 'armU_R', { src: 'data:image/png;base64,...', a: [x, y], b: [x, y], k: 2 }) 처럼 넣으면 그 부위만 그림으로 바뀐다. 없는 부위는 코드 그림 그대로다.
+   a, b: 그림 안에서 두 관절의 자리(위팔이면 어깨와 팔꿈치). k: 그림을 몇 배 크기로 그렸는지. 색은 불러올 때 20색 가운데 가장 가까운 것으로 바뀐다
+   움직일 때 a와 b를 실제 관절에 맞춰 돌리고, 관절 사이가 늘거나 줄면 그 방향으로만 같이 늘고 준다 */
+const SKIN = {}; // { hero: { armU_R: {...} }, knight: { head: {...} } }
+function loadSkin(who, name, o) { return new Promise((ok, no) => { const im = new Image(); im.onerror = no; im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, im.width, im.height).data, px = new Uint8Array(im.width * im.height), memo = {};
+  for (let i = 0; i < px.length; i++) { if (d[i * 4 + 3] < 128) continue; const key = d[i * 4] << 16 | d[i * 4 + 1] << 8 | d[i * 4 + 2]; px[i] = memo[key] ??= (() => { let m = 1, b = 1e9; for (let j = 1; j < RGB.length; j++) { const q = RGB[j], e = (q[0] - d[i * 4]) ** 2 * .9 + (q[1] - d[i * 4 + 1]) ** 2 * 1.6 + (q[2] - d[i * 4 + 2]) ** 2 * .7; if (e < b) { b = e; m = j; } } return m; })(); }
+  (SKIN[who] ??= {})[name] = { px, w: im.width, h: im.height, a: o.a, b: o.b, k: o.k || 1 }; ok(); }; im.src = o.src; }); }
+function stamp(g, s, A, B, K, part) { // 그림 하나를 관절 A에서 B로 돌려 찍는다
+  const l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, L = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]) || 1, ux = (B[0] - A[0]) / l, uy = (B[1] - A[1]) / l, vx = (s.b[0] - s.a[0]) / L, vy = (s.b[1] - s.a[1]) / L, al = l / L, cr = K / s.k;
+  const to = (x, y) => { const p = ((x - s.a[0]) * vx + (y - s.a[1]) * vy) * al, q = (-(x - s.a[0]) * vy + (y - s.a[1]) * vx) * cr; return [A[0] + ux * p - uy * q, A[1] + uy * p + ux * q]; }, C = [to(0, 0), to(s.w, 0), to(0, s.h), to(s.w, s.h)], X = C.map(c => c[0]), Y = C.map(c => c[1]);
+  for (let y = Math.floor(Math.min(...Y)); y <= Math.max(...Y); y++) for (let x = Math.floor(Math.min(...X)); x <= Math.max(...X); x++) { const dx = x + .5 - A[0], dy = y + .5 - A[1], p = (dx * ux + dy * uy) / al, q = (-dx * uy + dy * ux) / cr, i = Math.floor(s.a[0] + vx * p - vy * q), j = Math.floor(s.a[1] + vy * p + vx * q); if (i < 0 || j < 0 || i >= s.w || j >= s.h) continue; const c = s.px[j * s.w + i]; if (c) g.put(x, y, c, part); }
 }
+const wear = (g, who, name, A, B, K, part, code) => { const s = SKIN[who] && SKIN[who][name]; s ? stamp(g, s, A, B, K, part) : code(); };
+
+/* ---------- 내 캐릭터 (뒷모습) ---------- 뼈대는 입체다. 사람의 비율 그대로 7.5등신, 자세를 입체로 잡고 어깨 뒤의 눈에서 본 대로 옮긴다
+   그래서 앞으로 뻗은 팔은 짧아 보이고, 가까운 쪽이 크고, 앞에 있는 것이 뒤의 것을 가린다. 방패는 앞면이 적을 향하면 우리에게 안쪽이 보인다
+   자리는 [오른쪽, 위, 적 쪽]. 키 120, 머리 16, 어깨 관절 97(좌우 13), 골반 62(좌우 7), 무릎 33, 발목 5 / 위팔 22, 아래팔과 쥔 손 18, 허벅지 29, 정강이 28
+   자세(pose)의 각도는 [옆, 위]. 옆 0은 적 쪽, + 오른쪽, - 왼쪽. 위 0은 수평, 90은 하늘. 위가 90을 넘으면 머리 뒤로 넘어간다(110이면 등 뒤로 젖힌 칼)
+   x, z 골반을 옆과 앞으로 / sit 앉는 정도 / yaw 골반, tw 가슴이 도는 각(+면 왼 어깨가 앞) / vw 보는 각(0 바로 뒤, 90 바로 옆, 적지 않으면 EYE.yaw. 자세마다 달라도 되고 사이는 부드럽게 돈다) / lean 적 쪽으로 숙임, side 오른쪽으로 기움, hd 고개 숙임, hy 고개를 옆으로(없으면 14. 적이 화면 오른쪽에 있다)
+   R 무기 손 [옆, 위, 어깨에서의 거리(최대 40)], W 무기 방향 [옆, 위] / L 방패 손, N 방패 앞면의 방향 [옆, 위, 돌림] / FR, FL 발 [옆, 앞, 발목 높이] */
+/* 옷(캐릭터) 한 벌에 정하는 것. 움직임(PP, MV)은 함께 쓰고, 옷마다 아래만 다르다. 두 번째 옷은 여기에 한 묶음을 더하고 useSuit('이름')을 부르면 된다
+   sh 어깨 관절 [좌우, 높이], hip 골반 [좌우, 높이], arm [위팔, 아래팔과 쥔 손], leg [허벅지, 정강이], head 머리 크기(1이 기사) / wp 무기마다 손에서 끝까지의 길이
+   order 부위마다 앞뒤를 당기고 미는 값(-면 우리 쪽. 예: { cape: 6, head: -3 }) / trail 따라 흔들리는 조각: { name, at: 'head'나 'torso'나 'hip', p: [오른쪽, 위, 앞], len 길이, sway 흔들림 }. 그림이 있을 때만 보인다
+   mv, fx 이 캐릭터만의 스킬 움직임과 이펙트. 비어 있으면 함께 쓰는 MV와 MFX를 쓴다
+   그림은 loadSkin(옷 이름, 부위, ...)으로 넣는다. 부위 뒤에 '@110'을 붙이면 앞쪽에서 볼 때(85도부터) 쓰는 그림이 된다. 뼈 길이가 달라도 닿는 자리와 발 자리는 heroRig가 다시 구한다 */
+const SUIT = {
+  hero: { sh: [13, 97], hip: [7, 62], arm: [22, 18], leg: [29, 28], head: 1, wp: { sword: 48, mace: 44 }, order: {}, trail: [], mv: {}, fx: {} } // 재의 파수꾼. 방독면을 쓴 기사
+};
+let suitId = 'hero', suit = SUIT.hero;
+const EYE = { yaw: 60, pitch: 12, D: 300, near: 34, c: 92 }; // EYE: 어깨 뒤에서 보는 눈. yaw 내 캐릭터를 얼마나 오른쪽에서 보나(0이면 바로 뒤, 90이면 바로 옆. 가슴은 tw만큼 더 우리 쪽으로 열린다. 이 숫자 하나만 바꾸면 된다), D 가까울수록 원근이 세다, near 우리 쪽으로 나온 것이 커지는 한계(작을수록 덜 커진다. 34면 13%까지. 멀어질 때는 그 두 배에서 멈춘다. 휘두를 때 칼과 손만 갑자기 커 보이지 않게)
+const VW = Math.max(-1, Math.min(1, (EYE.yaw - 60) / 20)), vw = (a, b) => a + (b - a) * VW; // 서 있는 각이 달라지면 두 손도 그만큼 돌려, 칼과 방패가 얼굴과 적을 가리지 않게 한다. 60도와 80도에서 맞췄다
+const STAND = { x: -2, z: 0, sit: 12, yaw: 19, tw: 20, lean: 9, side: 0, hd: 3, hy: 12, vw: EYE.yaw, R: [vw(60, 24), vw(-26, -34), 28], W: [vw(50, 2), vw(98, 80)], L: [vw(-8, -26), -18, vw(33, 31)], N: [vw(-12, -30), 4, 0], FR: [8, -26, 6], FL: [-4, 26, 5] }; // 왼발, 왼 어깨, 방패를 적 쪽으로. 방패는 턱 아래에 내밀어 눈을 가리지 않고, 칼은 가슴 높이에서 세워 적을 가리지 않는다
+const pose = o => ({ ...STAND, ...o });
+const PP = {
+  idle: pose({}),
+  wind: pose({ sit: 14, lean: 5, tw: 48, R: [120, 50, 28], W: [150, 66] }),
+  hit: pose({ z: 9, sit: 8, tw: -18, lean: 20, R: [0, 4, 39], W: [-4, 8], FL: [4, 29, 5] }),
+  guard: pose({ vw: 80, sit: 18, tw: 42, yaw: 36, lean: 14, hd: 4, L: [-6, -4, 33], N: [-10, 8, 0], R: [120, -42, 30], W: [30, 32] }),
+  hurt: pose({ vw: 76, z: -7, sit: 11, tw: -6, lean: -13, side: -7, hd: 14, R: [70, -30, 31], W: [46, 62], L: [-40, -26, 28], N: [-30, 10, -14], FR: [7, -28, 5] }),
+  down: pose({ z: -4, sit: 33, tw: 6, lean: 26, hd: 26, R: [40, -62, 34], W: [24, -24], L: [-34, -50, 32], N: [-30, 20, -20], FR: [7, -26, 5], FL: [2, 17, 5] })
+};
+const V3 = { ry: (v, a) => { const c = Math.cos(a), s = Math.sin(a); return [v[0] * c + v[2] * s, v[1], v[2] * c - v[0] * s]; }, rx: (v, a) => { const c = Math.cos(a), s = Math.sin(a); return [v[0], v[1] * c - v[2] * s, v[1] * s + v[2] * c]; }, rz: (v, a) => { const c = Math.cos(a), s = Math.sin(a); return [v[0] * c + v[1] * s, v[1] * c - v[0] * s, v[2]]; }, add: (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], x: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], n: a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); } };
+const DEG = Math.PI / 180, aim3 = (az, el) => [Math.cos(el * DEG) * Math.sin(az * DEG), Math.sin(el * DEG), Math.cos(el * DEG) * Math.cos(az * DEG)];
+function bone2(a, t, l1, l2, pole, max) { // 두 마디 관절. 길이는 늘 같고, 닿지 않을 때만 max배까지 늘어난다. pole: 팔꿈치나 무릎이 향하는 쪽
+  const D = V3.add(t, a, -1); let d = Math.hypot(...D) || .01; const u = D.map(v => v / d), s = Math.max(1, Math.min(max, d / (l1 + l2 - .3))); l1 *= s; l2 *= s; d = Math.max(Math.abs(l1 - l2) + 1, Math.min(l1 + l2 - .2, d));
+  const p = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - p * p)), q = V3.n(V3.add(pole, u, -V3.dot(pole, u))); return [V3.add(V3.add(a, u, p), q, h), V3.add(a, u, d)];
+}
+/* 손목: 바로 쥔 칼은 엄지 쪽으로만 꺾인다. 칼날은 팔뚝과 일직선(0도)에서 엄지 쪽 100도까지이고, 팔뚝보다 아래(새끼손가락 쪽)로는 내려가지 않는다. 자세가 이 한계를 넘으면 뼈대가 한계에서 멈춘다
+   엄지 쪽은 팔뚝에서 위쪽이다. 팔뚝이 거의 곧게 서거나 늘어지면 팔꿈치가 접히는 쪽(머리 위로 든 칼이 등 뒤로 넘어가는 쪽)으로 본다. 돌려주는 값은 [칼 방향, 넘은 각도] */
+const WRIST = 100;
+function wristAxis(s, e, h) { const f = V3.n(V3.add(h, e, -1)), perp = v => V3.add(v, f, -V3.dot(v, f)), a = perp([0, 1, 0]), b = V3.n(perp(V3.n(V3.add(s, e, -1)))), m = Math.max(0, Math.min(1, (Math.abs(f[1]) - .55) / .25)); return [f, V3.n(V3.add(V3.n(a).map(v => v * (1 - m)), b, m))]; }
+function wrist(s, e, h, w) { const [f, t] = wristAxis(s, e, h), lo = V3.dot(w, t); let over = 0, d = w; if (lo < 0) { over = Math.asin(Math.min(1, -lo)) / DEG; d = V3.add(w, t, -lo); d = Math.hypot(...d) < .05 ? f : V3.n(d); }
+  const c = V3.dot(d, f), g = Math.acos(Math.max(-1, Math.min(1, c))) / DEG; if (g > WRIST) { over = Math.max(over, g - WRIST); const sd = V3.n(V3.add(d, f, -c)), k = WRIST * DEG; d = V3.add(f.map(v => v * Math.cos(k)), sd, Math.sin(k)); }
+  const ef = Math.asin(Math.max(-1, Math.min(1, f[1]))), ed = Math.asin(Math.max(-1, Math.min(1, d[1]))), up = (ef - ed) * Math.max(0, Math.min(1, (.8 - Math.abs(f[1])) / .25)); // 칼이 옆으로 누웠을 때도 바닥에서 잰 각도가 팔뚝보다 낮지 않게 한다(팔뚝이 거의 곧게 서면 뺀다)
+  if (up > 0) { const h2 = Math.hypot(d[0], d[2]) || 1, y = ed + up, c2 = Math.cos(y) / h2; over = Math.max(over, up / DEG); d = [d[0] * c2, Math.sin(y), d[2] * c2]; const l = V3.dot(d, t); if (l < 0) d = V3.n(V3.add(d, t, -l)); } return [d, over]; }
+function heroRig(P, bob = 0) { // 자세에서 입체 관절 자리를 얻고 화면 자리로 옮긴다. 닿는 자리와 그림이 이것 하나를 쓴다. 화면 자리는 [오른쪽, 위, 크기, 깊이]
+  const A = v => v * DEG, ak = (suit.arm[0] + suit.arm[1]) / 40, lk = (suit.leg[0] + suit.leg[1]) / 57, bk = [suit.sh[0] / 13, (suit.sh[1] - suit.hip[1]) / 35], pc = [P.x, suit.hip[1] - P.sit * lk, P.z], tilt = (v, k) => V3.rz(V3.rx(v, A(P.lean) * k), A(P.side) * k);
+  const T = (x, y, z) => { const q = y - 62, t = Math.max(0, Math.min(1, q / 30)), k = .25 + .75 * t; return V3.add(pc, V3.add(tilt(V3.ry([x * bk[0], q * bk[1], z * bk[0]], A(mix(P.yaw, P.tw, t))), q < 0 ? .3 : k), [0, q > 20 ? bob : 0, 0])); }; // 몸통 안의 자리
+  const sh = (sx, a) => { const r = Math.max(0, a[2] - 33) * .6, d = aim3(a[0], a[1]), up = Math.max(0, d[1]) * 4; return V3.add(V3.add(T(sx * 13, 97, 0), d, r), [0, up, 0]); }; // 멀리 뻗으면 어깨가 따라 나간다
+  const arm = (sx, a) => { const sk = 1 + (P.stw === (sx > 0 ? 'blade' : 'shield') ? .075 * (P.st || 0) : 0), s = sh(sx, a), d = aim3(a[0], a[1]), hi = Math.max(0, Math.min(1, (a[1] - 20) / 60)), back = Math.cos(a[1] * DEG) < 0 ? 1 : 0, pole = V3.ry(Math.cos(a[1] * DEG) < 0 && a[1] < 0 ? [sx, .3, -.2] : [sx * mix(.55, 1, hi), mix(-1, -.15, hi), mix(-.75, .4, hi) + back * .3], A(P.tw) * .9); return [s, ...bone2(s, V3.add(s, d, a[2] * ak * sk), suit.arm[0] * sk, suit.arm[1] * sk, pole, 1.15)]; };
+  const out = f => f[2] > 12 ? 0 : Math.max(0, Math.min(1, (P.z * .65 - f[1] - 6) / 14)); // 뒷발은 발끝과 무릎을 바깥으로 연다
+  const leg = (sx, f) => { const h = V3.add(pc, V3.ry([sx * suit.hip[0], 0, 0], A(P.yaw))), t = [P.x * .35 + f[0], f[2] > 12 ? f[2] * lk : f[2], P.z * .35 + f[1] * lk]; const sk = 1 + (P.stw === (sx > 0 ? 'foot' : 'footL') ? .075 * (P.st || 0) : 0); return [h, ...bone2(h, V3.add(h, V3.add(t, h, -1), sk), suit.leg[0] * sk, suit.leg[1] * sk, V3.ry([sx * .32 + (sx > 0 ? 1 : -1) * out(f) * .9, .15, 1], A(P.yaw * .5)), 1.08)]; };
+  const [sR, eR, hR] = arm(1, P.R), [sL, eL, hL] = arm(-1, P.L), lR = leg(1, P.FR), lL = leg(-1, P.FL), wri = wrist(sR, eR, hR, aim3(P.W[0], P.W[1])), dir = wri[0];
+  const nrm = aim3(P.N[0], P.N[1]), su0 = V3.n(V3.x(nrm, V3.x([0, 1, 0], nrm))), ss0 = V3.x(su0, nrm), ro = P.N[2] * DEG, su = V3.add(su0.map(v => v * Math.cos(ro)), ss0, Math.sin(ro)), ss = V3.add(ss0.map(v => v * Math.cos(ro)), su0, -Math.sin(ro)), sc = V3.add(hL, nrm, 3.4);
+  const nk = T(0, 101, 1), hu = V3.n(tilt([0, 1, 0], .1)), hf = V3.rx([0, 0, 1], A(P.hd)), H = (x, y, z) => { const hk = suit.head; x *= hk; y *= hk; z *= hk; const v = V3.ry(V3.rx([x, 0, z], A(P.hd)), A(P.tw * .18 + (P.hy ?? 14))); return V3.add(V3.add(V3.add(nk, hu, 11 * suit.head + y), v), [0, 0, 2.5]); }; // 고개는 늘 적을 본다. (0,0,0)이 머리 가운데
+  const ya = ((P.vw ?? EYE.yaw) + (P.spin || 0)) * DEG, cp = Math.cos(EYE.pitch * DEG), sp = Math.sin(EYE.pitch * DEG), turn = v => V3.ry(v, ya), pr = v => { const [x, y, z] = turn(v), h = y - EYE.c, d = z * cp - h * sp, s = EYE.D / (EYE.D + (d < 0 ? -EYE.near * (1 - Math.exp(d / EYE.near)) : EYE.near * 2 * (1 - Math.exp(-d / EYE.near / 2)))); return [x * s, EYE.c + (h * cp + z * sp) * s, s, d]; }, see = n => { const q = turn(n); return -(q[2] * cp - q[1] * sp); }; // see > 0: 그 면이 우리 쪽을 본다
+  return { bent: wri[1], oR: out(P.FR), oL: out(P.FL), T, H, pr, see, sR, eR, hR, sL, eL, hL, lR, lL, dir, nrm, su, ss, sc, nk, pc };
+}
+const hull = p => { p = [...p].sort((a, b) => a[0] - b[0] || a[1] - b[1]); const f = L => { const o = []; for (const q of L) { while (o.length > 1) { const a = o[o.length - 2], b = o[o.length - 1]; if ((b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]) <= 0) o.pop(); else break; } o.push(q); } o.pop(); return o; }; return [...f(p), ...f([...p].reverse())]; };
+let HBUF = null; // 큰 그림판 하나를 계속 쓴다
+const wearH = (g, name, view, A, B, K, code) => { const L = SKIN[suitId], s = L && ((view >= 85 && L[name + '@110']) || L[name]); s ? stamp(g, s, A, B, K, 'body') : code(); };
+function drawHero(P, bob, look, K = 1) { // K: 화면에 그리는 배율. 내 캐릭터가 앞에 있으면 크다
+  const w = 640, h = 560, g = HBUF ??= new Spr(w, h); if (g.box) for (let y = g.box[1]; y <= g.box[3]; y++) { g.c.fill(0, y * w + g.box[0], y * w + g.box[2] + 1); g.p.fill(0, y * w + g.box[0], y * w + g.box[2] + 1); } g.box = [w, h, 0, 0];
+  const fx = 260, by = 430, J = heroRig(P, bob), S = v => { const q = J.pr(v); return [fx + q[0] * K, by - q[1] * K, q[2] * K, q[3]]; }, at = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)], L = RAMP.fur, I = RAMP.iron, D = RAMP.dark, wp = look.wp || 'sword', Q = [];
+  const od = suit.order, view = P.vw ?? EYE.yaw, add = (d, f, n) => Q.push([d + (od[n] || 0), f]), lim = (a, b, r1, r2, ramp) => { a = S(a); b = S(b); g.limb(a, b, r1 * a[2], r2 * b[2], ramp); }, skin = (n, a, b, code) => { const s = S(a), e = S(b); wearH(g, n, view, s, e, (s[2] + e[2]) / 2, code); }, dep = v => J.pr(v)[3], bar = (n, a, b, bias, code) => add((dep(a) + dep(b)) / 2 + bias, () => skin(n, a, b, code), n), band = (a, b, t, r, c) => { const s = S(a), e = S(b), m = at(s, e, t), l = Math.hypot(e[0] - s[0], e[1] - s[1]) || 1, nx = -(e[1] - s[1]) / l * r * m[2], ny = (e[0] - s[0]) / l * r * m[2]; if (l > 6) g.line([m[0] - nx, m[1] - ny], [m[0] + nx, m[1] + ny], c); };
+  // 다리
+  for (const [n, G] of [['L', J.lL], ['R', J.lR]]) { const [a, b, c] = G, toe = V3.add(c, V3.ry([n === 'R' ? 3 + J.oR * 7 : -3 - J.oL * 7, -2.4, 11 - J['o' + n] * 3.5], P.yaw * .6 * DEG)), cut = n === 'R' && look.leg === 2; if (cut) { bar('thigh_R', a, b, 0, () => lim(a, b, 7, 5.2, L)); add(dep(b) - 3, () => { const q = S(b); look.pLeg ? lim(b, c, 2.2, 2, [E2, E3, E4]) : g.stump(q[0], q[1]); }); continue; }
+    bar('thigh_' + n, a, b, 2, () => { lim(a, b, 7.8, 5.6, L); lim(at(a, b, .3), at(a, b, .74), 6.6, 5.4, I); }); bar('shin_' + n, b, c, 0, () => { lim(b, c, 5.2, 3.6, I); lim(b, b, 5, 5, I); band(b, c, .55, 3.6, A4); }); bar('foot_' + n, c, toe, 1, () => lim(V3.add(c, [0, -1.4, 0]), toe, 3.8, 2.7, D)); }
+  // 골반과 가슴
+  const ring = (y, a, b) => [0, 1, 2, 3, 4, 5, 6, 7].map(i => J.T(a * Math.cos(i * .785), y, b * Math.sin(i * .785))), td = dep(J.T(0, 82, 0));
+  add(dep(J.T(0, 60, 0)) + 1, () => { g.poly(hull([...ring(67, 9.6, 7.2), ...ring(58, 11, 8)].map(S)), D); g.poly(hull([...ring(60, 11.4, 8.4), ...ring(51, 12.4, 9)].map(S)), I); g.poly(hull([...ring(68.5, 10, 7.6), ...ring(64.5, 10.4, 7.8)].map(S)), RAMP.hide); });
+  bar('torso', J.T(0, 101, 0), J.T(0, 64, 0), 0, () => { g.poly(hull([...ring(100, 8, 5), ...ring(96, 13, 7), ...ring(88, 13.6, 8.8), ...ring(78, 11.4, 7.8), ...ring(68, 9.6, 7)].map(S)), I); const b = (x, y) => S(J.T(x, y, -8.6)); if (J.see(V3.add(J.T(0, 85, -1), J.T(0, 85, 0), -1)) > .1) { g.line(b(0, 99), b(0, 70), A4); g.line(b(-9, 91), b(-2, 83), A5); g.line(b(9, 91), b(2, 83), A5); g.line(b(-10, 76), b(10, 76), A5); } });
+  // 망토: 목 뒤에서 내려와 엉덩이 위까지. 아래는 무게로 처진다
+  { const top = J.T(0, 99, -7), bk = V3.n(V3.add(J.T(0, 85, -1), J.T(0, 85, 0), -1)), rt = V3.n(V3.add(J.T(1, 95, 0), J.T(0, 95, 0), -1)), sw = Math.sin((look.T || 0) * .045) * 1.3, cp = (look.cp || 0) * .8, C = (x, y, z) => V3.add(V3.add([top[0], top[1] - y, top[2]], rt, x), bk, z + Math.abs(cp) * y * .012), pt = (x, y, z) => { const q = S(C(x, y, z)); return [q[0] + (cp + sw) * y / 44 * K, q[1] - Math.abs(cp) * y * .012 * K]; }, see = J.see(bk);
+    add(dep(C(0, 20, 5)) + (od.cape || 0) + (see > 0 ? -3 : 14), () => wearH(g, 'cape', view, pt(0, 0, 0), pt(0, 44, 7), K, () => { if (see < .4) { g.poly(hull([-1, 1].flatMap(s => [pt(s * 8, 0, 0), pt(s * 10, 18, 2), pt(s * 11, 40, 3), pt(s * 10, 18, 7), pt(s * 9, 34, 13), pt(s * 6, 46, 17)])), look.cape); g.line(pt(0, 8, 2), pt(0, 42, 10), look.cape[0]); return; } // 옆에서 보면 등 뒤로 나부낀다
+      g.poly([pt(-9, 0, 0), pt(9, 0, 0), pt(11, 18, 4), pt(12.5, 42, 7), pt(7, 47, 8), pt(2, 43, 8), pt(-4, 48, 8), pt(-9, 43, 8), pt(-12, 46, 7), pt(-10.5, 18, 4)], look.cape); for (const x of [-6, -1, 5]) g.line(pt(x * .8, 7, 2), pt(x * 1.15, 41, 8), x > 0 ? look.cape[0] : look.cape[look.cape.length - 1]); }));
+    add(dep(J.T(0, 99, -6)) - 6, () => { if (see > .3) { g.poly([pt(-13, 0, 1), pt(-8, -3.2, 0), pt(0, -4, 1), pt(8, -3.2, 0), pt(13, 0, 1), pt(11.5, 3.4, 3), pt(5, 4.6, 3.4), pt(-5, 4.6, 3.4), pt(-11.5, 3.4, 3)], look.cape); g.line(pt(-11, 3.2, 3.2), pt(11, 3.2, 3.2), look.cape[0]); } }); } // 두 어깨에 걸친 깃
+  // 머리: 투구. 적을 보므로 뒤통수와 오른쪽 뺨이 보인다
+  { const T3 = (...L) => L.map(v => S(J.H(...v))), back = J.see(J.H(0, 0, 1).map((v, i) => v - J.H(0, 0, 0)[i])) < 0, hz = (dep(J.H(0, 9, 0)) + dep(J.H(0, -7, 0))) / 2 - 4;
+    // 얼굴: 방독면. 이 묶음만 바꾸면 다른 얼굴이 된다. 뒤에서 보면 투구 너머로 옆얼굴이 나오고, 앞에서 보면 투구 위에 얹힌다
+    add(hz + (od.face || 0) + (back ? 1 : -1), () => skin('face', J.H(0, 2, 6), J.H(0, -7, 6), () => { g.poly(hull(T3([-5.6, 2, 4.8], [5.6, 2, 4.8], [0, 2, 7.8], [6.4, 1, .5], [-6.4, 1, .5], [5.4, -6.4, 1], [-5.4, -6.4, 1], [4, -7.4, 5], [-4, -7.4, 5], [0, -7, 7])), RAMP.hide); lim(J.H(0, -4.4, 6.5), J.H(0, -6.2, 12), 2.9, 2.7, RAMP.iron); lim(J.H(0, -6, 11.4), J.H(0, -6.5, 13), 3.3, 3.2, D);
+      for (const s of [-1, 1]) { const n = V3.n(V3.add(J.H(s * 4.6, 0, 6.8), J.H(0, 0, 0), -1)), v = J.see(n); if (v < -.5) continue; const c = S(J.H(s * 4.3, -.9, 6.1)), k = c[2], w = Math.max(.34, Math.min(1, v + .62)); g.ell(c[0], c[1], 3.3 * w * k, 3.3 * k, [A5, A6, A7, A8]); g.ell(c[0], c[1], 2.2 * w * k, 2.2 * k, [V1, V1, V2]); if (w * k > .8) g.spot(c[0] - w * k * .6, c[1] - k * .8, [[0, 0, A9]]); } }));
+    add(hz + (od.head || 0), () => skin('head', J.H(0, 9, 0), J.H(0, -7, 0), () => { const c = S(J.H(0, 0, 0)), k = c[2]; lim(J.nk, J.H(0, -5, -1), 4.4, 4.6, D); g.poly(hull(T3([-8.4, -8.6, -7], [8.4, -8.6, -7], [8, -4, -5], [-8, -4, -5], [-8.2, -8.2, 1], [8.2, -8.2, 1])), [A4, A5, A6, A7]);
+      g.poly(hull(T3([-7, 2, -1], [7, 2, -1], [-6.6, -6, -1.5], [6.6, -6, -1.5], [0, -6, -7.4], [0, 2, -7.8], [5.2, 2, -5.6], [-5.2, 2, -5.6], [5, -6, -5.2], [-5, -6, -5.2])), I); // 목 가리개와 뺨
+      g.poly(hull(T3([0, 9.2, 0], [-5, 7.4, 0], [5, 7.4, 0], [0, 7.6, 5], [0, 7.6, -5.4], [-7.2, 2.4, 0], [7.2, 2.4, 0], [0, 2.4, 8.8], [0, 1, -7.9], [5.4, 2.4, 6], [5.3, 1, -5.7], [-5.3, 1, -5.7], [-5.4, 2.4, 6], [7.2, 1, -1], [-7.2, 1, -1])), I);
+      const ln = (L, col, dx = 0) => { for (let i = 1; i < L.length; i++) { const n = V3.n(V3.add(J.H(L[i][0], 0, L[i][2]), J.H(0, 0, 0), -1)); if (J.see(n) < -.12 && L[i][1] < 8) continue; const a = S(J.H(...L[i - 1])), b = S(J.H(...L[i])); g.line([a[0] + dx, a[1]], [b[0] + dx, b[1]], col); } }, arc = (a0, a1, y, r = 7.9) => Array.from({ length: 9 }, (_, i) => { const a = mix(a0, a1, i / 8) * DEG; return [Math.sin(a) * r, y, Math.cos(a) * r]; });
+      const rg = [[0, 7.6, 5], [0, 8.8, 1], [0, 7.6, -4.4], [0, 4.4, -7.4], [0, 0, -8], [0, -6, -7.6]]; ln(rg, A8); ln(rg, A5, 1); ln(arc(0, 360, 2.2), A4); if (look.head) g.crack(c[0] - 3 * k, c[1] + 1 * k, undefined, 2); })); }
+  // 방패 팔
+  { const { sL: s, eL: e, hL: q } = J, N = J.see(J.nrm) > 0, sd = dep(J.sc), fd = (dep(e) + dep(q)) / 2; bar('armU_L', s, e, 1, () => { lim(s, e, 4.9, 4, L); lim(at(s, e, .45), at(s, e, .72), 4.7, 4.3, I); }); bar('armL_L', e, q, 0, () => { lim(e, q, 4.4, 3.3, I); lim(e, e, 4, 4, I); band(e, q, .6, 3, A4); lim(q, at(e, q, 1.08), 3.6, 3.4, D); });
+    const R = (x, y, z = 0) => S(V3.add(V3.add(V3.add(J.sc, J.ss, x), J.su, y), J.nrm, z)), O = [[-14, 17], [-7, 20.5], [0, 21.5], [7, 20.5], [14, 17], [14.4, 4], [12, -8], [7, -17], [0, -24], [-7, -17], [-12, -8], [-14.4, 4]], curve = x => -(x * x) / 46; // 살짝 휜 방패
+    add((od.shield || 0) + (N ? Math.min(sd, fd) - 5 : Math.max(sd, fd) + 3), () => wearH(g, N ? 'shield' : 'shield_in', view, R(0, 21.5), R(0, -24), S(J.sc)[2], () => { const o = (k, z) => O.map(([x, y]) => R(x * k, y * k, z + curve(x * k)));
+      if (N) { g.poly(hull([...o(1, 0), ...o(1, 1.6)]), I); g.poly(o(.8, 2), [A4, A5, A6, A7]); g.line(R(0, 17, 2.4), R(0, -19, 2.4), A4); g.line(R(-11, 4, .4), R(11, 4, .4), A4); const m = R(0, 4, 2.6), k = m[2] * .8; for (const [x, y] of [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2], [0, 4], [0, -4], [4, 0], [-4, 0]]) { const p = R(x, 4 + y, 2.6); g.limb(p, p, .8 * k, .8 * k, [look.mark, look.mark]); } }
+      else { g.poly(hull([...o(1, 0), ...o(1, 1.8)]), I); g.poly(o(.84, -.6), [E1, E1, E2, E2]); for (const x of [-6, 0, 6]) g.line(R(x, 15.5 - Math.abs(x) * .2, -.8), R(x, -17 + Math.abs(x) * 1.1, -.8), A2); g.line(R(-11.6, 9, -.6), R(11.6, 9, -.6), A6); g.line(R(-10.4, -6, -.6), R(10.4, -6, -.6), A6); for (const [x, y] of [[-11, 9], [11, 9], [-9.6, -6], [9.6, -6]]) { const p = R(x, y, -1); g.spot(p[0], p[1], [[0, 0, A8]]); } } })); }
+  // 무기 팔
+  { const { sR: s, eR: e, hR: q } = J, gone = look.arm === 2 && !look.pArm, fk = look.arm === 2, F = fk ? [E1, E2, E3, E4] : L; if (gone) { const m = at(s, e, .7); add(dep(m), () => { lim(s, m, 4.8, 4.2, L); const c = S(m); g.stump(c[0], c[1]); }); } else {
+    const A = n => V3.add(q, J.dir, n), tip = A(suit.wp[wp]); bar('armU_R', s, e, -1, () => { lim(s, e, 4.9, 4, F); if (!fk) lim(at(s, e, .45), at(s, e, .72), 4.7, 4.3, I); }); bar('armL_R', e, q, -1.5, () => { lim(e, q, 4.4, 3.3, fk ? F : I); lim(e, e, 4, 4, fk ? [E2, E3, E4] : I); band(e, q, .6, 3, A3); lim(q, at(e, q, 1.08), 3.8, 3.5, fk ? [E3, E4, E5] : D); });
+    add(dep(A(suit.wp[wp] * .3)) + (od.weapon || 0) + (dep(tip) > dep(q) ? 2 : -3), () => skin(wp, q, tip, () => { const a = S(q), b = S(tip), vx = b[0] - a[0], vy = b[1] - a[1], l = Math.hypot(vx, vy) || 1, z = 6.8 * a[2], hot = look.hot || 0, ST = hot > 1 ? [E3, E4, E5, A9] : RAMP.steel, c = S(A(4.5)); // 칼날은 손에서 멀수록 가늘다
+      if (wp === 'mace') { lim(A(-8), A(32), 1.7, 1.6, RAMP.hide); const m = S(A(38)), k = m[2]; for (let i = 0; i < 8; i++) g.limb(m, [m[0] + Math.cos(i * .785) * 9 * k, m[1] + Math.sin(i * .785) * 9 * k], 1.7 * k, .5, ST); g.limb(m, m, 6.2 * k, 6.2 * k, I); g.spot(m[0], m[1], [[0, 0, E5], [1, 0, E4], [0, 1, E4], [-1, 0, E3], [0, -1, E3], [1, 1, E3]]); return; }
+      lim(A(-9), A(5), 1.7, 1.5, RAMP.hide); lim(A(-10), A(-10), 2.3, 2.3, I); const W0 = 3 * c[2], W1 = 2.3 * b[2], nx = -vy / l, ny = vx / l, t = S(A(suit.wp[wp] * .86)); if (l > 7 * a[2]) { g.poly([[c[0] + nx * W0, c[1] + ny * W0], [t[0] + nx * W1, t[1] + ny * W1], b, [t[0] - nx * W1, t[1] - ny * W1], [c[0] - nx * W0, c[1] - ny * W0]], ST); const m = S(A(suit.wp[wp] * .74)); g.line(c, m, hot ? E4 : A6); if (hot) g.line([c[0], c[1] + 1], [m[0], m[1] + 1], E3); } else g.limb(c, b, W0, W1, ST);
+      g.limb([c[0] - nx * z, c[1] - ny * z], [c[0] + nx * z, c[1] + ny * z], 1.5 * a[2], 1.5 * a[2], I); })); } }
+  // 어깨 갑옷
+  for (const [n, s, x] of [['L', J.sL, -1], ['R', J.sR, 1]]) { const o = V3.add(s, V3.add(J.T(x * 17, 99, 0), J.T(x * 13, 97, 0), -1), .7), lo = V3.add(o, [x * 2, -8, 0]); add(dep(o) + (od['pad_' + n] || 0) - (dep(o) < td ? 7 : 1), () => skin('pad_' + n, V3.add(o, [0, 6, 0]), lo, () => { const m = x > 0 ? .88 : .76; lim(V3.add(o, [x * 1.4, -3.4, 0]), V3.add(o, [x * 1.6, -3.8, 0]), 5.7 * m, 5.7 * m, [A3, A4, A5, A6]); lim(o, V3.add(o, [x * .6, 0, 0]), 6.6 * m, 6.4 * m, I); })); }
+  // 허리 등불
+  { const l = J.T(-11.5, 60, -4); add(dep(l) - 6, () => { const q = S(l), k = q[2]; g.line(q, [q[0], q[1] + 3 * k], A7); g.ell(q[0], q[1] + 7 * k, 3 * k, 3.6 * k, [E2, E3, E4, E5]); g.lamp = [q[0], q[1] + 7 * k]; }); }
+  // 따라 흔들리는 조각(머리카락, 치마, 리본). 그림을 넣은 옷에만 있다
+  for (const t of suit.trail) { if (!SKIN[suitId] || !(SKIN[suitId][t.name] || SKIN[suitId][t.name + '@110'])) continue; const a = t.at === 'head' ? J.H(...t.p) : J.T(...t.p), sw = ((look.cp || 0) * 1.2 + Math.sin((look.T || 0) * .045 + t.p[0]) * 1.5) * (t.sway ?? 1), b = V3.add(a, [0, -t.len, 0]); add(dep(a) + (t.d || 0), () => { const s = S(a), e = S(b); e[0] += sw * t.len / 30 * K; wearH(g, t.name, view, s, e, s[2], () => { }); }, t.name); }
+  Q.sort((a, b) => b[0] - a[0]).forEach(q => q[1]()); g.foot = [fx, by]; const m = S(J.T(0, 86, 0)); g.mid = [m[0], m[1]]; return g;
+}
+const HTOP = [0, 0], heroTop = () => { const J = heroRig(PP.idle), t = J.pr(J.H(0, 9, 0)), c = J.pr(J.H(0, 0, 0)); HTOP[0] = c[0]; HTOP[1] = t[1]; }; heroTop(); // 서 있을 때 머리 가운데의 가로 자리와 정수리 높이
+const useSuit = id => { suitId = SUIT[id] ? id : 'hero'; suit = SUIT[suitId]; heroTop(); }; // 옷 바꾸기. 바꾼 뒤 전투 화면을 다시 놓으면(layout) 새 키에 맞는다
 
 /* ---------- 배경 ---------- */
 function seeded(n) { let s = (n * 2654435761) >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
@@ -286,6 +387,10 @@ function bgTitle(w, h) {
 /* ---------- 그리기 ---------- */
 const BUF = document.createElement('canvas'), BC = BUF.getContext('2d', { willReadFrequently: true });
 function toCanvas(s, o = {}) {
+  if (s.box) { // 큰 그림판은 그림이 있는 자리만 옮긴다
+    const c = o.to, x = c.getContext('2d'); if (c.width !== s.w || c.height !== s.h) { c.width = s.w; c.height = s.h; } x.clearRect(0, 0, s.w, s.h); const [x0, y0, x1, y1] = s.box; if (x1 < x0) return c; const im = s.im ??= new ImageData(s.w, s.h), d = s.d32 ??= new Uint32Array(im.data.buffer);
+    for (let y = y0; y <= y1; y++) for (let i = y * s.w + x0, e = y * s.w + x1; i <= e; i++) { const v = s.c[i]; d[i] = v ? R32[o.flash ? v === A1 ? A8 : A9 : v] : 0; } x.putImageData(im, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1); return c;
+  }
   const im = new ImageData(s.w, s.h), d = im.data;
   for (let i = 0; i < s.c.length; i++) { let c = s.c[i]; if (!c) continue; if (o.flash) c = c === A1 ? A8 : A9; else if (o.glow && s.p[i] === PART_ID[o.glow]) c = c === A1 ? E4 : Math.min(c <= 9 ? c + 1 : c, c <= 9 ? 9 : 20); if (o.fade && ((i * 7919) % 97) / 97 < o.fade) continue; const q = RGB[c]; d[i * 4] = q[0]; d[i * 4 + 1] = q[1]; d[i * 4 + 2] = q[2]; d[i * 4 + 3] = 255; }
   const c = o.to || document.createElement('canvas'); c.width = s.w; c.height = s.h; c.getContext('2d').putImageData(im, 0, 0); return c;
@@ -296,7 +401,7 @@ function toCanvas(s, o = {}) {
 const shieldG = (g, c = [V1, V1, V2]) => g.poly([[4, 3], [20, 3], [20, 12], [12, 21], [4, 12]], c), flaskG = (g, c) => { g.limb([12, 4], [12, 9], 2.2, 2.2, RAMP.bone); g.ell(12, 15, 7, 6.6, c); g.limb([9, 3], [15, 3], 1.2, 1.2, RAMP.hide); g.put(9, 12, A9); g.put(9, 13, A9); }, crossG = (g, x, y, c) => { g.limb([x, y - 4], [x, y + 4], 1.3, 1.3, c); g.limb([x - 4, y], [x + 4, y], 1.3, 1.3, c); }, raysG = (g, L) => L.forEach(([a, b, c, d]) => { g.line([a, b], [c, d], E4); g.line([a, b + 1], [c, d + 1], E3); });
 const GLYPH = {
   // 공격
-  strike(g) { g.blade([7, 17], [21, 3], 2); g.limb([5, 14], [10, 19], 1.2, 1.2, RAMP.hide); g.limb([3, 21], [6, 18], 1.5, 1.5, RAMP.hide); },
+  strike(g) { g.limb([1, 13], [7, 13], 2, 2.6, RAMP.hide); g.poly([[8, 5], [12, 3], [15, 4], [15, 14], [12, 22], [8, 16]], RAMP.iron); g.line([11, 5], [11, 18], A2); for (const [y, l] of [[8, 3], [13, 5], [18, 3]]) g.line([18, y], [18 + l, y], E4); },
   smash(g) { g.limb([5, 20], [14, 9], 1.6, 1.6, RAMP.hide); g.poly([[9, 5], [14, 1], [22, 9], [18, 14]], RAMP.steel); },
   flurry(g) { for (const o of [0, 6, 12]) g.poly([[3 + o, 19], [8 + o, 3], [9 + o, 5], [5 + o, 20]], [A8, A9]); },
   sweep(g) { for (let i = 0; i < 60; i++) { const a = 3.0 + i / 60 * 3.0, w = .6 + 1.5 * Math.sin(i / 60 * 3.14); for (let r = 0; r < w * 2; r++) g.put(11 + Math.cos(a) * (10 - r), 14 + Math.sin(a) * (11 - r), r ? A7 : A9); } g.blade([8, 20], [21, 11], 1.7); g.limb([7, 17], [10, 22], 1.1, 1.1, RAMP.hide); g.limb([3, 22], [6, 21], 1.3, 1.3, RAMP.hide); },
@@ -312,7 +417,7 @@ const GLYPH = {
   block(g) { shieldG(g); g.ell(12, 10, 3.4, 3.4, RAMP.bone); },
   steady(g) { g.limb([2, 20], [22, 20], 1.6, 1.6, RAMP.iron); g.poly([[6, 2], [18, 2], [18, 13], [12, 20], [6, 13]], [V1, V1, V2]); g.line([3, 14], [3, 18], A8); g.line([21, 14], [21, 18], A8); g.line([12, 5], [12, 16], A2); },
   // 방해
-  shove(g) { g.poly([[3, 5], [11, 5], [11, 19], [3, 19]], RAMP.iron); raysG(g, [[14, 6, 20, 4], [14, 11, 22, 11], [14, 16, 20, 19]]); },
+  shove(g) { const L = [[2, 20], [6, 21], [10, 20], [14, 17], [17, 13]]; for (let i = 1; i < 5; i++) { g.line(L[i - 1], L[i], E4); g.line([L[i - 1][0], L[i - 1][1] - 1], [L[i][0], L[i][1] - 1], E4); } g.poly([[4, 4], [11, 1], [18, 4], [18, 9], [12, 15], [5, 11]], RAMP.iron); g.line([9, 4], [13, 12], A2); g.line([7, 9], [16, 6], A2); g.spot(21, 3, [[0, 0, E5], [1, 0, E4], [-1, 0, E4], [0, 1, E4], [0, -1, E4]]); g.spot(21, 10, [[0, 0, E4], [1, 1, E4]]); },
   kick(g) { g.limb([6, 3], [6, 13], 3, 2.8, RAMP.hide); g.limb([6, 16], [14, 17], 2.8, 2.2, RAMP.hide); raysG(g, [[17, 11, 21, 7], [19, 15, 23, 14], [18, 19, 22, 21]]); },
   sand(g) { g.limb([3, 18], [8, 14], 2.8, 3.2, RAMP.hide); for (const [x, y] of [[13, 11], [16, 8], [19, 5], [14, 15], [18, 11], [21, 8], [17, 16], [21, 13]]) { g.put(x, y, E4); g.put(x + 1, y, E4); g.put(x, y + 1, E3); g.put(x + 1, y + 1, E3); } },
   threat(g) { g.limb([12, 6], [12, 13], 2, 1.4, [E3, E4, E5]); g.ell(12, 18, 1.8, 1.8, [E3, E4]); raysG(g, [[2, 5, 6, 8], [1, 12, 5, 12], [2, 19, 6, 16], [22, 5, 18, 8], [23, 12, 19, 12], [22, 19, 18, 16]]); },
@@ -344,7 +449,21 @@ const GLYPH = {
   tough(g) { g.poly([[2, 6], [6, 2], [11, 5], [16, 2], [22, 6], [21, 13], [12, 22], [3, 13]], [B2, B3]); for (const [a, b] of [[7, 8], [10, 11], [13, 14]]) { g.line([a, b], [a + 4, b - 2], A9); g.line([a, b + 1], [a + 4, b - 1], A1); } },
   thorn(g) { for (const [a, b] of [[12, 0], [1, 5], [23, 5], [1, 14], [23, 14], [12, 23]]) g.limb([12, 10], [a, b], 2, .8, RAMP.steel); g.poly([[6, 4], [18, 4], [18, 12], [12, 19], [6, 12]], [V1, V1, V2]); },
   brand(g) { g.limb([2, 22], [11, 13], 1.4, 1.4, RAMP.iron); g.ell(15, 9, 6.4, 6.4, [E2, E3, E4]); g.line([11, 5], [19, 13], A1); g.line([12, 5], [19, 12], A1); g.line([19, 5], [11, 13], A1); g.line([18, 5], [11, 12], A1); },
+  opening(g) { shieldG(g, RAMP.iron); g.line([12, 3], [10, 9], A1); g.line([10, 9], [14, 13], A1); g.line([14, 13], [11, 20], A1); g.blade([1, 22], [13, 10], 2); g.spot(14, 9, [[0, 0, E5], [1, -1, E4], [2, -2, E4], [2, 0, E3]]); },
+  brew(g) { g.poly([[3, 9], [21, 9], [18, 17], [6, 17]], RAMP.bone); g.limb([12, 18], [12, 20], 1.6, 1.6, RAMP.bone); g.limb([7, 22], [17, 22], 1.2, 1.2, RAMP.bone); g.limb([13, 9], [20, 1], 1.6, 1.3, RAMP.iron); for (const [x, y] of [[6, 6], [9, 4], [8, 7]]) { g.put(x, y, V2); g.put(x + 1, y, V2); g.put(x, y + 1, V1); g.put(x + 1, y + 1, V1); } },
+  ashmail(g) { g.poly([[3, 4], [8, 2], [12, 5], [16, 2], [21, 4], [19, 13], [17, 21], [7, 21], [5, 13]], [A3, A5, A6]); for (const y of [9, 13, 17]) g.line([7, y], [17, y], A2); for (const [x, y] of [[4, 1], [12, 1], [20, 0], [1, 9], [22, 10]]) { g.put(x, y, V2); g.put(x, y + 1, V2); g.put(x + 1, y, V2); } },
+  awaken(g) { g.ell(12, 12, 9.6, 9.6, [E2, E3, E4]); g.ell(12, 12, 6.6, 6.6, [A2, A3]); g.poly([[12, 5], [15, 12], [12, 19], [9, 12]], [E4, E5]); for (const [x, y] of [[12, 0], [12, 22], [0, 12], [22, 12]]) { g.put(x, y, E5); g.put(x + 1, y, E5); g.put(x, y + 1, E4); } },
+  leak(g) { g.limb([5, 3], [19, 9], 3, 3, RAMP.iron); g.line([10, 3], [13, 9], A1); g.line([11, 3], [14, 9], A1); for (const [x, y, r] of [[8, 14, 2], [13, 18, 2.6], [18, 14, 1.8]]) { g.ell(x, y, r, r + .6, [B2, B3]); g.limb([x, y - r - 2], [x, y - r], .6, 1, [B3]); } },
+  ram(g) { g.poly([[9, 3], [21, 3], [21, 14], [15, 21], [9, 14]], [V1, V1, V2]); g.ell(15, 10, 3, 3, RAMP.steel); for (const y of [6, 11, 16]) g.line([1, y], [6, y], E4); g.line([3, 7], [6, 7], E3); g.line([3, 12], [6, 12], E3); },
+  shatter(g) { g.poly([[4, 3], [20, 3], [21, 20], [3, 20]], RAMP.iron); for (const [a, b] of [[[12, 11], [5, 4]], [[12, 11], [20, 6]], [[12, 11], [18, 19]], [[12, 11], [6, 18]], [[12, 11], [13, 3]]]) { g.line(a, b, A1); g.line([a[0] + 1, a[1]], [b[0] + 1, b[1]], A1); } g.ell(12, 11, 2.4, 2.4, [E4, E5]); },
   // 유물
+  wedge(g) { g.poly([[7, 1], [17, 1], [13, 15], [11, 15]], RAMP.steel); g.poly([[2, 14], [9, 14], [12, 22], [3, 22]], RAMP.fur); g.poly([[15, 14], [22, 14], [21, 22], [12, 22]], RAMP.fur); g.line([12, 16], [12, 22], E4); g.line([8, 3], [15, 3], A9); },
+  tags(g) { g.line([4, 1], [11, 8], A7); g.line([20, 1], [13, 8], A7); g.line([5, 1], [12, 8], A6); g.poly([[3, 10], [11, 7], [14, 18], [6, 21]], RAMP.iron); g.poly([[12, 8], [20, 9], [19, 21], [11, 20]], RAMP.steel); g.line([14, 12], [17, 12], A1); g.line([14, 15], [17, 15], A1); g.put(16, 10, E4); },
+  stiletto(g) { g.poly([[2, 2], [12, 2], [12, 10], [5, 14], [2, 12]], RAMP.dark); g.blade([8, 8], [22, 22], 1.6); g.limb([5, 11], [11, 5], 1.2, 1.2, RAMP.iron); g.limb([3, 3], [7, 7], 1.5, 1.5, RAMP.hide); g.put(3, 3, E5); },
+  scout(g) { g.poly([[8, 3], [16, 3], [18, 9], [22, 21], [14, 19], [10, 22], [2, 20], [6, 9]], RAMP.verd); g.ell(12, 6, 3.4, 3.4, [A1, A2]); g.limb([8, 10], [16, 10], 1.1, 1.1, [E3, E4]); g.line([9, 13], [7, 19], A2); g.line([15, 13], [17, 18], A2); },
+  robe(g) { g.poly([[4, 3], [9, 2], [12, 5], [15, 2], [20, 3], [18, 12], [20, 22], [4, 22], [6, 12]], [V1, V1, V2]); g.line([12, 6], [12, 21], A2); g.ell(12, 12, 3.2, 3.2, RAMP.bone); g.put(12, 11, B3); g.put(12, 12, B3); g.put(11, 12, B3); g.put(12, 13, B3); },
+  charm(g) { g.line([12, 0], [7, 6], A7); g.line([12, 0], [17, 6], A7); g.poly([[6, 6], [18, 6], [18, 22], [6, 22]], RAMP.bone); g.poly([[12, 9], [15, 14], [14, 18], [10, 18], [9, 14]], [E2, E3, E4]); g.put(12, 14, E5); g.put(12, 15, E5); g.line([8, 20], [16, 20], A3); },
+  tools(g) { g.poly([[2, 13], [22, 13], [21, 22], [3, 22]], RAMP.hide); g.limb([7, 17], [17, 17], 1, 1, RAMP.iron); g.limb([6, 12], [6, 4], 1.4, 1.4, RAMP.iron); g.limb([3, 3], [9, 3], 1.6, 1.6, RAMP.steel); g.limb([14, 12], [14, 6], 2, 1.8, RAMP.bone); for (const x of [11, 14, 17]) g.limb([x, 5], [x, 2], .9, .8, RAMP.bone); },
   gaunt(g) { g.poly([[7, 14], [17, 14], [19, 22], [5, 22]], RAMP.iron); g.poly([[5, 5], [18, 5], [19, 13], [6, 14]], RAMP.steel); for (const x of [8, 11, 14]) g.line([x, 6], [x, 10], A1); g.limb([4, 9], [6, 13], 1.6, 1.6, RAMP.steel); },
   ashblade(g) { g.poly([[8, 17], [6, 15], [18, 2], [22, 1], [21, 6]], [A3, A4, A5]); g.line([9, 14], [18, 5], E4); g.line([10, 14], [19, 5], E3); g.limb([4, 14], [10, 20], 1.2, 1.2, RAMP.iron); g.limb([2, 22], [5, 19], 1.5, 1.5, RAMP.hide); },
   heart(g) { g.poly([[3, 4], [8, 3], [12, 6], [16, 3], [21, 4], [19, 13], [17, 21], [7, 21], [5, 13]], RAMP.iron); g.ell(12, 12, 3, 3.4, [E3, E4, E5]); },

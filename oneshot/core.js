@@ -5,11 +5,11 @@ const DMG = 1.42; // 적 피해 보정
 
 /* ---------- 스킬 ---------- m 계수, cd 재사용, aim: true 부위 지정 / 'leg' 고정 / 'all' 전체 */
 const SK = {
-  strike: { n: '방패 치기', c: '공격', m: 1, cd: 0, aim: true, pose: 'hit', d: '부위 하나를 친다.' },
+  strike: { n: '방패 밀치기', c: '공격', m: 1, cd: 0, aim: true, pose: 'hit', d: '방패로 부위 하나를 밀친다.' },
   guard: { n: '방패 들기', c: '수비', blk: 1, cd: 0, d: '방어력만큼 보호막. 연달아 쓰면 약해진다.' },
   wall: { n: '성벽 세우기', c: '수비', blk: 2, cd: 4, rampart: 1, d: '큰 보호막. 턴이 끝날 때 남은 보호막의 절반만큼 적을 친다.' },
   execute: { n: '처형', c: '공격', m: 3.3, cd: 4, aim: 'head', sure: 1, need: '적 체력 60% 이하', nd: '체력 60%↓', ok: (R, B, e) => e.hp <= e.max * .6, pose: 'hit', d: '적의 머리를 반드시 맞힌다. 머리가 없으면 몸통을 친다.' },
-  shove: { n: '방패 밀치기', c: '방해', m: .5, cd: 4, aim: true, stun: 1, pose: 'bash', d: '맞히면 1턴 기절. 예고한 행동을 끊는다.' },
+  shove: { n: '방패 치기', c: '방해', m: .5, cd: 4, aim: true, stun: 1, pose: 'bash', d: '맞히면 1턴 기절. 예고한 행동을 끊는다.' },
   endure: { n: '견디기', c: '정비', blk: 1, heal: .05, cd: 3, d: '방어력만큼 보호막, 체력 5% 회복.' },
   smash: { n: '강타', c: '공격', m: 1.8, cd: 2, aim: true, pose: 'hit', d: '부위 하나를 세게 친다.' },
   flurry: { n: '연속 베기', c: '공격', m: .6, hits: 3, cd: 2, aim: true, pose: 'hit', d: '같은 부위를 세 번 벤다.' },
@@ -44,11 +44,18 @@ const AUG = {
   flesh: { n: '단련된 육체', r: 0, d: '최대 체력 +15%', on: R => grow(R, .15) }, whet: { n: '숫돌', r: 0, d: '공격력 +1', on: R => { R.atk++; } }, stance: { n: '견고한 자세', r: 0, d: '방어력 +2', on: R => { R.def += 2; } },
   eye: { n: '예리한 눈', r: 0, d: '치명타율 +8%', on: R => { R.crit += 8; } }, anatomy: { n: '해부학 지식', r: 0, d: '모든 부위 내구도에 주는 피해 +20%' }, loot: { n: '약탈자', r: 0, d: '전투 잿불 +50%' }, ready: { n: '선제 준비', r: 0, d: '전투 첫 턴에 방어력만큼 보호막' }, camp: { n: '휴식의 달인', r: 0, d: '휴식처에서 쉴 때 최대 체력의 15%만큼 더 회복' },
   quick: { n: '빠른 손', r: 1, d: '모든 스킬 재사용 대기 -1 (최소 1)' }, counter: { n: '반격 태세', r: 1, d: '수비 스킬을 쓴 턴에 맞으면 공격력의 70%로 반격' }, edge: { n: '벼랑 끝', r: 1, d: '체력 40% 이하에서 피해 +35%' }, hunter: { n: '보스 사냥꾼', r: 1, d: '정예와 보스에게 피해 +20%' }, foresight: { n: '의도 읽기', r: 1, d: '적의 다음 행동까지 보인다' }, ward: { n: '부위 보호대', r: 1, d: '적이 노린 내 부위가 받는 피해 -25%' }, tough: { n: '질긴 목숨', r: 1, d: '부상 불이익이 절반' },
-  thorn: { n: '가시 방패', r: 1, w: 'iron', d: '보호막이 막은 피해의 40%를 되돌린다' }, brand: { n: '처형인의 낙인', r: 1, w: 'exec', d: '부위를 부수면 다음 공격 피해 +50%' }
+  thorn: { n: '가시 방패', r: 1, w: 'iron', d: '보호막이 막은 피해의 40%를 되돌린다' }, brand: { n: '처형인의 낙인', r: 1, w: 'exec', d: '부위를 부수면 다음 공격 피해 +50%' },
+  /* 12/23에 더한 것. 빠진 장비 6칸이 하던 일을 나눠 맡는다 */
+  opening: { n: '빈틈 찌르기', r: 0, d: '방어, 준비, 회복, 기절 중인 적에게 피해 +25%' }, brew: { n: '연금 손재주', r: 0, d: '소모품 효과 +50%' },
+  ashmail: { n: '재의 갑옷', r: 1, d: '한 턴에 잃은 체력의 절반만큼 다음 턴 보호막' }, awaken: { n: '각인 각성', r: 1, d: '대표 스킬(성벽 세우기, 처형)의 재사용 대기 -2 (최소 1)' }, leak: { n: '새는 상처', r: 1, d: '턴이 끝날 때 적은 부서진 부위마다 피해 7을 입는다' },
+  ram: { n: '방패째로', r: 1, w: 'iron', d: '공격할 때 지금 보호막의 25%만큼 피해를 더한다' }, shatter: { n: '번지는 금', r: 1, w: 'exec', d: '부위를 부수면 그 적의 다른 부위 내구도도 최대치의 절반만큼 깎인다. 부수지는 못한다' }
 };
 const REL = {
-  gaunt: { n: '처형인의 건틀릿', d: '전투마다 처음 부위를 부수면 그 적은 1턴 기절' }, ashblade: { n: '재를 먹는 검', d: '적 셋을 쓰러뜨릴 때마다 공격력 +1' }, heart: { n: '잿불 흉갑', d: '나를 때린 적은 피해 3을 입는다' }, boots: { n: '순례자의 장화', d: '층을 오를 때마다 체력 4% 회복' }, crown: { n: '단장의 투구', d: '머리 체력이 1 밑으로 내려가지 않는다' }, lantern: { n: '정화 등불', d: '전투가 시작될 때 보호막 6. 중독에 걸리지 않는다' }, scale: { n: '연금 저울', d: '상점 가격 -25%' }, fang: { n: '피 묻은 이빨', d: '치명타를 치면 체력 3 회복' }
+  gaunt: { n: '처형인의 건틀릿', d: '전투마다 처음 부위를 부수면 그 적은 1턴 기절' }, ashblade: { n: '재를 먹는 검', d: '적 셋을 쓰러뜨릴 때마다 공격력 +1' }, heart: { n: '잿불 흉갑', d: '나를 때린 적은 피해 3을 입는다' }, boots: { n: '순례자의 장화', d: '층을 오를 때마다 체력 4% 회복' }, crown: { n: '단장의 투구', d: '머리 체력이 1 밑으로 내려가지 않는다' }, lantern: { n: '정화 등불', d: '전투가 시작될 때 보호막 6. 중독에 걸리지 않는다' }, scale: { n: '연금 저울', d: '상점 가격 -25%' }, fang: { n: '피 묻은 이빨', d: '치명타를 치면 체력 3 회복' },
+  wedge: { n: '벌어진 쐐기', d: '전투가 시작될 때 적의 모든 부위 내구도 -20%' }, tags: { n: '인식표 꾸러미', d: '부위를 부술 때마다 체력 4 회복' }, stiletto: { n: '숨긴 단검', d: '전투마다 첫 공격의 첫 타격은 반드시 치명타' }, scout: { n: '척후의 망토', d: '다리가 성할 때 회피율 +12%. 거미줄에 걸리면 못 피한다', on: R => { R.eva = (R.eva || 0) + 12; } },
+  robe: { n: '교단의 연금 갑주', d: '적의 행동으로 상태이상에 걸릴 때마다 다음 턴 보호막 +10' }, charm: { n: '잿불 부적', d: '전투마다 한 번, 죽을 피해를 체력 1로 버틴다' }, tools: { n: '의수 장인의 공구함', d: '모닥불에서 성한 팔다리에도 의수를 달 수 있다. 의수 하나마다 공격력 +2, 방어력 +3', on: R => R.pros.forEach(() => limbUp(R)) }
 };
+const limbUp = R => { R.atk += 2; R.def += 3; }; // 공구함이 있을 때 의수 하나의 몫
 const ITEM = {
   bandage: { n: '붕대', p: 25, d: '가장 다친 부위를 40% 채우고 출혈을 멈춘다' }, potion: { n: '회복약', p: 32, d: '전체 체력 25% 회복' }, bomb: { n: '연금 폭탄', p: 35, d: '모든 적에게 피해 12', b: 1 }, acid: { n: '산성 병', p: 35, d: '적이 지금 쓰려는 부위의 내구도 -50%', b: 1 }, kit: { n: '수술 키트', p: 60, d: '잘린 팔이나 다리를 절반 체력으로 되살린다. 그 부위의 최대 체력 -20%' }
 };
@@ -82,12 +89,14 @@ const trait = (R, n) => R.lvl >= [3, 5, 7][n - 1];
 const partSt = (R, p) => R.hp[p] <= 0 ? 2 : R.hp[p] < R.max[p] / 2 ? 1 : 0;
 
 function newRun(eng, fate, hard, seed) {
-  const R = { v: 1, rs: seed | 0, eng, fate, hard: !!hard, floor: 0, atk: 8, def: 12, crit: 5, eva: 0, luck: 5, lvl: 1, exp: 0, gold: fate === 'rich' ? 100 : 20, max: { head: 24, body: 48, arm: 24, leg: 24 }, hp: { head: 24, body: 48, arm: 24, leg: 24 }, sk: ['strike', 'guard', ENG[eng].sig, 'shove', 'endure'].map(id => ({ id, cd: 0, up: 0 })), augs: [], rels: [], pros: [], bag: { bandage: 1, bomb: 1 }, seen: [], revive: 1, st: { kill: 0, brk: 0, seal: 0, block: 0, dealt: 0, turns: 0, graze: 0, head: 0, picks: [] }, cause: '' };
+  const R = { v: 1, rs: seed | 0, eng, fate, hard: !!hard, floor: 0, atk: 8, def: 12, crit: 5, eva: 0, luck: 5, lvl: 1, exp: 0, gold: fate === 'rich' ? 100 : 20, max: { head: 24, body: 48, arm: 24, leg: 24 }, hp: { head: 24, body: 48, arm: 24, leg: 24 }, sk: ['strike', 'guard', ENG[eng].sig, 'shove', 'endure'].map(id => ({ id, cd: 0, up: 0 })), augs: [], rels: [], pros: [], bag: { bandage: 1, bomb: 1 }, fg: 0, seen: [], revive: 1, st: { kill: 0, brk: 0, seal: 0, block: 0, dealt: 0, turns: 0, graze: 0, head: 0, picks: [] }, cause: '' };
   if (fate === 'blood') { addAug(R, pick(R, Object.keys(AUG).filter(a => AUG[a].r === 1 && (!AUG[a].w || AUG[a].w === eng)))); injure(R, pick(R, MYP)); }
   return R;
 }
 function grow(R, f) { MYP.forEach(p => { const a = Math.round(R.max[p] * f); R.max[p] += a; if (R.hp[p] > 0) R.hp[p] += a; }); }
 function injure(R, p) { R.hp[p] = Math.min(R.hp[p], Math.floor(R.max[p] * .4)); }
+function addRel(R, k) { R.rels.push(k); REL[k].on && REL[k].on(R); } // 유물을 얻는 길은 모두 여기로
+function addPros(R, p) { R.pros.push(p); if (rel(R, 'tools')) limbUp(R); } // 의수를 다는 길은 모두 여기로
 function addAug(R, a) { R.augs.push(a); AUG[a].on && AUG[a].on(R); }
 function heal(R, n, B) { // 가장 많이 다친 부위부터. 화상이 있으면 절반
   if (B && B.st && B.st.burn) n *= .5;
@@ -97,7 +106,7 @@ function heal(R, n, B) { // 가장 많이 다친 부위부터. 화상이 있으�
 const noWound = R => ['arm', 'leg'].some(p => R.hp[p] <= 0 && !pros(R, p)) ? '채울 곳이 없다. 잘린 곳은 수술 키트나 휴식으로 되살린다.' : '다친 곳이 없다.'; // 회복할 데가 없는 까닭
 function healDry(R, n, B) { const hp = { ...R.hp }, g = heal(R, n, B); Object.assign(R.hp, hp); return g; } // 실제로 찰 양만 잰다
 const healBase = (R, s) => sum(R.max) * SK[s.id].heal * (s.up === 1 ? 1.3 : 1);
-const cdOf = (R, s) => { const c = SK[s.id].cd; return c ? Math.max(1, c - (has(R, 'quick') ? 1 : 0) - (s.up === 2 ? 1 : 0)) : 0; }; // 빠른 손과 강화를 넣은 재사용 대기
+const cdOf = (R, s) => { const c = SK[s.id].cd; return c ? Math.max(1, c - (has(R, 'quick') ? 1 : 0) - (has(R, 'awaken') && s.id === ENG[R.eng].sig ? 2 : 0) - (s.up === 2 ? 1 : 0)) : 0; }; // 빠른 손, 각인 각성, 강화를 넣은 재사용 대기
 function revive(R) { const p = ['arm', 'leg'].find(q => R.hp[q] <= 0 && !pros(R, q)); if (p) { R.max[p] = Math.round(R.max[p] * .8); R.hp[p] = Math.round(R.max[p] / 2); } return p; } // 되살린 부위는 최대 체력이 80%
 const upTxt = (R, up) => { const a = up.filter(l => l % 2 === 0).length; return `레벨 ${R.lvl}(최대 체력 +${up.length * 5}${a ? `, 공격력 +${a}` : ''})`; }; // gainExp에서 는 것
 function gainExp(R, n) { const up = []; R.exp += n; while (R.lvl < 7 && R.exp >= R.lvl * 7) { R.exp -= R.lvl * 7; R.lvl++; R.max.head++; R.max.body += 2; R.max.arm++; R.max.leg++; MYP.forEach(p => { if (R.hp[p] > 0) R.hp[p] += p === 'body' ? 2 : 1; }); if (R.lvl % 2 === 0) R.atk++; up.push(R.lvl); } return up; }
@@ -106,7 +115,7 @@ function gainExp(R, n) { const up = []; R.exp += n; while (R.lvl < 7 && R.exp >=
 const FLOOR2 = { hp: 1, dmg: 1, eliteHp: .9, eliteDmg: .9, bossHp: .92, bossDmg: .88, duo: .58, late: 1.12, dmgLate: 1.08, lateAt: 17 }; // 2구역 보정: 원샷판에는 장비 6칸이 없어 기획서 수치를 조금 낮춘다. duo는 적이 둘일 때 체력, late는 17층부터
 function mkEnemy(R, id, duo) { const E = EN[id], hp = Math.round(E.hp * (R.hard ? 1.25 : 1) * (R.floor > 10 ? [FLOOR2.hp, FLOOR2.eliteHp, FLOOR2.bossHp][E.rank || 0] * (duo ? FLOOR2.duo : 1) * (R.floor >= FLOOR2.lateAt && !E.rank ? FLOOR2.late : 1) * (id === 'orben' && R.orb ? .9 : 1) : R.floor <= 2 && !E.rank ? .9 : R.floor >= 7 && !E.rank ? 1.25 : 1)), parts = {}; for (const p in E.parts) { const d = Math.round(hp * E.parts[p]); parts[p] = { d, max: d, broken: false, back: 0 }; } const seq = E.rand ? Array.from({ length: 12 }, () => Math.floor(rnd(R) * E.pat.length)) : null; return { id, n: E.n, seq, hp, max: hp, parts, blk: 0, st: { poison: 0, weak: 0, stun: 0 }, i: 0, intent: null, next: null, phase: 1, dead: false }; }
 const newSt = () => ({ bleed: 0, poison: 0, web: 0, weak: 0, burn: 0, vuln: 0, haze: 0 });
-function newBattle(R, ids) { const B = { en: ids.map(i => mkEnemy(R, i, ids.length > 1)), blk: 0, turn: 1, st: newSt(), fat: 0, graze: 0, focus: 0, brand: 0, steady: 0, iron: 0, ramp: 0, defd: 0, firstBrk: 0, sealed: 0, loot: 0 }; R.sk.forEach(s => s.cd = 0); if (ids.length > 1 && ids[0] === ids[1]) { B.en[0].n += ' (왼쪽)'; B.en[1].n += ' (오른쪽)'; } if (rel(R, 'lantern')) B.blk += 6; if (has(R, 'ready')) B.blk += R.def; B.en.forEach((e, i) => { if (i) e.i = i; setIntent(R, e); }); return B; }
+function newBattle(R, ids) { const B = { en: ids.map(i => mkEnemy(R, i, ids.length > 1)), blk: 0, turn: 1, st: newSt(), fat: 0, graze: 0, focus: 0, brand: 0, steady: 0, iron: 0, ramp: 0, defd: 0, firstBrk: 0, sealed: 0, loot: 0 }; R.sk.forEach(s => s.cd = 0); if (ids.length > 1 && ids[0] === ids[1]) { B.en[0].n += ' (왼쪽)'; B.en[1].n += ' (오른쪽)'; } if (rel(R, 'lantern')) B.blk += 6; if (has(R, 'ready')) B.blk += R.def; if (rel(R, 'stiletto')) B.focus = 1; if (rel(R, 'wedge')) for (const e of B.en) for (const p in e.parts) e.parts[p].d = Math.max(1, Math.round(e.parts[p].max * .8)); B.en.forEach((e, i) => { if (i) e.i = i; setIntent(R, e); }); return B; }
 function patOf(e) { const E = EN[e.id]; if (e.phase === 2) return E.p2; if (E.low && e.hp <= e.max * (E.lowAt || .5)) return E.low; return e.seq ? e.seq.map(i => E.pat[i]) : E.pat; }
 const strikes = m => m.k === 'heavy' || m.k === 'multi' || m.k === 'light';
 const dmgBase = (R, d, rank = 0) => d * DMG * (R.hard ? 1.08 : 1) * (R.floor > 10 ? [FLOOR2.dmg, FLOOR2.eliteDmg, FLOOR2.bossDmg][rank] * (R.floor >= FLOOR2.lateAt && !rank ? FLOOR2.dmgLate : 1) : R.floor >= 7 && R.floor !== 10 ? 1.15 : 1);
@@ -121,13 +130,14 @@ function moveAt(e, i) { const P = patOf(e); for (let j = 0; j < P.length; j++) {
 function moves(e, i) { const E = EN[e.id]; if (!E.pat2) return [moveAt(e, i)]; const a = [E.pat[i % E.pat.length], E.pat2[i % E.pat2.length]].filter(m => legal(e, m)); return a.length ? a : [weakOf(e)]; } // 머리가 둘이면 의도도 둘
 function setIntent(R, e) { const E = EN[e.id]; if (E.lowAt) { const m = e.hp <= e.max * E.lowAt; if (m && !e.mad) e.i = 0; e.mad = m; } [e.intent, e.int2] = moves(e, e.i); e.int2 ??= null; e.next = moves(e, e.i + 1)[0]; }
 const alive = B => B.en.filter(e => !e.dead);
-function nextMoves(e, B) { // B를 주면 동료의 회복까지 센다. 내가 아무것도 바꾸지 않으면 다음 턴에 뜰 예고. enemyAct와 endTurn의 순서를 복사본에 그대로 따른다. 터져 죽을 적은 없다
+const leakOf = e => 7 * Object.values(e.parts).filter(P => P.broken).length; // 새는 상처가 턴 끝에 줄 피해
+function nextMoves(e, B, R) { // B를 주면 동료의 회복까지 센다. 내가 아무것도 바꾸지 않으면 다음 턴에 뜰 예고. enemyAct와 endTurn의 순서를 복사본에 그대로 따른다. 터져 죽을 적은 없다
   if (ints(e).some(m => m.boom)) return []; const q = clone(e), L = (B ? alive(B) : [e]).map(x => ({ x, hp: x.hp })), me = L.find(o => o.x === e);
   for (const o of L) { // 적이 움직이는 차례대로. 앞선 동료의 회복은 내 차례 전에, 뒤의 회복은 그다음에 든다
     if (o === me) { q.hp = me.hp; if (q.st.stun) { q.st.stun--; if (q.i >= 0 && moveAt(q, q.i).draw) q.i--; } }
     if (!o.x.st.stun) for (const m of ints(o.x)) if (m.k === 'mend') { const t = [...L].sort((a, b) => a.hp / a.x.max - b.hp / b.x.max)[0]; t.hp = Math.min(t.x.max, t.hp + m.v); }
   }
-  q.hp = me.hp; for (const p in q.parts) { const P = q.parts[p]; if (P.back && --P.back === 0) P.broken = false; } q.i++; setIntent(null, q); return q.st.stun ? [{ k: 'stun' }] : ints(q);
+  q.hp = me.hp; if (R && has(R, 'leak') && leakOf(q)) { const r = clone(R), b = { en: [q], loot: 0, st: {} }; hurtEnemy(r, b, q, leakOf(q), Stepper(r, b, true), { raw: 1 }); if (q.dead) return []; } for (const p in q.parts) { const P = q.parts[p]; if (P.back && --P.back === 0) P.broken = false; } q.i++; setIntent(null, q); return q.st.stun ? [{ k: 'stun' }] : ints(q);
 }
 const tipOf = (e, alone) => alone && EN[e.id].tip1 || EN[e.id].tip, moveTxt = (m, alone) => alone && m.t1 || m.t; // alone: 곁에 다른 적이 없을 때의 글
 
@@ -142,7 +152,7 @@ function preview(R, B, s, e, part) { // 카드 s로 적 e의 part를 치면
   const still = e.st.stun || (e.parts.leg && e.parts.leg.broken) || (e.parts.wing && e.parts.wing.broken);
   if (K.aim !== 'all' && !still) hit -= E.eva || 0; if (isHead(p)) { if (E.helm) hit -= E.helm; if (partSt(R, 'head') === 1) hit -= 10; } hit += K.acc || 0;
   if (B.st.web) hit -= 20; hit -= 5 * (B.st.haze || 0); if (K.sure || B.graze >= 3) hit = 100; hit = Math.max(5, Math.min(100, hit));
-  let d = atkOf(R, B) * K.m * (s.up === 1 ? 1.3 : 1); if (B.st.weak) d *= .7; if (B.brand & 1) d *= 1.5; if (e.parts.body && e.parts.body.broken) d *= 1.3; if (has(R, 'hunter') && E.rank) d *= 1.2; if (R.eng === 'exec' && trait(R, 2) && e.st.stun) d *= 1.4; if (pros(R, 'arm')) d += 2; if (E.res && E.res[p]) d *= E.res[p];
+  let d = atkOf(R, B) * K.m * (s.up === 1 ? 1.3 : 1); if (B.st.weak) d *= .7; if (B.brand & 1) d *= 1.5; if (e.parts.body && e.parts.body.broken) d *= 1.3; if (has(R, 'hunter') && E.rank) d *= 1.2; if (R.eng === 'exec' && trait(R, 2) && e.st.stun) d *= 1.4; if (has(R, 'opening') && ints(e).every(m => ['guard', 'prep', 'mend', 'stun'].includes(m.k))) d *= 1.25; if (has(R, 'ram')) d += B.blk * .25 / (K.hits || 1); /* 여러 번 치면 나눠 더한다 */ if (pros(R, 'arm')) d += 2; if (E.res && E.res[p]) d *= E.res[p];
   d = Math.max(1, Math.round(d)); const crit = B.focus ? 100 : Math.min(75, R.crit), n = K.hits || 1; let pd = d; if (has(R, 'anatomy')) pd *= 1.2; if (isHead(p) && R.eng === 'exec' && trait(R, 1)) pd *= 1.25; pd = Math.round(pd);
   const P = e.parts[p], armor = p === 'head' && e.id === 'captain' && e.phase === 1;
   let turns = false; if (E.renew && e.phase === 1) { let h = e.hp, k = e.blk; for (let i = 0; i < n && !turns; i++) { h -= Math.max(0, d - k); k = Math.max(0, k - d); turns = h > 0 && h <= e.max / 2; } } // 이 공격으로 변신하면 부위가 되살아난다
@@ -159,7 +169,8 @@ function hurtEnemy(R, B, e, d, say, o = {}) {
 function killEnemy(R, B, e, say) { if (e.dead) return; e.dead = true; e.hp = 0; R.st.kill++; if (rel(R, 'ashblade') && R.st.kill % 3 === 0) R.atk++; say('die', { e: B.en.indexOf(e) }); B.en.forEach(x => { if (x !== e) x.n = EN[x.id].n; }); if (EN[e.id].burst) { say('note', { txt: '구더기 덩어리가 터진다' }); hurtMe(R, B, EN[e.id].burst, null, say, e, '구더기의 폭발'); } }
 function breakPart(R, B, e, p, say) {
   const P = e.parts[p], E = EN[e.id], i = B.en.indexOf(e); P.broken = true; P.d = 0; R.st.brk++; if (isHead(p)) R.st.head++; if (E.rank === 2) P.back = 3; if (has(R, 'brand')) B.brand |= 2; if (R.eng === 'exec') { R.sk.forEach(s => { if (s.cd > 0) s.cd--; }); B.blk += 7; }
-  say('break', { e: i, part: p }); if (p === 'pack') { B.loot += 30; say('note', { txt: '등짐이 터지며 잿불 조각이 쏟아진다' }); }
+  if (has(R, 'shatter')) for (const q in e.parts) { const Q = e.parts[q]; if (q !== p && !Q.broken && !(q === 'head' && e.id === 'captain' && e.phase === 1)) Q.d = Math.max(1, Q.d - Math.round(Q.max * .5)); }
+  say('break', { e: i, part: p }); if (rel(R, 'tags')) { const g = heal(R, 4, B); if (g) say('heal', { n: g }); } if (p === 'pack') { B.loot += 30; say('note', { txt: '등짐이 터지며 잿불 조각이 쏟아진다' }); }
   if (p === 'core') { say('note', { txt: '핵을 잃은 몸이 바닥으로 쏟아진다' }); killEnemy(R, B, e, say); return; }
   if (isHead(p)) { if (!E.rank || (E.rank === 1 && R.eng === 'exec' && trait(R, 3) && e.hp <= e.max * .25)) { killEnemy(R, B, e, say); return; } if (p === 'head') e.st.stun = Math.max(e.st.stun, E.rank === 2 ? 1 : 2); }
   if (rel(R, 'gaunt') && !B.firstBrk) { B.firstBrk = 1; e.st.stun = Math.max(e.st.stun, 1); }
@@ -199,12 +210,13 @@ const dead = R => R.hp.head <= 0 || R.hp.body <= 0;
 function hurtPart(R, B, p, d, say, src) {
   if (d <= 0) return; if (p === 'head' && pros(R, 'head')) d = Math.round(d * 1.2);
   if ((p === 'arm' || p === 'leg') && R.hp[p] <= 0) { hurtPart(R, B, 'body', Math.round(d * .7), say, src); return; }
-  const vital = p === 'head' || p === 'body', was = R.hp[p]; let now = was - d; if (now <= 0 && vital && was >= R.max[p] / 2) now = 1; if (p === 'head' && rel(R, 'crown')) now = Math.max(1, now); R.hp[p] = Math.max(0, now); say('phit', { part: p, dmg: was - R.hp[p], crit: vital && R.hp[p] === 1 && was > 1 }); if (R.hp[p] === 0) { say('pbreak', { part: p }); if (vital && !R.cause) { R.cause = src; R.by = B && B.by || ''; } }
+  const vital = p === 'head' || p === 'body', was = R.hp[p]; let now = was - d; if (now <= 0 && vital && (B.keep ? B.keep.includes(p) : was >= R.max[p] / 2)) now = 1; if (now <= 0 && vital && rel(R, 'charm') && !B.charm && !(p === 'head' && rel(R, 'crown'))) { B.charm = 1; now = 1; if (B.keep) B.keep.push(p); say('note', { txt: '잿불 부적이 죽음을 대신 받았다' }); } if (p === 'head' && rel(R, 'crown')) now = Math.max(1, now); R.hp[p] = Math.max(0, now); B.lost = (B.lost || 0) + was - R.hp[p]; say('phit', { part: p, dmg: was - R.hp[p], crit: vital && R.hp[p] === 1 && was > 1 }); if (R.hp[p] === 0) { say('pbreak', { part: p }); if (vital && !R.cause) { R.cause = src; R.by = B && B.by || ''; } }
 }
 function hurtMe(R, B, d, at, say, e, src) {
   B.by = e ? e.id : ''; /* 지금 나를 다치게 하는 적. 쓰러지면 R.by에 남아 진 화면의 도움말이 된다 */ d = Math.max(1, Math.round(d * guardMul(R, B, at))); const b = Math.min(B.blk, d); B.blk -= b; d -= b; R.st.block += b;
   if (b) { say('soak', { n: b, all: d === 0 }); if (R.eng === 'iron' && B.iron < 3) B.iron++; if (has(R, 'thorn') && e && !e.dead) hurtEnemy(R, B, e, Math.max(1, Math.round(b * .4)), say, { raw: 1, thorn: 1 }); }
-  if (d > 0) { if (at) hurtPart(R, B, at, d, say, src); else { const a = Math.round(d * .25), c = Math.round(d * .25); hurtPart(R, B, 'body', d - a - c, say, src); hurtPart(R, B, 'arm', a, say, src); hurtPart(R, B, 'leg', c, say, src); } }
+  B.keep = ['head', 'body'].filter(q => R.hp[q] >= R.max[q] / 2); /* 이 타격 하나가 끝날 때까지 1은 남는 곳. 몫이 나뉘어 들어오고 잘린 팔다리 몫이 몸통으로 넘어와도 한 방이다 */
+  if (d > 0) { if (at) hurtPart(R, B, at, d, say, src); else { const a = Math.round(d * .25), c = Math.round(d * .25); hurtPart(R, B, 'body', d - a - c, say, src); hurtPart(R, B, 'arm', a, say, src); hurtPart(R, B, 'leg', c, say, src); } } B.keep = null;
   if (e && !e.dead && rel(R, 'heart')) hurtEnemy(R, B, e, 3, say, { raw: 1, thorn: 1 }); return d;
 }
 function enemyAct(R, B, e, say) {
@@ -214,17 +226,18 @@ function enemyAct(R, B, e, say) {
 const STN = { burn: v => `화상 ${v}턴. 회복 절반`, weak: v => `약화 ${v}턴. 주는 피해 -30%`, vuln: v => `취약 ${v}턴. 받는 피해 +30%` };
 function hexMe(R, B, m, imm, say, id) { // 나에게 거는 나쁜 상태
   if (imm) return say('note', { txt: '보호막이 주술을 막았다' });
-  if (m.fx === 'web') { B.st.web = 2; return say('status', { txt: '거미줄에 걸렸다. 명중 -20%' }); }
+  if (!(m.fx === 'poison' && rel(R, 'lantern'))) B.ill = 1; if (m.fx === 'web') { B.st.web = 2; return say('status', { txt: '거미줄에 걸렸다. 명중 -20%' }); }
   if (m.fx === 'poison') { if (rel(R, 'lantern')) return say('note', { txt: '정화 등불이 독을 태운다' }); B.from = { ...B.from, poison: id }; B.st.poison = Math.min(6, B.st.poison + m.v); return say('status', { txt: `중독 ${B.st.poison}. 턴 끝마다 몸통 피해` }); }
   B.st[m.fx] = Math.max(B.st[m.fx] || 0, m.v); say('status', { txt: STN[m.fx](m.v - 1) }); // 이번 턴이 끝나며 1 줄어든다
 }
 function enemyMove(R, B, e, m, say) {
   const i = B.en.indexOf(e), E = EN[e.id]; say('eact', { e: i, k: m.k, txt: m.t, shot: m.shot, toss: m.toss, fx: m.fx }); const src = `${e.n}의 ${INT[m.k]}${m.at ? ` (${PN[m.at]})` : ''}`, imm = R.eng === 'iron' && trait(R, 2) && B.blk > 0, w = (e.st.weak ? .7 : 1) * (m.wound && partSt(R, m.at) ? m.wound : 1);
-  if (strikes(m)) for (let h = 0; h < (m.n || 1) && !dead(R) && !e.dead; h++) { if (h) say('eswing', { e: i }); if (R.eva && !pros(R, 'leg') && partSt(R, 'leg') === 0 && !B.st.web && chance(R, R.eva)) { say('dodge', {}); continue; } const got = hurtMe(R, B, dmgBase(R, m.d, E.rank) * w, m.at, say, e, src); if (got && m.bleed && !imm) B.from = { ...B.from, bleed: e.id }, B.st.bleed = Math.min(5, B.st.bleed + m.bleed); if (got && m.haze && !imm) B.st.haze = Math.min(4, (B.st.haze || 0) + 1); }
+  if (strikes(m)) for (let h = 0; h < (m.n || 1) && !dead(R) && !e.dead; h++) { if (h) say('eswing', { e: i }); if (R.eva && !pros(R, 'leg') && partSt(R, 'leg') === 0 && !B.st.web && chance(R, R.eva)) { say('dodge', {}); continue; } const got = hurtMe(R, B, dmgBase(R, m.d, E.rank) * w, m.at, say, e, src); if (got && m.bleed && !imm) B.ill = 1, B.from = { ...B.from, bleed: e.id }, B.st.bleed = Math.min(5, B.st.bleed + m.bleed); if (got && m.haze && !imm) B.ill = 1, B.st.haze = Math.min(4, (B.st.haze || 0) + 1); }
   if (m.k === 'guard') for (const x of m.all ? alive(B) : [e]) { x.blk = m.b; say('eblock', { e: B.en.indexOf(x), n: m.b }); }
   if (m.k === 'mend') { const x = alive(B).sort((a, b) => a.hp / a.max - b.hp / b.max)[0], n = Math.min(m.v, x.max - x.hp); x.hp += n; say('emend', { e: B.en.indexOf(x), n }); }
   if (m.k === 'hex') { if (m.d) hurtMe(R, B, dmgBase(R, m.d, E.rank) * w, null, say, e, src); if (!dead(R)) hexMe(R, B, m, imm, say, e.id); }
-  if (E.aura && e.phase === 2 && !m.turn && !imm && !dead(R)) { const on = B.st[E.aura]; B.st[E.aura] = Math.max(on, 2); if (!on) say('status', { txt: '몸에서 번진 불길이 옮겨붙는다. 화상' }); }
+  if (E.aura && e.phase === 2 && !m.turn && !imm && !dead(R)) { const on = B.st[E.aura]; B.st[E.aura] = Math.max(on, 2); if (!on) B.ill = 1, say('status', { txt: '몸에서 번진 불길이 옮겨붙는다. 화상' }); }
+  if (B.ill) { B.ill = 0; if (rel(R, 'robe')) B.next = (B.next || 0) + 10; }
   if (B.defd && strikes(m) && has(R, 'counter') && !e.dead && !dead(R)) hurtEnemy(R, B, e, Math.round(atkOf(R, B) * .7), say, { raw: 1, thorn: 1 });
   if (m.boom && !e.dead && !dead(R)) { say('note', { txt: `${e.n}이(가) 약병과 함께 터진다` }); killEnemy(R, B, e, say); }
 }
@@ -233,17 +246,20 @@ function endTurn(R, B, say) {
   for (const e of [...B.en]) { if (dead(R)) break; if (!e.dead) enemyAct(R, B, e, say); } if (dead(R)) return;
   if (B.ramp) { B.ramp = 0; const d = Math.round(B.blk / 2); if (d) for (const e of alive(B)) hurtEnemy(R, B, e, d, say, { raw: 1, thorn: 1 }); }
   if (R.eng === 'iron' && trait(R, 3) && B.blk > 4) for (const e of alive(B)) hurtEnemy(R, B, e, Math.round(B.blk * .2), say, { raw: 1, thorn: 1 });
+  if (has(R, 'leak')) for (const e of alive(B)) { const n = leakOf(e); if (n) hurtEnemy(R, B, e, n, say, { raw: 1, thorn: 1 }); }
   if (B.st.bleed) { B.by = B.from && B.from.bleed; hurtPart(R, B, 'body', B.st.bleed, say, '출혈'); B.st.bleed--; } if (B.st.poison && !dead(R)) { B.by = B.from && B.from.poison; hurtPart(R, B, 'body', B.st.poison, say, '중독'); B.st.poison--; } if (dead(R)) return;
   if (B.st.web) B.st.web--; for (const k of ['weak', 'burn', 'vuln']) if (B.st[k]) B.st[k]--; if (B.steady) B.steady--;
   for (const e of alive(B)) { if (e.st.weak) e.st.weak--; for (const p in e.parts) { const P = e.parts[p]; if (P.back && --P.back === 0) { P.broken = false; P.d = Math.round(P.max * .7); say('note', { txt: `재가 모여 ${e.n}의 ${PN[p]}이(가) 되살아난다` }); } } e.i++; setIntent(R, e); if (e.st.stun) { e.intent = { k: 'stun', t: '아직 정신을 차리지 못했다' }; e.int2 = null; } }
-  B.blk = Math.floor(B.blk / 2); B.defd = 0; R.sk.forEach(s => { if (s.cd > 0) s.cd--; }); B.turn++; say('turn', {});
+  B.blk = Math.floor(B.blk / 2); const more = (B.next || 0) + (has(R, 'ashmail') ? Math.round((B.lost || 0) / 2) : 0); B.next = B.lost = 0; if (more) { B.blk += more; say('gain', { n: more }); } B.defd = 0; R.sk.forEach(s => { if (s.cd > 0) s.cd--; }); B.turn++; say('turn', {});
 }
+const brew = R => has(R, 'brew') ? 1.5 : 1; // 연금 손재주
+const itemTxt = (R, k) => brew(R) === 1 ? ITEM[k].d : { bandage: '가장 다친 부위를 60% 채우고 출혈을 멈춘다', potion: '전체 체력 38% 회복', bomb: '모든 적에게 피해 18', acid: '적이 지금 쓰려는 부위의 내구도 -75%', kit: '잘린 팔이나 다리를 체력 4분의 3으로 되살린다. 그 부위의 최대 체력 -20%' }[k];
 function useItem(R, B, id) { const say = Stepper(R, B || { en: [] }); if (!R.bag[id]) return null; const no = (id === 'bandage' || id === 'potion') && pros(R, 'arm'); if (no) return '화염 의수를 단 몸은 붕대와 회복약을 받지 않는다.'; if (ITEM[id].b && !B) return '전투에서만 쓸 수 있다.';
-  if (id === 'kit') { const p = revive(R); if (!p) return '되살릴 부위가 없다.'; say('heal', { n: R.hp[p] }); }
-  if (id === 'bandage') { const p = MYP.filter(q => R.hp[q] > 0).sort((a, b) => R.hp[a] / R.max[a] - R.hp[b] / R.max[b])[0]; if (R.hp[p] >= R.max[p] && !(B && B.st.bleed)) return noWound(R); const g = Math.min(R.max[p] - R.hp[p], Math.round(R.max[p] * (B && B.st.burn ? .2 : .4))); R.hp[p] += g; if (B) B.st.bleed = 0; say('heal', { n: g }); }
-  if (id === 'potion') { const g = heal(R, sum(R.max) * .25, B); if (!g) return noWound(R); say('heal', { n: g }); }
-  if (id === 'bomb') for (const e of alive(B)) hurtEnemy(R, B, e, 12, say, { part: 'body', toss: 1 });
-  if (id === 'acid') { const e = alive(B)[0], by = e.intent && e.parts[e.intent.by] && !e.parts[e.intent.by].broken ? e.intent.by : Object.keys(e.parts).find(p => !e.parts[p].broken); if (!by) return '녹일 부위가 없다.'; const P = e.parts[by]; P.d = Math.max(0, P.d - Math.ceil(P.max * .5)); say('note', { txt: `산이 ${PN[by]}을(를) 녹인다` }); if (P.d <= 0) { if (by === 'head' && e.id === 'captain' && e.phase === 1) P.d = 1; else { breakPart(R, B, e, by, say); if (B.brand) B.brand = 1; } } }
+  if (id === 'kit') { const p = revive(R); if (!p) return '되살릴 부위가 없다.'; R.hp[p] = Math.round(R.max[p] * .5 * brew(R)); say('heal', { n: R.hp[p] }); }
+  if (id === 'bandage') { const p = MYP.filter(q => R.hp[q] > 0).sort((a, b) => R.hp[a] / R.max[a] - R.hp[b] / R.max[b])[0]; if (R.hp[p] >= R.max[p] && !(B && B.st.bleed)) return noWound(R); const g = Math.min(R.max[p] - R.hp[p], Math.round(R.max[p] * (B && B.st.burn ? .2 : .4) * brew(R))); R.hp[p] += g; if (B) B.st.bleed = 0; say('heal', { n: g }); }
+  if (id === 'potion') { const g = heal(R, sum(R.max) * .25 * brew(R), B); if (!g) return noWound(R); say('heal', { n: g }); }
+  if (id === 'bomb') for (const e of alive(B)) hurtEnemy(R, B, e, 12 * brew(R), say, { part: 'body', toss: 1 });
+  if (id === 'acid') { const e = alive(B)[0], by = e.intent && e.parts[e.intent.by] && !e.parts[e.intent.by].broken ? e.intent.by : Object.keys(e.parts).find(p => !e.parts[p].broken); if (!by) return '녹일 부위가 없다.'; const P = e.parts[by]; P.d = Math.max(0, P.d - Math.ceil(P.max * .5 * brew(R))); say('note', { txt: `산이 ${PN[by]}을(를) 녹인다` }); if (P.d <= 0) { if (by === 'head' && e.id === 'captain' && e.phase === 1) P.d = 1; else { breakPart(R, B, e, by, say); if (B.brand) B.brand = 1; } } }
   if (--R.bag[id] <= 0) delete R.bag[id]; return say.ev; }
 
 /* ---------- 원정 진행 ---------- */
@@ -257,14 +273,17 @@ function rollDoors(R) { // 다음 층의 문
 }
 function climb(R, k) { R.floor++; R.lastD = k; const L = []; if (partSt(R, 'leg') === 2 && !pros(R, 'leg')) { const d = Math.min(R.hp.body - 1, Math.round(sum(R.max) * .05)); if (d > 0) { R.hp.body -= d; L.push(`잘린 다리에서 피가 흐른다. 몸통 -${d}`); } } if (rel(R, 'boots')) heal(R, sum(R.max) * .04); return L; }
 function offerSkills(R) { const own = R.sk.map(s => s.id), P = POOL.filter(k => !own.includes(k) && (!SK[k].w || SK[k].w === R.eng)), w = P.flatMap(k => SK[k].w ? [k, k] : [k]); const o = []; const n = 3 + (R.fate === 'rush' ? 1 : 0); for (let i = 0; i < 60 && o.length < Math.min(n, P.length); i++) { const k = pick(R, w); if (!o.includes(k)) o.push(k); } return o; }
-const LATE = ['loot', 'camp', 'scale', 'ashblade'], late = (R, a) => R.floor >= 19 && LATE.includes(a); // 19층부터는 뒤에 오르벤뿐이라 잿불, 휴식, 상점, '셋마다' 효과를 쓸 곳이 없다
+const LATE = ['loot', 'camp', 'scale', 'ashblade', 'tools'], late = (R, a) => R.floor >= 19 && LATE.includes(a); // 19층부터는 뒤에 오르벤뿐이라 잿불, 휴식, 상점, '셋마다', 의수 달기를 쓸 곳이 없다
 function offerAugs(R, gold) { const P = Object.keys(AUG).filter(a => !has(R, a) && !late(R, a) && (!AUG[a].w || AUG[a].w === R.eng) && !(a === 'foresight' && pros(R, 'head'))), o = []; for (let i = 0; i < 80 && o.length < (R.fate === 'hungry' ? 4 : 3); i++) { const g = gold || chance(R, 25) ? 1 : 0, k = pick(R, P.filter(a => AUG[a].r === g)); if (k && !o.includes(k)) o.push(k); } return o; }
 const relPool = R => Object.keys(REL).filter(a => !rel(R, a) && !late(R, a)), offerRels = (R, n) => sample(R, relPool(R), n), relTxt = (R, gold) => relPool(R).length ? '유물 하나' : `잿불 조각 ${gold}(남은 유물이 없다)`; // 줄 유물이 있는지는 relPool 한 곳에서만 본다. 유물을 주는 곳의 글도 여기서 가져온다
 function crossZone(R) { const L = []; for (const p of ['arm', 'leg']) if (R.hp[p] <= 0 && !pros(R, p)) { R.max[p] = Math.round(R.max[p] * .8); R.hp[p] = Math.round(R.max[p] / 2); L.push(p); } return { back: L, heal: heal(R, sum(R.max) * (R.hard ? .3 : .4)) }; } // 1구역 보스를 넘고 2구역으로
+const RELF = [8]; // 층을 넘을 때 유물 셋 중 하나를 고르는 층
 const AUGF = [3, 6, 13, 16], augGold = f => f === 6 || f === 16;
 function winBattle(R, B, kind) { const z = zone(R); let g = (kind === 'boss' ? 60 : kind === 'elite' ? 35 : 16) * (z === 2 ? 1.4 : 1); g = Math.round((g + Math.floor(rnd(R) * 9)) * (has(R, 'loot') ? 1.5 : 1) * (R.fate === 'rich' ? .7 : 1)) + B.loot; R.gold += g; const up = gainExp(R, Math.round((kind === 'boss' ? 16 : kind === 'elite' ? 18 : 8))), it = chance(R, kind === 'elite' ? 60 : 28) ? pick(R, Object.keys(ITEM)) : null; if (it) R.bag[it] = (R.bag[it] || 0) + 1; return { gold: g, up, item: it }; }
 const restHeal = R => sum(R.max) * (R.hard ? .25 : .3) * (R.fate === 'hungry' ? .5 : 1) + sum(R.max) * (has(R, 'camp') ? .15 : 0);
 const restGain = R => { const q = clone(R); revive(q); return heal(q, restHeal(q)); }; // 쉬면 실제로 찰 양
+const TEMPER = { at: 40, up: 15, atk: 1 }, temperCost = R => TEMPER.at + TEMPER.up * (R.fg || 0); // 무기 벼리기: 휴식처 모닥불에서 잿불을 내고 공격력을 올린다. 처음 값 at, 할 때마다 up씩 비싸지고, 한 번에 atk만큼 오른다. 화면의 글도 이 숫자를 쓴다
+function temper(R) { const p = temperCost(R); if (R.gold < p) return 0; R.gold -= p; R.fg = (R.fg || 0) + 1; R.atk += TEMPER.atk; return p; } // fg: 이번 원정에서 벼린 횟수. 옛 저장에는 없다
 const price = (R, p) => Math.round(p * (rel(R, 'scale') ? .75 : 1));
 function giveItem(R, k) { R.bag[k] = (R.bag[k] || 0) + 1; return ITEM[k].n; }
 
@@ -273,10 +292,10 @@ const evP = (R, a, k) => Math.min(100, a + R.luck * k), woundTxt = (R, p) => { c
 const EVT = [
   { id: 'bag', t: '쓰러진 원정대원', p: 'body', x: '벽에 기댄 원정대원은 이미 재가 되어 간다. 손은 아직 가방끈을 쥐고 있다.', r: R => partSt(R, 'arm') === 2 ? '당신은 남은 한 손으로 가방끈을 더듬는다.' : '', o: [{ n: '가방을 뒤진다', s: R => `${evP(R, 60, 1)}%로 붕대와 소모품 하나 · 아니면 팔 -${Math.min(R.hp.arm, 8)}`, f: R => { if (chance(R, evP(R, 60, 1))) return `${giveItem(R, 'bandage')}와 ${giveItem(R, pick(R, ['potion', 'bomb', 'acid']))}을(를) 찾았다.`; const d = Math.min(R.hp.arm, 8); R.hp.arm -= d; return `죽은 줄 알았던 손이 당신을 문다. 팔 -${d}`; } }, { n: '눈을 감겨 주고 떠난다', s: '행운 +1', f: R => { R.luck++; return '등불이 잠깐 밝아진 것 같다. 행운 +1'; } }] },
   { id: 'altar', t: '재의 교단 제단', p: 'altar', x: '붉은 돌이 제단 위에서 심장처럼 뛴다. 피를 바치라는 글귀가 닳아 있다.', r: R => R.eng === 'exec' ? '수많은 목을 벤 칼이 돌 쪽으로 기운다.' : '방패에 새긴 기사단 문장이 뜨거워진다.', o: [{ n: '피를 바친다', s: R => `${woundTxt(R, 'body')} · 상급 증강 하나`, f: R => { injure(R, 'body'); const a = pick(R, offerAugs(R, true)); if (!a) return '돌은 대답이 없다.'; addAug(R, a); return `돌이 피를 마신다. 「${AUG[a].n}」을(를) 얻었다. ${AUG[a].d}.`; } }, { n: '제단을 부순다', s: '잿불 조각 +35', f: R => { R.gold += 35; return '돌이 깨지며 잿불 조각이 흩어진다. +35'; } }, { n: '물러난다', s: '아무 일도 없다', f: () => '등 뒤에서 고동 소리가 한참 따라온다.' }] },
-  { id: 'gate', t: '창살 너머의 목소리', p: 'gate', x: '"기사님, 여기 좀 열어 주세요." 창살 너머에서 두 눈이 빛난다. 목소리가 너무 또렷하다.', r: R => partSt(R, 'head') ? '머리의 상처가 욱신거려 목소리가 둘로 들린다.' : '', o: [{ n: '창살을 연다', s: R => `${evP(R, 45, 3)}%로 ${relTxt(R, 40)} · 아니면 ${woundTxt(R, 'leg')}`, f: R => { if (chance(R, evP(R, 45, 3))) { const k = offerRels(R, 1)[0]; if (!k) { R.gold += 40; return '살아남은 상인이 잿불 조각 40개를 쥐여 준다.'; } R.rels.push(k); return `정말 사람이었다. 사례로 「${REL[k].n}」을(를) 받았다. ${REL[k].d}.`; } injure(R, 'leg'); return '재의 형상이 창살 밑으로 손을 뻗어 발목을 할퀸다. 다리가 다쳤다.'; } }, { n: '붕대를 밀어 넣어 준다', s: '붕대 하나 · 최대 체력 +6%', q: R => R.bag.bandage, f: R => { if (--R.bag.bandage <= 0) delete R.bag.bandage; grow(R, .06); return '"고맙습니다." 온기가 돌아온다. 최대 체력이 늘었다.'; } }, { n: '지나친다', s: '아무 일도 없다', f: () => '목소리는 곧 웃음소리로 바뀐다.' }] },
+  { id: 'gate', t: '창살 너머의 목소리', p: 'gate', x: '"기사님, 여기 좀 열어 주세요." 창살 너머에서 두 눈이 빛난다. 목소리가 너무 또렷하다.', r: R => partSt(R, 'head') ? '머리의 상처가 욱신거려 목소리가 둘로 들린다.' : '', o: [{ n: '창살을 연다', s: R => `${evP(R, 45, 3)}%로 ${relTxt(R, 40)} · 아니면 ${woundTxt(R, 'leg')}`, f: R => { if (chance(R, evP(R, 45, 3))) { const k = offerRels(R, 1)[0]; if (!k) { R.gold += 40; return '살아남은 상인이 잿불 조각 40개를 쥐여 준다.'; } addRel(R, k); return `정말 사람이었다. 사례로 「${REL[k].n}」을(를) 받았다. ${REL[k].d}.`; } injure(R, 'leg'); return '재의 형상이 창살 밑으로 손을 뻗어 발목을 할퀸다. 다리가 다쳤다.'; } }, { n: '붕대를 밀어 넣어 준다', s: '붕대 하나 · 최대 체력 +6%', q: R => R.bag.bandage, f: R => { if (--R.bag.bandage <= 0) delete R.bag.bandage; grow(R, .06); return '"고맙습니다." 온기가 돌아온다. 최대 체력이 늘었다.'; } }, { n: '지나친다', s: '아무 일도 없다', f: () => '목소리는 곧 웃음소리로 바뀐다.' }] },
   { id: 'forge', t: '꺼지지 않은 화덕', p: 'fire', x: '원정대가 버린 화덕에 불씨가 살아 있다. 칼을 달굴 수도, 몸을 녹일 수도 있다.', o: [{ n: '칼을 달군다', s: '공격력 +1 · 팔 -6', f: R => { R.atk++; R.hp.arm = Math.max(R.hp.arm > 0 ? 1 : 0, R.hp.arm - 6); return '손바닥이 타들어 가지만 날이 섰다. 공격력 +1'; } }, { n: '방패를 두드린다', s: '방어력 +2 · 잿불 -20', q: R => R.gold >= 20, f: R => { R.gold -= 20; R.def += 2; return '우그러진 방패가 펴졌다. 방어력 +2'; } }, { n: '몸을 녹인다', s: '체력 12% 회복', f: R => `체력 ${heal(R, sum(R.max) * .12)} 회복`, }] },
   { id: 'drill', t: '늙은 훈련 교관', p: 'body', x: '반쯤 재가 된 교관이 당신을 알아본다. "아직도 그렇게 어깨에 힘을 주나."', o: [{ n: '한 수 배운다', s: '무작위 스킬 하나 위력 +30%', f: R => { const s = R.sk.filter(k => !k.up && (SK[k.id].m || SK[k.id].blk)); if (!s.length) return '"더 가르칠 게 없군."'; const k = pick(R, s); k.up = 1; return `「${SK[k.id].n}」의 위력이 30% 올랐다.`; } }, { n: '편히 보내 준다', s: '경험치 +10', f: R => { const u = gainExp(R, 10); return u.length ? `교관은 웃으며 흩어진다. ${upTxt(R, u)}` : '교관은 웃으며 흩어진다. 경험치 +10'; } }] },
-  { id: 'well', t: '재가 고인 우물', p: 'altar', x: '우물 속에서 무언가 반짝인다. 물 대신 고운 재가 가득하다.', r: R => partSt(R, 'arm') === 2 ? '남은 팔로는 깊이 닿지 않을지도 모른다.' : '', o: [{ n: '팔을 깊이 넣는다', s: R => relPool(R).length ? `55%로 유물 하나 · 아니면 ${woundTxt(R, 'arm')}` : '건질 유물이 남지 않았다', q: R => relPool(R).length, f: R => { if (chance(R, 55)) { const k = offerRels(R, 1)[0]; if (k) { R.rels.push(k); return `「${REL[k].n}」을(를) 건졌다. ${REL[k].d}.`; } } injure(R, 'arm'); return '무언가 팔을 물고 놓지 않는다. 팔이 다쳤다.'; } }, { n: '잿불 조각을 던진다', s: '잿불 -25 · 모든 부위가 조금 낫는다', q: R => R.gold >= 25, f: R => { R.gold -= 25; return `재가 따뜻해진다. 체력 ${heal(R, sum(R.max) * .22)} 회복`; } }, { n: '떠난다', s: '아무 일도 없다', f: () => '우물은 조용하다.' }] }
+  { id: 'well', t: '재가 고인 우물', p: 'altar', x: '우물 속에서 무언가 반짝인다. 물 대신 고운 재가 가득하다.', r: R => partSt(R, 'arm') === 2 ? '남은 팔로는 깊이 닿지 않을지도 모른다.' : '', o: [{ n: '팔을 깊이 넣는다', s: R => relPool(R).length ? `55%로 유물 하나 · 아니면 ${woundTxt(R, 'arm')}` : '건질 유물이 남지 않았다', q: R => relPool(R).length, f: R => { if (chance(R, 55)) { const k = offerRels(R, 1)[0]; if (k) { addRel(R, k); return `「${REL[k].n}」을(를) 건졌다. ${REL[k].d}.`; } } injure(R, 'arm'); return '무언가 팔을 물고 놓지 않는다. 팔이 다쳤다.'; } }, { n: '잿불 조각을 던진다', s: '잿불 -25 · 모든 부위가 조금 낫는다', q: R => R.gold >= 25, f: R => { R.gold -= 25; return `재가 따뜻해진다. 체력 ${heal(R, sum(R.max) * .22)} 회복`; } }, { n: '떠난다', s: '아무 일도 없다', f: () => '우물은 조용하다.' }] }
 ];
 function rollEvent(R) { const Z = EVT.filter(e => (e.z || 1) === zone(R)), l = Z.filter(e => !R.seen.includes(e.id)), e = pick(R, l.length ? l : Z); R.seen.push(e.id); return e; }
 
@@ -287,11 +306,11 @@ function botTurn(R, B) {
   return best;
 }
 function simRun(eng, fate, hard, seed, noise = 0, top = 20) {
-  const R = newRun(eng, fate, hard, seed); const takeA = g => { const o = offerAugs(R, g); if (o.length) addAug(R, pick(R, o)); };
+  const R = newRun(eng, fate, hard, seed); const takeA = g => { const o = offerAugs(R, g); if (o.length) addAug(R, pick(R, o)); }, takeR = () => { if (!RELF.includes(R.floor)) return; const o = offerRels(R, 3); if (o.length) addRel(R, pick(R, o)); };
   while (R.floor < top) { const D = rollDoors(R), low = sum(R.hp) / sum(R.max); let k = low < .55 && D.includes('rest') ? 'rest' : low > .75 && D.includes('elite') ? 'elite' : pick(R, D.filter(x => x !== 'elite').length ? D.filter(x => x !== 'elite') : D); climb(R, k);
     if (k === 'fight' || k === 'elite' || k === 'boss') { const B = newBattle(R, k === 'fight' ? rollFight(R) : k === 'elite' ? [eliteId(R)] : [bossId(R)]); if (R.fate === 'rush') { const s = Stepper(R, B, 1); hurtMe(R, B, 5, null, s, B.en[0], '기습'); }
       let g = 0; while (alive(B).length && !dead(R) && g++ < 80) { if (sum(R.hp) < sum(R.max) * .5) { if (R.bag.potion) useItem(R, B, 'potion'); if (R.bag.bandage) useItem(R, B, 'bandage'); } if (k !== 'fight' && R.bag.bomb) useItem(R, B, 'bomb'); if (!alive(B).length) break; let c = botTurn(R, B); if (noise && rnd(R) < noise) { const u = R.sk.map((s, i) => i).filter(i => usable(R, B, R.sk[i])); c = [pick(R, u), B.en.indexOf(alive(B)[0]), pick(R, Object.keys(alive(B)[0].parts))]; } useSkill(R, B, ...c, true); }
-      if (dead(R) || g >= 80) return { win: false, floor: R.floor, cause: R.cause || 'timeout', lvl: R.lvl, turns: R.st.turns }; winBattle(R, B, k); if (k === 'boss') { if (R.floor >= top) break; crossZone(R); takeA(true); continue; } if (k === 'fight') { const o = offerSkills(R), s = pick(R, o); if (s && R.sk.length < 6) R.sk.push({ id: s, cd: 0, up: 0 }); } else if (chance(R, 50)) takeA(); else { const r = offerRels(R, 1)[0]; r && R.rels.push(r); } if (AUGF.includes(R.floor)) takeA(augGold(R.floor)); }
-    else { if (k === 'rest') heal(R, restHeal(R)); if (k === 'event') { const e = rollEvent(R), o = pick(R, e.o.filter(x => !x.q || x.q(R))); o.f(R); } if (k === 'chest') { const r = offerRels(R, 1)[0]; r && R.rels.push(r); } if (k === 'shop' && R.gold > 32) { R.gold -= 32; giveItem(R, 'potion'); } if (AUGF.includes(R.floor)) takeA(augGold(R.floor)); } }
+      if (dead(R) || g >= 80) return { win: false, floor: R.floor, cause: R.cause || 'timeout', lvl: R.lvl, turns: R.st.turns }; winBattle(R, B, k); if (k === 'boss') { if (R.floor >= top) break; crossZone(R); takeA(true); continue; } if (k === 'fight') { const o = offerSkills(R), s = pick(R, o); if (s && R.sk.length < 6) R.sk.push({ id: s, cd: 0, up: 0 }); } else if (chance(R, 50)) takeA(); else { const r = offerRels(R, 1)[0]; r && addRel(R, r); } if (AUGF.includes(R.floor)) takeA(augGold(R.floor)); takeR(); }
+    else { if (k === 'rest') { heal(R, restHeal(R)); while (temper(R)); } if (k === 'event') { const e = rollEvent(R), o = pick(R, e.o.filter(x => !x.q || x.q(R))); o.f(R); } if (k === 'chest') { const r = offerRels(R, 1)[0]; r && addRel(R, r); } if (k === 'shop' && R.gold > 32) { R.gold -= 32; giveItem(R, 'potion'); } if (AUGF.includes(R.floor)) takeA(augGold(R.floor)); takeR(); } }
   return { win: true, floor: R.floor, lvl: R.lvl, turns: R.st.turns, hp: sum(R.hp) / sum(R.max) };
 }

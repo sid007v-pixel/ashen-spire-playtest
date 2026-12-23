@@ -1,110 +1,144 @@
 // 잿빛 첨탑 원샷판 - 공격 움직임. 스킬마다 자세(PP), 순서와 세기(MV), 맞는 순간의 그림(MFX)을 여기 모았다.
-// 규칙은 하나도 없다. ui.js의 blow, impact가 이 표를 읽어 돌린다. 숫자만 바꾸면 손맛이 바뀐다.
-// 때리는 자리는 적 부위의 좌표에서 그때그때 계산한다(ui.js solve). 화면 배치나 적 그림이 바뀌어도 고칠 것이 없다.
+// 규칙은 하나도 없다. ui.js의 blow, key가 이 표를 읽어 돌린다. 숫자만 바꾸면 손맛이 바뀐다.
+// 때리는 자리는 확대된 적의 부위 좌표에서 그때그때 계산한다(ui.js solve). 화면 배치나 적 그림이 바뀌어도 고칠 것이 없다.
 
-/* ---------- 자세 ---------- art.js의 PP와 같은 좌표. 발 가운데가 (0,0), 위가 +
-   e, h, tip 무기 팔꿈치·손·무기 끝 / se, sh 방패 팔꿈치·손 / fr, fl 오른발·왼발 / lean 기울기, sit 앉는 정도, x 앞뒤 */
-const mvPose = (lean, sit, x, e, h, tip, se, sh, fr = [9, 4], fl = [-9, 4]) => ({ lean, sit, x, e, h, tip, se, sh, fr, fl });
+/* ---------- 자세 ---------- 적는 법은 art.js의 '내 캐릭터' 위에 있다. 적지 않은 것은 서 있는 자세(STAND) 그대로다. 각도는 이어서 적는다: R의 위가 110에서 5면 머리 위로 내려치고, -130에서 5면 아래로 퍼 올린다 */
+const AIR = { FR: [8, -15, 25], FL: [-6, 13, 20] }; // 뛰어올랐을 때의 두 발
+const VP0 = { vw: 80, hy: 10, L: [-40, -14, 28], N: [-40, 4, 0] }; // 준비 동작: 앞쪽 대각선에서 본다. 가슴과 얼굴이 보인다
+const VP1 = { vw: 110, yaw: 4, tw: -6, hy: 0, hd: -5, L: [-104, -28, 27], N: [-84, 4, 0], FL: [4, 33, 5] }; // 닿는 순간: 오른 어깨가 나가고 방패 팔은 뒤로
+const VP2 = { vw: 114, yaw: -4, tw: -24, hy: 6, L: [-120, -28, 28], N: [-98, 6, 0], FL: [4, 34, 5] }; // 끝까지 휘두른 뒤
 Object.assign(PP, {
-  // 방패 치기: 몸을 틀었다가 방패 모서리로 짧게 친다
-  strike0: mvPose(-7, 6, -5, [15, 30], [21, 21], [38, 35], [-18, 36], [-17, 29], [10, 4], [-13, 4]),
-  strike1: mvPose(15, 4, 8, [10, 30], [4, 24], [-16, 12], [8, 49], [29, 54], [19, 4], [-13, 4]),
-  // 방패 밀치기: 낮게 웅크렸다가 온몸으로 밀고 나간다
-  shove0: mvPose(4, 13, -7, [14, 28], [12, 18], [-8, 6], [2, 40], [13, 37], [6, 4], [-15, 4]),
-  shove1: mvPose(19, 6, 10, [13, 38], [18, 36], [-2, 20], [15, 47], [32, 48], [21, 4], [-17, 7]),
-  shove2: mvPose(23, 8, 10, [14, 38], [20, 38], [0, 20], [16, 46], [35, 47], [23, 4], [-19, 9]),
-  // 발목 걷어차기: 다리를 접었다가 뻗는다
-  kick0: mvPose(6, 7, -3, [16, 32], [18, 22], [32, 10], [-10, 40], [-4, 34], [2, 13], [-8, 4]),
-  kick1: mvPose(-15, 1, 6, [17, 34], [26, 26], [40, 12], [-18, 38], [-26, 34], [37, 21], [-7, 4]),
-  // 강타: 두 손으로 어깨 뒤까지 넘겼다가 비스듬히 끝까지 내려친다
-  smash0: mvPose(-13, 5, -5, [9, 58], [-5, 67], [-28, 56], [-9, 52], [-4, 58], [10, 4], [-13, 4]),
-  smash1: mvPose(14, 5, 8, [24, 47], [35, 46], [62, 42], [0, 44], [12, 40], [21, 4], [-13, 4]),
-  smash2: mvPose(21, 10, 8, [22, 34], [30, 21], [42, -3], [-14, 36], [-19, 27], [22, 4], [-13, 4]),
+  // 방패 밀치기(strike, 기본 공격): 뒷발에 무게를 실었다가 몸째로 방패를 곧게 내민다
+  strike0: pose({ ...VP0, vw: 96, z: -5, sit: 16, yaw: 2, tw: -16, lean: 5, L: [-46, -14, 21], N: [-30, 4, 0], R: [128, -36, 29], W: [-20, 112] }),
+  strike1: pose({ vw: 88, z: 14, sit: 14, yaw: 32, tw: 44, lean: 21, hd: -4, hy: 4, L: [-4, 5, 39], N: [-14, 2, -10], R: [150, -34, 30], W: [0, 132], FR: [7, -31, 9], FL: [4, 36, 5] }),
+  // 방패 치기(shove, 기절): 방패를 오른쪽 허리 아래로 감았다가, 일어서며 왼쪽 머리 위까지 올려 휘두른다
+  shove0: pose({ vw: 74, hy: 8, z: -4, sit: 19, yaw: 32, tw: 50, lean: 14, hd: -2, L: [40, -36, 30], N: [8, -6, 24], R: [150, -34, 28], W: [-10, 112], FL: [-4, 26, 5] }),
+  shove1: pose({ vw: 86, hy: 2, z: 12, sit: 9, yaw: 14, tw: 14, lean: 7, hd: -4, L: [-6, 12, 38], N: [-22, 18, -20], R: [150, -30, 30], W: [0, 124], FR: [7, -30, 9], FL: [4, 34, 5] }),
+  shove2: pose({ vw: 100, hy: 0, z: 14, sit: 3, yaw: -6, tw: -22, lean: -3, hd: 2, L: [-46, 44, 38], N: [-54, 32, -34], R: [124, -40, 30], W: [0, 118], FR: [7, -30, 10], FL: [4, 36, 5] }),
+  // 발목 걷어차기: 무릎을 당겼다가 발바닥으로 뻗는다
+  kick0: pose({ ...VP0, sit: 5, yaw: 6, tw: 14, lean: -2, L: [-30, 0, 26], R: [120, -30, 29], W: [0, 106], FR: [7, 16, 34], FL: [-2, 0, 5] }),
+  kick1: pose({ vw: 100, z: -4, sit: 3, yaw: -10, tw: 24, lean: -10, hd: 10, hy: 8, L: [-10, -14, 30], N: [-30, 6, 0], R: [150, -14, 34], W: [0, 142], FR: [2, 46, 22], FL: [-3, 2, 5] }), // 딛는 발은 골반 바로 아래에 붙이고 다리를 편다. 차는 발을 높여야 몸이 저절로 내려온다
+  kickL: pose({ vw: 100, z: -4, sit: 5, yaw: -10, tw: 24, lean: -8, hd: 8, hy: 8, L: [-10, -14, 30], N: [-30, 6, 0], R: [150, -14, 34], W: [0, 142], FR: [2, 47, 48], FL: [-3, 2, 5] }), // 낮은 화면에서 머리가 글 상자에 닿을 때만, 차는 발을 이만큼까지 더 높인다
+  // 강타: 어깨 뒤까지 넘겼다가 비스듬히 끝까지 내려친다
+  smash0: pose({ ...VP0, z: -5, sit: 13, yaw: 26, tw: 34, lean: 2, R: [140, 58, 29], W: [-10, 128] }),
+  smash1: pose({ ...VP1, z: 12, sit: 14, lean: 18, R: [-34, -24, 38], W: [-54, 4] }),
+  smash2: pose({ ...VP2, z: 14, sit: 22, lean: 26, hd: -4, R: [-36, -48, 41], W: [-42, -36] }),
   // 연속 베기: 내려 베고, 올려 베고, 찌른다
-  flurry0: mvPose(-4, 3, -3, [20, 50], [15, 62], [0, 84], [-15, 34], [-15, 25]),
-  flurry1: mvPose(8, 3, 6, [23, 45], [32, 45], [58, 52], [-15, 34], [-17, 26], [15, 4], [-10, 4]),
-  flurry2: mvPose(9, 5, 6, [12, 33], [5, 27], [-20, 12], [-17, 34], [-20, 28], [15, 4], [-10, 4]),
-  flurry3: mvPose(10, 3, 7, [23, 41], [33, 40], [59, 45], [-16, 34], [-19, 27], [17, 4], [-10, 4]),
-  flurry4: mvPose(0, 1, 4, [22, 51], [24, 65], [30, 92], [-16, 34], [-18, 26], [15, 4], [-10, 4]),
-  flurry5: mvPose(-3, 7, -2, [8, 37], [0, 38], [27, 42], [-14, 38], [-8, 34], [12, 4], [-14, 4]),
-  flurry6: mvPose(17, 6, 12, [27, 45], [42, 45], [70, 47], [-18, 34], [-26, 28], [26, 4], [-16, 4]),
-  // 휩쓸기: 낮게 돌면서 크게 두른다
-  sweep0: mvPose(-9, 10, -4, [4, 41], [-13, 39], [-40, 28], [-17, 34], [-21, 27], [10, 4], [-14, 4]),
-  sweep1: mvPose(9, 9, 6, [24, 42], [35, 38], [62, 38], [-17, 36], [-24, 34], [17, 4], [-15, 4]),
-  sweep2: mvPose(3, 4, 4, [22, 47], [30, 57], [47, 78], [-17, 36], [-24, 34], [15, 4], [-13, 4]),
-  // 철퇴 반격: 방패로 받아 낸 자세에서 아래로 뺀 철퇴를 퍼 올린다
-  mace0: mvPose(-5, 13, -5, [12, 28], [3, 15], [-22, 4], [2, 43], [15, 44], [9, 4], [-14, 4]),
-  mace1: mvPose(9, 1, 8, [24, 42], [35, 50], [55, 67], [-16, 36], [-21, 28], [19, 4], [-12, 4]),
-  mace2: mvPose(-6, 0, 6, [18, 55], [19, 69], [10, 95], [-18, 36], [-24, 30], [16, 4], [-11, 4]),
+  flurry0: pose({ ...VP0, sit: 10, yaw: 22, tw: 30, lean: 6, R: [112, 42, 28], W: [-6, 112] }),
+  flurry1: pose({ ...VP1, z: 7, sit: 11, lean: 14, tw: 4, R: [4, -12, 36], W: [-16, 34], vw: 98 }),
+  flurry2: pose({ ...VP2, z: 9, sit: 16, lean: 21, R: [-46, -58, 38], W: [-66, -42], vw: 100 }),
+  flurry3: pose({ ...VP1, z: 9, sit: 11, lean: 11, R: [6, -14, 39], W: [-10, 16], vw: 100 }),
+  flurry4: pose({ ...VP1, vw: 102, z: 9, sit: 6, yaw: 16, tw: 16, lean: 4, L: [-60, -20, 26], N: [-50, 4, 0], R: [30, 14, 36], W: [10, 62] }),
+  flurry5: pose({ ...VP0, vw: 102, z: 0, sit: 15, yaw: 26, tw: 30, lean: 10, R: [116, -20, 25], W: [-8, 25] }),
+  flurry6: pose({ ...VP1, z: 18, sit: 20, tw: -18, lean: 18, L: [-140, -20, 30], N: [-120, 4, 0], R: [0, 2, 39], W: [-4, 10], FR: [7, -30, 8], FL: [4, 42, 5] }),
+  // 휩쓸기: 한 바퀴 돌면서 허리 높이로 크게 두른다
+  sweep0: pose({ ...VP0, sit: 20, yaw: 36, tw: 50, lean: 9, R: [150, -14, 30], W: [128, 24] }),
+  sweep1: pose({ ...VP1, z: 9, sit: 19, tw: 0, lean: 14, hd: -4, R: [6, -20, 39], W: [-34, -2], FL: [-2, 35, 5] }),
+  sweep2: pose({ ...VP2, z: 9, sit: 18, tw: -14, lean: 15, R: [-50, -10, 38], W: [-78, 12], FL: [-2, 35, 5], yaw: 2 }),
+  // 철퇴 반격: 방패로 받아 낸 자세에서 뒤로 뺀 철퇴를 아래에서 퍼 올린다
+  mace0: pose({ ...VP0, z: -3, sit: 22, yaw: 34, tw: 46, lean: 14, hd: 6, L: [-36, -4, 29], N: [-34, 8, 0], R: [150, -34, 30], W: [150, 24] }),
+  mace1: pose({ ...VP1, z: 11, sit: 10, lean: 8, R: [-36, -14, 35], W: [-20, 40] }),
+  mace2: pose({ ...VP2, z: 11, sit: 4, lean: -5, hd: -6, R: [-14, 44, 39], W: [-16, 92] }),
   // 투구 깨기: 뛰어올라 정수리에 내리꽂는다
-  helm0: mvPose(8, 16, -4, [15, 29], [13, 18], [-8, 4], [-12, 36], [-10, 28], [9, 4], [-12, 4]),
-  helm1: mvPose(-12, 0, 0, [13, 59], [8, 72], [-10, 92], [-16, 44], [-24, 48], [14, 17], [-5, 13]),
-  helm2: mvPose(17, 2, 8, [25, 47], [35, 46], [60, 36], [-15, 38], [-24, 40], [17, 15], [-13, 11]),
-  helm3: mvPose(22, 15, 6, [22, 33], [30, 20], [50, 1], [-15, 34], [-22, 32], [17, 4], [-14, 4]),
+  helm0: pose({ ...VP0, sit: 28, yaw: 18, tw: 20, lean: 26, hd: -8, L: [-40, -40, 28], N: [-34, 14, 0], R: [60, -70, 33], W: [0, 60] }),
+  helm1: pose({ ...VP0, sit: -2, yaw: 16, tw: 20, lean: -8, hd: 14, L: [-10, 0, 36], N: [-18, 0, 0], R: [14, 98, 34], W: [4, 138], ...AIR }),
+  helm2: pose({ ...VP1, z: 9, sit: 4, lean: 30, hd: 6, R: [-24, -26, 39], W: [-46, -4], ...AIR }),
+  helm3: pose({ ...VP2, z: 14, sit: 28, lean: 28, hd: -8, R: [-10, -50, 41], W: [-14, -39] }),
   // 쇄골 강타: 방패로 팔을 걷어 올리고, 돌아서 위에서 찍는다
-  collar0: mvPose(4, 5, 4, [17, 34], [20, 24], [38, 18], [9, 50], [25, 57], [14, 4], [-11, 4]),
-  collar1: mvPose(-8, 2, 0, [18, 57], [22, 68], [44, 84], [-14, 40], [-18, 36], [11, 4], [-10, 4]),
-  collar2: mvPose(13, 5, 7, [24, 44], [33, 42], [57, 30], [-14, 38], [-20, 32], [19, 4], [-12, 4]),
-  collar3: mvPose(16, 12, 7, [15, 31], [10, 19], [-13, 5], [-15, 36], [-21, 30], [20, 4], [-13, 4]),
+  collar0: pose({ vw: 88, z: 7, sit: 9, yaw: 30, tw: 40, lean: 10, hy: 4, L: [2, 36, 36], N: [-10, 26, 14], R: [140, 40, 29], W: [0, 110], FL: [4, 30, 5] }),
+  collar1: pose({ ...VP0, z: 6, sit: 8, yaw: 22, tw: 30, lean: 2, L: [-16, -10, 34], R: [150, 74, 32], W: [-6, 128] }),
+  collar2: pose({ ...VP1, z: 11, sit: 5, lean: 12, R: [-32, -20, 38], W: [-54, 8], side: 0 }),
+  collar3: pose({ ...VP2, z: 12, sit: 21, lean: 24, R: [-30, -48, 41], W: [-36, -37] }),
   // 처형: 큰 칼을 뒤로 길게 빼고 멈췄다가 목 높이로 한 번에 긋는다
-  execute0: mvPose(-8, 9, -7, [2, 43], [-15, 42], [-52, 40], [-8, 42], [-10, 40], [9, 4], [-16, 4]),
-  execute1: mvPose(12, 4, 9, [25, 50], [35, 52], [72, 53], [-14, 40], [-20, 34], [22, 4], [-15, 4]),
-  execute2: mvPose(15, 9, 10, [26, 42], [38, 38], [72, 22], [-15, 38], [-22, 34], [24, 4], [-17, 4]),
+  execute0: pose({ ...VP0, z: -4, sit: 20, yaw: 38, tw: 52, lean: 9, hd: 6, R: [150, -8, 30], W: [118, 26] }),
+  execute1: pose({ ...VP1, z: 20, sit: -3, tw: -10, lean: 2, side: -7, R: [-30, 14, 38], W: [-26, 37], FR: [7, -31, 8], FL: [4, 45, 5] }),
+  execute2: pose({ ...VP2, z: 20, sit: 0, tw: -24, lean: 6, side: -7, R: [-46, 10, 40], W: [-62, 21], FR: [7, -31, 8], FL: [4, 45, 5], vw: 128 }),
   // 심판: 큰 칼을 하늘로 세우고 높이 떠서 땅까지 가른다
-  verdict0: mvPose(0, 14, -4, [14, 38], [10, 32], [6, 70], [-6, 40], [2, 34], [9, 4], [-12, 4]),
-  verdict1: mvPose(-15, 0, -2, [11, 60], [3, 75], [-12, 109], [-8, 54], [-5, 65], [13, 19], [-6, 15]),
-  verdict2: mvPose(19, 2, 8, [25, 45], [35, 42], [70, 29], [-6, 44], [6, 42], [18, 16], [-13, 12]),
-  verdict3: mvPose(25, 17, 7, [22, 28], [31, 14], [66, 2], [-13, 32], [-18, 26], [20, 4], [-16, 4]),
+  verdict0: pose({ ...VP0, sit: 26, yaw: 14, tw: 14, lean: 14, hd: 8, R: [10, -14, 30], W: [0, 84] }),
+  verdict1: pose({ ...VP0, sit: -3, yaw: 10, tw: 14, lean: -12, hd: 18, L: [-8, 6, 38], N: [-16, 0, 0], R: [10, 100, 37], W: [4, 138], ...AIR }),
+  verdict2: pose({ ...VP1, z: 9, sit: 6, lean: 33, hd: 2, R: [-18, -30, 41], W: [-30, -18], ...AIR }),
+  verdict3: pose({ ...VP2, z: 14, sit: 31, lean: 26, hd: -24, R: [-6, -46, 41], W: [-8, -37], vw: 128 }),
   // 모래 뿌리기: 칼끝으로 바닥의 재를 퍼 올린다
-  sand0: mvPose(13, 16, -2, [16, 26], [18, 13], [36, 2], [-14, 34], [-15, 26], [10, 4], [-13, 4]),
-  sand1: mvPose(3, 1, 6, [24, 46], [35, 53], [52, 74], [-16, 34], [-20, 26], [18, 4], [-11, 4]),
+  sand0: pose({ ...VP0, sit: 27, yaw: 30, tw: 40, lean: 26, hd: -4, L: [-24, -24, 30], R: [70, -70, 35], W: [0, -40] }),
+  sand1: pose({ ...VP1, vw: 98, z: 9, sit: 10, tw: 4, lean: 10, L: [-60, -14, 27], N: [-50, 4, 0], R: [4, 10, 38], W: [-6, 48] }),
   // 위협: 발을 구르며 칼끝을 겨눈다
-  threat0: mvPose(-8, 1, -3, [16, 57], [13, 70], [12, 97], [-15, 36], [-17, 30], [12, 16], [-9, 4]),
-  threat1: mvPose(9, 6, 6, [25, 46], [38, 47], [65, 51], [-17, 36], [-24, 32], [21, 4], [-14, 4])
+  threat0: pose({ ...VP0, z: -3, sit: 4, yaw: 22, tw: 30, lean: -5, R: [120, 58, 32], W: [-6, 112], FL: [0, 18, 24] }),
+  threat1: pose({ ...VP1, vw: 92, z: 10, sit: 17, yaw: 10, tw: 0, lean: 15, L: [-80, -14, 30], N: [-66, 4, 0], R: [10, 6, 33], W: [-46, 36], FL: [2, 34, 5] })
 });
-
 /* ---------- 순서와 세기 ----------
    tr 자국을 남기는 것: blade 날, shield 방패, foot 발 / wp 손에 드는 것(없으면 칼) / dark 배경을 어둡게(1~3)
-   wind 준비 동작: [자세, 밀리초, { k 적에게 다가간 정도 0~1, lift 뛰어오른 높이, hop 이동 중 튀는 높이, ez 빠르기, spin 돌아선 모습, glint 칼끝 빛 }]
+   zoom 적을 확대하는 배율 / k 적에게 닿을 때 내 크기(서 있을 때가 1. 다가가면 카메라도 따라가므로 줄지 않는다) / slow 치명타가 닿는 순간 느려지는 시간(밀리초). 치명타가 아니면 안 느려진다
+   wind 준비 동작: [자세, 밀리초, { k 적에게 다가간 정도 0~1, lift 뛰어오른 높이, hop 이동 중 튀는 높이, ez 빠르기(없으면 모으기 gather), spin 한 바퀴 돌기, glint 칼끝 빛, coil 같은 자세에서 더 감기, wait 다음 동작까지 기다리는 시간(없으면 밀리초와 같다) }]
    hits 타격마다: pre 앞 동작 / p 닿는 자세, ms 닿기까지 / hs 맞는 순간 멈추는 시간 / pow 적이 밀리는 세기 / lift 적이 뜨는 높이
-                  fx 맞는 그림(MFX), a 방향(라디안), snd 소리 / after 닿은 뒤 끝까지 휘두르는 동작 / rest 그다음 숨 / still 긋고 나서 맞기까지 멈춤
+                  n 무기의 어디로 닿나(0 손잡이, 1 끝, 없으면 .7), at 'neck' 머리 대신 목, 'ankle' 다리의 발목, point 칼끝으로 겨눔, up 몸을 이만큼 올림(방해 스킬만), gap 닿기 전 남기는 틈, reel 맞은 뒤 비틀거림 / fx 맞는 그림(MFX), a 방향(라디안), snd 소리 / after 닿은 뒤 끝까지 휘두르는 동작 / rest 그다음 숨 / still 긋고 나서 맞기까지 멈춤
    타격이 표보다 많으면 마지막 줄을 되풀이한다. 새 공격 스킬을 더하면 여기에 한 줄 적는다. 없으면 강타의 움직임을 쓴다 */
 const MV = {
-  strike: { tr: 'shield', wind: [['strike0', 110, { k: .1, ez: 'out' }]], hits: [{ p: 'strike1', ms: 75, hs: 55, pow: 1.1, fx: 'bash', a: -.5, snd: 'clang', rest: 90 }], home: 190 },
-  shove: { tr: 'shield', wind: [['shove0', 170, { k: 0, ez: 'out', dust: 1 }]], hits: [{ p: 'shove1', ms: 120, hs: 90, pow: 3.6, fx: 'push', a: -.15, snd: 'push', after: [['shove2', 120, { k: 1, dx: 12, ez: 'out' }]], rest: 90 }], home: 230 },
-  kick: { tr: 'foot', wind: [['kick0', 110, { k: .55, ez: 'out', hop: 8 }]], hits: [{ p: 'kick1', ms: 70, hs: 60, pow: 1.7, fx: 'kick', a: -.1, snd: 'kick', rest: 100 }], home: 200 },
-  smash: { tr: 'blade', wind: [['smash0', 200, { k: .15, ez: 'out' }]], hits: [{ p: 'smash1', ms: 80, hs: 95, pow: 2.6, fx: 'cleave', a: .85, snd: 'heavy', after: [['smash2', 80, { k: 1, ez: 'out', tr: 1 }]], rest: 120 }], home: 220 },
-  flurry: { tr: 'blade', wind: [['flurry0', 90, { k: .5, ez: 'out' }]], hits: [
-    { p: 'flurry1', ms: 55, hs: 35, pow: .9, fx: 'cut', a: .9, snd: 'cut', after: [['flurry2', 60, { k: 1, tr: 1 }]], rest: 25 },
-    { p: 'flurry3', ms: 55, hs: 35, pow: .9, fx: 'cut', a: -.9, snd: 'cut', after: [['flurry4', 60, { k: 1, tr: 1 }]], rest: 25 },
-    { pre: [['flurry5', 90, { k: .7, ez: 'out' }]], p: 'flurry6', ms: 60, hs: 80, pow: 2, fx: 'stab', a: -.05, snd: 'stab', rest: 110 }], home: 200 },
-  sweep: { tr: 'blade', all: 1, wind: [['sweep0', 160, { k: .4, ez: 'out' }], ['sweep0', 60, { k: .8, spin: 1 }]], hits: [{ p: 'sweep1', ms: 90, hs: 60, pow: 2, fx: 'cross', a: .05, snd: 'cut', whoosh: 'sweep', after: [['sweep2', 90, { k: 1, tr: 1 }]], rest: 90 }], home: 220 },
-  mace: { tr: 'blade', wp: 'mace', wind: [['mace0', 180, { k: .2, ez: 'out', forge: 1 }]], hits: [{ p: 'mace1', ms: 85, hs: 105, pow: 2.8, lift: 14, fx: 'mace', a: -1.1, snd: 'mace', after: [['mace2', 100, { k: 1, ez: 'out', tr: 1 }]], rest: 110 }], home: 230 },
-  helm: { tr: 'blade', wind: [['helm0', 120, { k: .1, ez: 'out', dust: 1 }], ['helm1', 170, { k: .75, lift: 34, ez: 'out' }]], hits: [{ p: 'helm2', ms: 75, hs: 90, pow: 2.2, down: 1, fx: 'helm', a: 1.3, snd: 'helm', after: [['helm3', 90, { k: 1, land: 1, ez: 'in', tr: 1, dust: 1 }]], rest: 110 }], home: 230 },
-  collar: { tr: 'blade', wind: [['collar0', 110, { k: .9, ez: 'in', tap: 1 }], ['collar1', 90, { k: .85, spin: 1 }], ['collar1', 60, { k: .9 }]], hits: [{ p: 'collar2', ms: 70, hs: 90, pow: 2.3, down: 1, fx: 'cross', a: 1.15, snd: 'heavy', after: [['collar3', 80, { k: 1, tr: 1 }]], rest: 110 }], home: 220 },
-  execute: { tr: 'blade', wp: 'great', dark: 2, wind: [['execute0', 190, { k: 0, ez: 'out', forge: 1 }], ['execute0', 170, { k: .08, glint: 1 }]], hits: [{ p: 'execute1', ms: 70, still: 170, hs: 130, pow: 3.4, fx: 'execute', a: -.04, snd: 'exec', after: [['execute2', 70, { k: 1, dx: 8, tr: 1 }]], rest: 170 }], home: 260 },
-  verdict: { tr: 'blade', wp: 'great', dark: 2, wind: [['verdict0', 170, { k: 0, ez: 'out', forge: 1, dust: 1 }], ['verdict1', 210, { k: .7, lift: 46, ez: 'out', glint: 1 }]], hits: [{ p: 'verdict2', ms: 85, hs: 130, pow: 3.4, down: 1, fx: 'verdict', a: 1.5, snd: 'judge', after: [['verdict3', 85, { k: 1, land: 1, ez: 'in', tr: 1, dust: 1 }]], rest: 190 }], home: 260 },
+  strike: { tr: 'shield', zoom: 1.75, k: 1.04, slow: 150, wind: [['strike0', 165, { k: .04 }]], hits: [{ p: 'strike1', n: .8, ms: 68, hs: 40, pow: 1.5, fx: 'bash', a: -.1, snd: 'clang', rest: 80 }], home: 220 },
+  shove: { tr: 'shield', zoom: 1.8, k: 1.06, slow: 170, wind: [['shove0', 230, { k: .06, dust: 1 }]], hits: [{ p: 'shove1', n: .9, ms: 88, hs: 55, pow: 2.6, lift: 7, reel: 1, fx: 'upper', a: -1.05, snd: 'push', after: [['shove2', 125, { k: 1, tr: 1 }]], rest: 110 }], home: 260 },
+  kick: { tr: 'foot', zoom: 1.6, k: 1, slow: 150, wind: [['kick0', 190, { k: .45, hop: 8 }]], hits: [{ p: 'kick1', at: 'ankle', ms: 52, hs: 40, pow: 1.7, fx: 'kick', a: -.1, snd: 'kick', rest: 75 }], home: 230 },
+  smash: { tr: 'blade', zoom: 1.95, k: 1.06, slow: 190, wind: [['smash0', 265, { k: .05 }]], hits: [{ p: 'smash1', n: .55, ms: 80, hs: 60, pow: 2.6, fx: 'cleave', a: .85, snd: 'heavy', after: [['smash2', 90, { k: 1, tr: 1 }]], rest: 95 }], home: 260 },
+  flurry: { tr: 'blade', zoom: 1.8, k: 1.05, slow: 150, wind: [['flurry0', 160, { k: .4 }]], hits: [
+    { p: 'flurry1', n: .55, ms: 54, hs: 25, pow: .9, fx: 'cut', a: .9, snd: 'cut', after: [['flurry2', 72, { k: 1, tr: 1 }]], rest: 0 },
+    { p: 'flurry3', n: .55, ms: 56, hs: 25, pow: .9, fx: 'cut', a: -.9, snd: 'cut', after: [['flurry4', 72, { k: 1, tr: 1 }]], rest: 0 },
+    { pre: [['flurry5', 125, { k: .72 }]], p: 'flurry6', n: .45, ms: 56, hs: 50, pow: 2, fx: 'stab', a: -.25, snd: 'stab', rest: 75 }], home: 230 },
+  sweep: { tr: 'blade', all: 1, zoom: 1.6, k: 1.02, slow: 170, wind: [['sweep0', 185, { k: .3 }], ['sweep0', 165, { k: .8, spin: 1, ez: 'even' }]], hits: [{ p: 'sweep1', ms: 70, hs: 40, pow: 2, fx: 'cross', a: .05, snd: 'cut', whoosh: 'sweep', after: [['sweep2', 85, { k: 1, tr: 1 }]], rest: 85 }], home: 250 },
+  mace: { tr: 'blade', wp: 'mace', zoom: 1.95, k: 1.06, slow: 190, wind: [['mace0', 245, { k: .14, forge: 1 }]], hits: [{ p: 'mace1', ms: 82, hs: 65, pow: 2.8, lift: 14, fx: 'mace', a: -1.1, snd: 'mace', after: [['mace2', 105, { k: 1, tr: 1 }]], rest: 95 }], home: 270 },
+  helm: { tr: 'blade', zoom: 1.95, k: 1.04, slow: 190, wind: [['helm0', 165, { k: .08, dust: 1 }], ['helm1', 215, { k: .72, lift: 40, ez: 'hang' }]], hits: [{ p: 'helm2', aim: 0, n: .5, ms: 72, hs: 55, pow: 2.2, down: 1, fx: 'helm', a: 1.3, snd: 'helm', after: [['helm3', 95, { k: 1, land: 1, tr: 1, dust: 1 }]], rest: 95 }], home: 270 },
+  collar: { tr: 'blade', zoom: 1.9, k: 1.06, slow: 190, wind: [['collar0', 135, { k: .8, tap: 1, ez: 'even' }], ['collar1', 195, { k: .78 }]], hits: [{ p: 'collar2', n: .5, ms: 66, hs: 90, pow: 2.3, down: 1, fx: 'cross', a: 1.15, snd: 'heavy', after: [['collar3', 110, { k: 1, tr: 1 }]], rest: 70 }], home: 260 },
+  execute: { tr: 'blade', dark: 2, zoom: 1.95, k: 1.08, slow: 220, wind: [['execute0', 260, { k: 0, forge: 1 }], ['execute0', 130, { k: .05, coil: 1, glint: 1 }]], hits: [{ p: 'execute1', aim: 0, n: .5, at: 'neck', ms: 70, still: 150, hs: 75, pow: 2.8, fx: 'execute', a: -.04, snd: 'exec', after: [['execute2', 230, { k: 1, hold: .42, tr: 1, ez: 'glide', wait: 80 }]], rest: 90 }], home: 300 },
+  verdict: { tr: 'blade', dark: 2, zoom: 2.0, k: 1.04, slow: 220, wind: [['verdict0', 210, { k: 0, forge: 1, dust: 1 }], ['verdict1', 260, { k: .68, lift: 52, ez: 'hang', glint: 1 }]], hits: [{ p: 'verdict2', aim: 0, n: .5, ms: 76, hs: 75, pow: 3.4, down: 1, fx: 'verdict', a: 1.5, snd: 'judge', after: [['verdict3', 95, { k: 1, land: 1, tr: 1, dust: 1 }]], rest: 110 }], home: 310 },
   // 피해가 없는 방해 스킬
-  sand: { cast: 1, tr: 'blade', wind: [['sand0', 150, { k: .15, ez: 'out' }]], hits: [{ p: 'sand1', ms: 80, k: .35, pow: 1, fx: 'sand', a: -.6, snd: 'sand', rest: 200 }], home: 200 },
-  threat: { cast: 1, wind: [['threat0', 150, { k: 0, ez: 'out' }]], hits: [{ p: 'threat1', ms: 80, k: .3, pow: 1.6, fx: 'threat', a: 0, snd: 'roar', rest: 240 }], home: 220 }
+  sand: { cast: 1, tr: 'blade', zoom: 1.55, k: 1.02, slow: 0, wind: [['sand0', 200, { k: .1 }]], hits: [{ p: 'sand1', up: 13, ms: 62, k: .9, pow: 1, fx: 'sand', a: -.6, snd: 'sand', rest: 185 }], home: 230 },
+  threat: { cast: 1, zoom: 1.4, k: 1.05, slow: 0, wind: [['threat0', 205, { k: 0 }]], hits: [{ p: 'threat1', n: 1, gap: 13, point: 1, ms: 66, k: 1, pow: 1.6, fx: 'threat', a: 0, snd: 'roar', rest: 235 }], home: 250 }
 };
-const mvOf = id => MV[id] || (SK[id] && SK[id].m ? MV.smash : null);
+const mvOf = id => suit.mv[id] || MV[id] || (SK[id] && SK[id].m ? MV.smash : null);
 
-/* ---------- 닿는 자리 ---------- 자세에서 무기 끝, 방패 앞, 발끝이 발 가운데로부터 얼마나 떨어졌는지. [오른쪽, 위] */
-const mvAt = (P, x, y) => [P.x + x + P.lean * y / 60, y - P.sit];
+PP.bash = PP.strike1;
+
+/* ---------- 속도와 탄력 ---------- 자세 사이를 고르게 잇지 않는다. 칸마다 자리뿐 아니라 빠르기도 이어받아서, 앞 동작의 힘이 다음 동작으로 넘어간다(빠르기가 툭 꺾이지 않는다)
+   gather 모으기: 느리게 시작해 모으고, 끝에서 아주 조금 더 당기며 버틴다 / whip 휘두르기: 갈수록 빨라져 닿는 순간이 가장 빠르다. 골반, 가슴, 팔, 무기 차례로 늦게 터진다
+   back 되돌아오기: 천천히 출발해 끝에서 조금 지나쳤다가 제자리 / hang 뛰어오르기: 솟았다가 꼭대기에서 머문다 / spring 풀기(적지 않으면 이것): 받은 힘만큼 지나쳤다가 용수철처럼 한두 번 되돌아와 멈춘다. 먼 관절일수록 늦고 더 출렁인다 */
+let BOUNCE = 1; // 움직임 줄이기를 켜면 0. 지나침과 늘어남이 없어진다
+const S5 = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * t * (10 - 15 * t + 6 * t * t);
+// 관절마다 [휘두를 때(1보다 작으면 길의 그만큼에서 먼저 도착, 크면 갈수록 빨라지는 가파름), 모을 때 늦게 시작하는 정도, 용수철이 가라앉는 정도(1이면 안 출렁임), 용수철의 빠르기, 되돌아올 때 지나치는 정도]
+const JOINT = { yaw: [.76, 0, .74, 1.3, .035], x: [.8, 0, .85, 1.1, .02], z: [.84, 0, .8, 1.1, .03], sit: [.84, 0, .6, 1.15, .05], FR: [.85, 0, .9, 1.2, 0], FL: [.8, 0, .9, 1.2, 0], tw: [.84, .03, .7, 1.2, .045], lean: [.86, .03, .68, 1.15, .05], side: [.86, .03, .74, 1.1, .03], hd: [.95, .08, .66, .95, .06], hy: [.9, .05, .8, 1, .03], vw: [.9, 0, .95, 1.1, 0], dx: [.84, 0, .9, 1, .02], dy: [.84, 0, .8, 1, .03], ks: [.84, 0, 1, 1, 0], R: [3.4, .12, .63, 1, .07], L: [2.8, .1, .64, .98, .065], N: [2.9, .14, .6, .9, .08], W: [4.4, .2, .57, .86, .1],
+  // 적의 평면 뼈대
+  dash: [.9, 0, .7, 1, .05], gy: [.9, 0, .8, 1, .03], z2: [.9, 0, 1, 1, 0], air: [2, 0, .8, 1, 0], step: [.85, 0, .8, 1.1, .03], we: [2.5, .05, .64, 1.05, .06], oe: [2.3, .05, .64, 1.05, .06], wh: [3, .08, .6, .98, .07], oh: [2.6, .08, .6, .98, .07], tip: [3.6, .13, .55, .86, .1], r: [2.8, .05, .58, 1, .08], w: [2.8, .08, .58, 1, .08] }, JOINT0 = [2.6, .05, .66, 1, .05];
+const FAST = { shield: { L: [3.9, .26, .6, .95, .07] }, foot: { FR: [4, .2, .8, 1, .04] }, footL: { FL: [4, .18, .8, 1, .04] } }; // 방패로 치거나 발로 찰 때는 그 팔다리가 마지막에 터진다
+const END = { spring: 3.2, back: 1.45 }; // 용수철은 적힌 시간에 거의 닿고, 이만큼 곱한 때까지 가라앉는다
+function ease1(ez, c, t, ms, a, b, v) { // 한 관절의 자리. t: 지난 시간, v: 물려받은 빠르기(1ms에)
+  if (ez === 'spring') { const z = BOUNCE ? c[2] : 1, w = 2.9 * c[3] / ms, e = Math.exp(-z * w * t), d = a - b; if (z >= .999) return b + e * (d + (v + w * d) * t); const k = w * Math.sqrt(1 - z * z); return b + e * (d * Math.cos(k * t) + (v + z * w * d) / k * Math.sin(k * t)); }
+  const T = ez === 'back' ? ms * END.back : ms, u = t / T; if (u >= 1) return b; const D = b - a, carry = v * T * u * (1 - u) ** 2;
+  if (ez === 'whip') return a + D * (c[0] < 1 ? S5(u / c[0]) : u ** c[0]) + carry;
+  if (ez === 'back') { const p = .6 + c[1] * .7, o = BOUNCE * c[4]; return a + D * (u < p ? (1 + o) * S5(u / p) : 1 + o * (1 - S5((u - p) / (1 - p)))) + carry; } // 천천히 출발해 조금 지나쳤다가 제자리
+  if (ez === 'glide') return a + D * (1 - (1 - u) ** 2.4); // 긋고 지나가며 스르르 멈춘다
+  if (ez === 'even') return a + D * S5(u) + carry; const g = Math.max(0, (u - c[1] * .6) / (.84 - c[1] * .6)); if (ez === 'hang') return a + D * S5(g ** .8) + carry; return a + D * (.94 * S5(g ** 1.06) + .06 * S5((u - .3) / .7)) + carry; // gather
+}
+function flowPose(A, t) { // A: { from, to, vel, ms, ez }
+  const o = {}, ez = A.ez || 'spring', C = k => JOINT[k] && !(k === 'z' && A.to.we) ? JOINT[k] : k === 'z' && A.to.we ? JOINT.z2 : JOINT0; for (const k in A.to) { const b = A.to[k], a = A.from[k] ?? b, v = A.vel && A.vel[k], c = ez !== 'back' && FAST[A.tr] && FAST[A.tr][k] || C(k); o[k] = Array.isArray(b) ? b.map((q, i) => ease1(ez, c, t, A.ms, a[i] ?? q, q, v ? v[i] || 0 : 0)) : typeof b === 'number' ? ease1(ez, c, t, A.ms, a, b, v || 0) : b; } return o;
+}
+function poseAt(A, now) { // 지금 자세. 다 멈췄으면 목표 자세 그대로
+  const t = Math.max(0, now - A.t0), ez = A.ez || 'spring'; if (t >= A.ms * (END[ez] || 1)) return A.to; const P = flowPose(A, t); if (A.hop) { const h = A.hop * Math.sin(Math.min(1, t / A.ms) * 3.1416) ** 2; if (P.dy === undefined) P.air = (P.air || 0) - h; else P.dy -= h; }
+  if (ez === 'whip' && A.tr && BOUNCE) { const u = t / A.ms; P.st = 18.2 * u ** 6 * (1 - u); P.stw = A.tr; } return P; // st: 닿기 바로 앞, 가장 빠른 칸에서 때리는 팔이나 다리가 조금 늘어난다(닿을 때는 제 길이). 머리와 무기는 안 늘인다
+}
+function velAt(A, now, to, ms) { // 지금 빠르기. 휘둘러 닿은 바로 뒤에는 남은 힘을 조금 물려준다(맞히면서 많이 줄었다). 용수철이 간 거리의 10%쯤만 지나치게 묶는다
+  const t = now - A.t0, end = A.ez === 'whip' && t >= A.ms - .01; if (end && t > A.ms + 60) return null; const e = end ? A.t0 + A.ms - .02 : now, p = poseAt(A, e - 1), q = poseAt(A, e), k = end ? .3 : 1, o = {}; let any = 0; const cap = (n, s, a0, a1, b1) => { if (!end || !to) return s; const c = FAST[A.tr] && FAST[A.tr][n] || JOINT[n] || JOINT0, m = 2.9 * c[3] / ms * (c[4] * 3 * Math.abs(a1 - a0) + 1.1 * Math.abs(b1 - a1)); return Math.max(-m, Math.min(m, s)); };
+  for (const n in q) { const b = q[n], a = p[n]; if (Array.isArray(b)) { o[n] = b.map((v, i) => { const s = cap(n, (v - a[i]) * k, (A.from[n] || b)[i], A.to[n][i], ((to && to[n]) || A.to[n])[i]); if (s) any = 1; return s; }); } else if (typeof b === 'number') { o[n] = cap(n, (b - a) * k, A.from[n] ?? b, A.to[n] ?? b, (to && to[n]) ?? A.to[n] ?? b); if (o[n]) any = 1; } } return any ? o : null;
+}
+
+/* ---------- 닿는 자리 ---------- 자세에서 무기 끝, 방패 앞, 발바닥이 발 가운데로부터 화면에서 얼마나 떨어져 보이는지. [오른쪽, 위] */
 function mvTip(P, tr, wp, n = 1) { // n: 날의 어디쯤(0 손잡이, 1 끝)
-  if (tr === 'foot') return [P.x * .6 + P.fr[0] + 3, P.fr[1]]; if (tr === 'shield') return mvAt(P, P.sh[0] + 8 * n, P.sh[1] + 2 - 10 * (1 - n));
-  const h = mvAt(P, ...P.h), t = mvAt(P, ...P.tip), d = [t[0] - h[0], t[1] - h[1]], l = Math.hypot(...d) || 1, L = 6 + (WLEN[wp || 'sword'] - 6) * n; return [h[0] + d[0] / l * L, h[1] + d[1] / l * L];
+  const J = heroRig(P), q = tr === 'foot' || tr === 'footL' ? V3.add((tr === 'foot' ? J.lR : J.lL)[2], [0, 1, 9]) : tr === 'shield' ? V3.add(V3.add(J.sc, J.nrm, 2), J.su, Math.max(-14, (n - .8) * 70)) : V3.add(J.hR, J.dir, 5 + (suit.wp[wp || 'sword'] - 5) * n); return J.pr(q).slice(0, 2);
 }
 // 칼 든 팔을 잃으면 같은 길을 방패로 친다
-const mvShield = P => ({ ...P, se: [P.e[0] - 9, P.e[1]], sh: [mix(P.h[0], P.tip[0], .2) - 2, mix(P.h[1], P.tip[1], .2)], e: [18, 34], h: [21, 24], tip: [38, 44] });
+const mvShield = P => ({ ...P, tw: -P.tw, yaw: -P.yaw * .4 + 14, L: [-P.R[0] * .5, Math.max(-60, Math.min(100, P.R[1])), Math.min(38, P.R[2])], N: [-P.R[0] * .3, Math.max(-30, Math.min(60, P.W[1])), 0] });
 // 오른 다리를 잃으면 왼발로 찬다
-const mvLeft = P => ({ ...P, fl: P.fr, fr: [9, 4] });
+const mvLeft = P => ({ ...P, yaw: -P.yaw, FL: [-P.FR[0], P.FR[1], P.FR[2]], FR: [-P.FL[0], P.FL[1], P.FL[2]] });
 // 맞은 부위마다 적이 다르게 꺾인다. p: 'head' 등, down: 위에서 찍혔을 때
 function mvHurt(P, p, down, pw) {
   if (P.lean === undefined) return { ...P, r: down ? -.3 : -.8 - Math.min(.4, pw * .12), w: down ? -.8 : .4 }; const k = Math.min(1.3, .6 + pw * .22);
   if (down) return { ...P, lean: -9 * k, sit: 12 * k, step: 2, we: [-22, 46], wh: [-29, 32], tip: [-44, 18], oe: [22, 46], oh: [28, 34] };
-  if (p === 'head' || p === 'headA' || p === 'headB') return { ...P, lean: 20 * k, sit: 2 }; if (p === 'leg') return { ...P, lean: -8 * k, sit: 13 * k, step: 6 };
+  if (p === 'head' || p === 'headA' || p === 'headB') return { ...P, lean: 13 * k, sit: 2 }; if (p === 'leg') return { ...P, lean: -8 * k, sit: 13 * k, step: 6 };
   if (p === 'arm') return { ...P, lean: 12 * k, sit: 5, we: [-6, 52], wh: [6, 40], tip: [16, 22] }; return { ...P, lean: -6 * k, sit: 7 * k, step: 6 * k };
 }
 
@@ -112,6 +146,8 @@ function mvHurt(P, p, down, pw) {
 const MFX = {
   bash(A, x, y, S, u, s) { A.fx('star', x, y, { r: 15 * u, c: V2, ms: 190 }); A.spray(x, y, 10 * u, S.a, 1.1, 3, [A9, V2, A7], s); },
   push(A, x, y, S, u, s, f) { A.fx('shock', x, y, { r: 22 * u, a: S.a, s, c: V2, ms: 300 }); A.fx('star', x, y, { r: 13 * u, c: A8, ms: 170 }); A.spray(x, y, 12 * u, S.a, .8, 3.6, [A9, V2, A8], s); A.dust(f.x, f.y, 14, s); },
+  crit(A, x, y, S, s) { A.fx('star', x, y, { r: 34, c: E5, ms: 210 }); A.fx('star', x, y, { r: 20, c: A9, ms: 150 }); A.fx('cut', x, y, { r: 58, w: 3.4, a: S.a + .5, s, c: E5, ms: 230 }); A.fx('cut', x, y, { r: 58, w: 3.4, a: S.a - 1.07, s, c: E4, ms: 230 }); A.fx('ring', x, y, { r: 30, q: 1, c: E5, ms: 260 }); A.fx('ring', x, y, { r: 48, q: 1, c: E4, ms: 330 }); A.spray(x, y, 34, S.a, 1.5, 6, [E5, E4, E5, A9, E3], s); }, // 치명타: 보통 그림 위에 금빛으로 크게 한 번 더 터진다
+  upper(A, x, y, S, u, s, f) { A.fx('cut', x, y, { r: 26 * u, w: 5 * u, a: S.a, s, c: V2, ms: 260 }); A.fx('star', x, y, { r: 16 * u, c: A9, ms: 200 }); A.fx('ring', x, y, { r: 24 * u, q: .7, c: V2, ms: 300 }); A.spray(x, y, 16 * u, S.a, .6, 4, [A9, V2, A8], s); A.dust(f.x, f.y, 8, s); }, // 아래에서 위로 쳐올림
   kick(A, x, y, S, u, s, f) { A.fx('star', x, y, { r: 11 * u, c: E4, ms: 170 }); A.dust(x, f.y, 16, s); A.spray(x, y, 7 * u, S.a - .4, .8, 2.6, [A8, A7, E4], s); },
   cleave(A, x, y, S, u, s) { A.fx('cut', x, y, { r: 34 * u, w: 6 * u, a: S.a, s, c: E4, ms: 260 }); A.fx('star', x, y, { r: 14 * u, c: E5, ms: 180 }); A.spray(x, y, 18 * u, S.a, .7, 4, [E5, E4, A8, B3], s); },
   cut(A, x, y, S, u, s) { A.fx('cut', x, y, { r: 24 * u, w: 3 * u, a: S.a, s, c: E5, ms: 190 }); A.spray(x, y, 7 * u, S.a, .5, 3.4, [A9, E4, B3], s); },
@@ -120,7 +156,7 @@ const MFX = {
   mace(A, x, y, S, u, s) { A.fx('star', x, y, { r: 24 * u, c: V2, ms: 260 }); A.fx('ring', x, y, { r: 30 * u, q: 1, c: V2, ms: 320 }); A.spray(x, y, 22 * u, S.a, .8, 4.4, [A9, V2, E4, A7], s); },
   helm(A, x, y, S, u, s) { A.fx('star', x, y, { r: 19 * u, c: E4, ms: 220 }); A.fx('ring', x, y, { r: 22 * u, q: .4, c: A8, ms: 280 }); A.spray(x, y, 16 * u, -1.57, 1.5, 3.4, [A8, A7, A6, E4], s); },
   execute(A, x, y, S, u, s) { A.fx('cut', x, y, { r: 95, w: 5 * u, a: S.a, s, c: B3, ms: 420 }); A.fx('star', x, y, { r: 20 * u, c: B3, ms: 260 }); A.spray(x, y, 30 * u, S.a - .5, .7, 5, [B3, B2, E4, A9], s); A.spray(x, y, 14 * u, -1.57, .5, 4, [B3, E5], s); },
-  verdict(A, x, y, S, u, s, f) { A.fx('col', x, y, { w: 13 * u, y1: f.y, c: E4, ms: 380 }); A.fx('crack', x, f.y + 3, { r: 46 * u, ms: 900 }); A.fx('ring', x, f.y + 2, { r: 52 * u, q: .28, c: E4, ms: 380 }); A.spray(x, f.y, 34 * u, -1.57, 1.1, 4.6, [E5, E4, E3, A7], s); A.dust(x, f.y, 20, s); },
+  verdict(A, x, y, S, u, s, f) { A.fx('col', x, y, { w: 7 * u, y1: f.y, c: E4, ms: 380 }); A.fx('crack', x, f.y + 3, { r: 46 * u, ms: 900 }); A.fx('ring', x, f.y + 2, { r: 52 * u, q: .28, c: E4, ms: 380 }); A.spray(x, f.y, 34 * u, -1.57, 1.1, 4.6, [E5, E4, E3, A7], s); A.dust(x, f.y, 20, s); },
   sand(A, x, y, S, u, s, f, tip) { A.stream(tip[0], tip[1], x, y, 46, [A8, A7, A6, E3]); },
   threat(A, x, y, S, u, s, f, tip, me) { A.fx('ring', me[0], me[1], { r: 78, q: .8, c: E4, ms: 420 }); A.fx('ring', me[0], me[1], { r: 52, q: .8, c: B3, ms: 420 }); A.fx('glint', tip[0], tip[1], { r: 8, ms: 260 }); A.dust(me[0], me[1] + 30, 14, s); },
   graze(A, x, y, S, u, s) { A.fx('cut', x, y, { r: 11, w: 2, a: S.a, s, c: A7, ms: 130 }); A.spray(x, y, 4, S.a, .5, 2, [A7, A8], s); },
@@ -134,5 +170,6 @@ const MDRAW = {
   shock(e, t, dot) { for (let j = 0; j < 3; j++) { const r = e.r * (.35 + t) + j * 6, w = Math.max(1, Math.round((3 - j) * (1 - t))); if (t * 3 < j * .5) continue; for (let i = -12; i <= 12; i++) { if (t > .55 && (i & 1)) continue; const a = i / 12 * .85; dot(e.x + (Math.cos(a + e.a) * r - e.r * .5) * e.s, e.y + Math.sin(a + e.a) * r * 1.25, t < .4 && !j ? A9 : e.c, w); } } },
   col(e, t, dot) { const w = e.w * (t < .12 ? .5 + t * 4 : 1 - t) * (t > .5 ? .7 : 1); for (let y = 0; y < e.y1; y += 2) { const b = w * (.75 + .25 * y / e.y1); for (let i = -Math.ceil(b); i <= b; i += 2) { const k = Math.abs(i) / b; if (k > .72 && ((i >> 1) + (y >> 1)) & 1) continue; if (t > .55 && ((i >> 1) + (y >> 1)) & 1) continue; dot(e.x + i, y, k < .7 ? E5 : e.c, 2); } } },
   crack(e, t, dot) { const L = Math.min(1, .3 + t * 5), c = t < .2 ? E5 : t < .45 ? E4 : t < .7 ? E3 : E2; e.b ??= [-1, -.62, -.25, .2, .55, 1].map(k => { let y = 0; return Array.from({ length: 14 }, (_, i) => { y += (Math.random() - .5) * 2.4 + Math.abs(1 - Math.abs(k)) * .9 * (k < 0 ? 1 : .8); return [k * e.r * (i + 1) / 14 * (.8 + .2 * Math.random()), y]; }); }); for (const b of e.b) { let p = [0, 0]; b.slice(0, Math.ceil(14 * L)).forEach((q, i) => { const n = Math.max(Math.abs(q[0] - p[0]), Math.abs(q[1] - p[1]), 1) | 0; for (let j = 0; j <= n; j++) dot(e.x + mix(p[0], q[0], j / n), e.y + mix(p[1], q[1], j / n), i > 9 && t < .7 ? E3 : c, i < 5 && t < .4 ? 2 : 1); p = q; }); } },
+  rays(e, t, dot) { e.L ??= Array.from({ length: 22 }, (_, i) => [i / 22 * 6.28 + Math.random() * .2, .62 + Math.random() * .3]); for (const [a, q] of e.L) { const r0 = e.r * (q + t * .5), r1 = r0 + e.r * .4 * (1 - t); for (let r = r0; r < r1; r += 2) dot(e.x + Math.cos(a) * r, e.y + Math.sin(a) * r, t < .5 ? e.c : A5, r > r0 + (r1 - r0) * .5 && t < .4 ? 2 : 1); } }, // 화면 가장자리에서 맞은 곳으로 모이는 줄
   glint(e, t, dot) { const r = Math.round(e.r * Math.sin(Math.min(1, .3 + t) * 3.14)); for (let i = -r; i <= r; i++) { const c = Math.abs(i) < r * .5 ? A9 : E5; dot(e.x + i, e.y, c); dot(e.x, e.y + i, c); } if (r > 2) dot(e.x - 1, e.y - 1, A9, 3); }
 };
