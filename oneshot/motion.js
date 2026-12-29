@@ -141,6 +141,27 @@ const mvOf = id => suit.mv[id] || MV[id] || (SK[id] && SK[id].m ? MV.smash : nul
 
 PP.bash = PP.strike1;
 
+/* ---------- 지키는 몸짓 ---------- 피해가 없는 스킬도 스킬마다 제 몸짓이 있다. ui.js의 gesture가 읽는다. 여기 없는 지키는 스킬(방패 들기, 방패 막기, 방패 벽, 견디기)은 방패를 드는 PP.guard를 쓴다
+   act: [자세, 밀리초, { ez 빠르기, fx 닿는 순간의 그림(ui.js GFX), at 그림이 나오는 때(없으면 동작 끝), bare 1이면 방패를 바닥에 내려놓은 채, wait 다음 동작까지(없으면 밀리초와 같다) }]
+   end: 1이면 끝나고 방패 드는 자세로 이어진다(적의 차례에 막아야 하므로). 0이면 서 있는 자세로 */
+const TUCK = { vw: 74, R: [108, -2, 22], W: [166, 74] }; // 칼 든 팔은 막을 때처럼 어깨 앞에 세워 둔다
+Object.assign(PP, {
+  wall0: pose({ ...TUCK, tw: 8, yaw: 12, z: 8, sit: 5, lean: 1, hd: -6, L: [-4, 18, 36], N: [-10, 26, 0] }), // 성벽 세우기: 방패를 머리 높이까지 들었다가
+  wall1: pose({ ...TUCK, tw: 8, yaw: 12, z: 6, sit: 28, lean: 21, hd: -8, L: [4, -58, 37], N: [-10, -4, 0], FR: [8, -34, 6], FL: [-4, 36, 5] }), // 온몸으로 바닥에 내리꽂는다
+  focus0: pose({ vw: 76, tw: 10, yaw: 14, sit: 15, lean: 7, hd: 10, R: [20, -44, 21], W: [50, 56], L: [-24, -62, 33], N: [-30, -10, 0] }), // 집중: 방패를 내리고 칼을 끌어당겨
+  focus1: pose({ vw: 76, tw: 10, yaw: 14, sit: 12, lean: 3, hd: 5, R: [-4, -30, 19], W: [-60, 86], L: [-24, -62, 33], N: [-30, -10, 0] }), // 얼굴 앞에 곧게 세운다
+  steady0: pose({ ...TUCK, tw: 12, yaw: 14, sit: 9, lean: 5, hd: 0, L: [-8, -22, 31], N: [-12, 6, 0], FL: [-6, 32, 16] }), // 굳건함: 앞발을 들었다가
+  steady1: pose({ ...TUCK, tw: 12, yaw: 14, sit: 30, lean: 10, hd: 4, R: [108, -8, 22], W: [166, 66], L: [-8, -34, 25], N: [-12, 4, 0], FR: [12, -44, 6], FL: [-8, 42, 5] }), // 넓게 딛고 낮게 버틴다
+  aid0: pose({ ...TUCK, tw: 14, yaw: 14, sit: 24, lean: 18, hd: 10, L: [-6, -76, 38], N: [-20, 0, 0] }), // 응급 지혈: 무릎을 굽혀 방패를 바닥에 내려놓고
+  aid1: pose({ vw: 82, tw: 26, yaw: 20, sit: 17, lean: 13, hd: 22, R: [118, -16, 22], W: [166, 64], L: [88, -54, 19], N: [90, 0, 0] }) // 빈 왼손으로 몸통을 누른다
+});
+const GEST = {
+  wall: { end: 1, act: [['wall0', 170, { ez: 'gather' }], ['wall1', 90, { ez: 'whip', fx: 'wall', wait: 270 }]] },
+  steady: { end: 1, act: [['steady0', 130, { ez: 'gather' }], ['steady1', 90, { ez: 'whip', fx: 'steady', wait: 260 }]] },
+  focus: { end: 1, act: [['focus0', 110, { ez: 'gather' }], ['focus1', 130, { fx: 'focus', at: 110, wait: 390 }]] },
+  firstaid: { end: 0, act: [['aid0', 130, { ez: 'gather' }], ['aid1', 150, { bare: 1, fx: 'aid', wait: 170 }]], out: [['aid0', 130, { bare: 1, ez: 'gather' }]] }
+};
+
 /* ---------- 속도와 탄력 ---------- 자세 사이를 고르게 잇지 않는다. 칸마다 자리뿐 아니라 빠르기도 이어받아서, 앞 동작의 힘이 다음 동작으로 넘어간다(빠르기가 툭 꺾이지 않는다)
    gather 모으기: 느리게 시작해 모으고, 끝에서 아주 조금 더 당기며 버틴다 / whip 휘두르기: 갈수록 빨라져 닿는 순간이 가장 빠르다. 골반, 가슴, 팔, 무기 차례로 늦게 터진다
    back 되돌아오기: 천천히 출발해 끝에서 조금 지나쳤다가 제자리 / hang 뛰어오르기: 솟았다가 꼭대기에서 머문다 / spring 풀기(적지 않으면 이것): 받은 힘만큼 지나쳤다가 용수철처럼 한두 번 되돌아와 멈춘다. 먼 관절일수록 늦고 더 출렁인다 */
@@ -206,7 +227,7 @@ const MFX = {
   sand(A, x, y, S, u, s, f, tip) { A.stream(tip[0], tip[1], x, y, 46, [A8, A7, A6, E3]); },
   threat(A, x, y, S, u, s, f, tip, me) { A.fx('ring', me[0], me[1], { r: 78, q: .8, c: E4, ms: 420 }); A.fx('ring', me[0], me[1], { r: 52, q: .8, c: B3, ms: 420 }); A.fx('glint', tip[0], tip[1], { r: 8, ms: 260 }); A.dust(me[0], me[1] + 30, 14, s); },
   graze(A, x, y, S, u, s) { A.fx('cut', x, y, { r: 11, w: 2, a: S.a, s, c: A7, ms: 130 }); A.spray(x, y, 4, S.a, .5, 2, [A7, A8], s); },
-  guard(A, x, y, S, u, s) { A.fx('ring', x, y, { r: 20, q: 1.2, c: V2, ms: 240 }); A.fx('star', x, y, { r: 10, c: V2, ms: 150 }); A.spray(x, y, 12, Math.PI + S.a, .9, 3, [V2, A9, V1], s); }
+  guard(A, x, y, S, u, s) { A.fx('ring', x, y, { r: 20, q: 1.2, c: SH2, ms: 240 }); A.fx('star', x, y, { r: 10, c: SH2, ms: 150 }); A.spray(x, y, 12, Math.PI + S.a, .9, 3, [SH2, A9, SH1], s); }
 };
 /* 그림 하나를 그리는 법. t: 0에서 1. dot(x, y, 색, 크기) */
 const MDRAW = {

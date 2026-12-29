@@ -1,5 +1,5 @@
 'use strict';
-/* 적마다 자세표. 숫자는 서 있는 그림에서 달라지는 만큼(각도는 도, 옮김은 점). lean 몸, sit 앉기, px 앞뒤(-가 앞), a1 a2 앞팔, w1 무기, b1 b2 뒷팔, hd 머리, x_f1 발을 옮긴 만큼, z_팔 부풀기, grip 뒷손도 무기를 잡기, pull 시위 당기기
+/* 적마다 자세표. 숫자는 서 있는 그림에서 달라지는 만큼(각도는 도, 옮김은 점). lean 몸, sit 앉기, px 앞뒤(-가 앞), a1 a2 앞팔, w1 무기, b1 b2 뒷팔, hd 머리, x_f1 발을 옮긴 만큼, z_팔 부풀기, s_팔 1이면 그 팔에 휘두른 자국 없음, grip 뒷손도 무기를 잡기, pull 시위 당기기
    idle 서 있기, prep 힘을 모으는 턴, wind 센 공격 예고, hit 센 공격, jab 약한 공격과 연달아 치기, guard 막기, cast 주술, hurt 맞기, stun 기절, fall 쓰러지기. 이름 끝의 2는 연달아 칠 때 두 번째 손
    mv: 예고 글(core.js, zone2.js의 t)에 그 낱말이 있으면 쓰는 그 행동만의 자세. 글과 몸짓이 어긋나지 않게 한다. at: 맞은 부위마다 더 꺾이는 만큼 */
 const FOE_POSE = {
@@ -18,19 +18,19 @@ const FOE_POSE = {
     at: { head: { hd: 22, lean: 5 }, body: { sit: 4, lean: -5, hd: 8 }, down: { sit: 6, lean: -7, hd: -8 } }, ram: { wind: { lean: 6, sit: 4, px: 9, hd: 12 }, jab: { lean: -3, px: -12, hd: 6, x_g2: -9, x_l3: -10 } } },
   starving: {
     breath: { lean: 1, sit: .8, a1: 1.4, a2: 2.2, b1: -1.6, b2: 1.8, hd: -1, jw: 5 },
-    wind: { lean: 11, sit: 2, px: 4, hd: 4, jw: -12, a1: 132, a2: -74, b1: 156, b2: 10, ba: 1 }, hit: { lean: -22, sit: 9, px: -14, hd: 12, jw: 10, a1: 40, a2: -66, b1: 72, b2: 22, x_f1: -10 }, prep: { lean: -30, sit: 19, px: 2, hd: 22, jw: 8, a1: -14, a2: -118, b1: 40, b2: 4 },
+    wind: { lean: 11, sit: 2, px: 4, hd: 4, jw: -12, a1: 66, a2: -58, b1: 178, b2: 14, ba: 1 }, hit: { lean: -22, sit: 9, px: -14, hd: 12, jw: 10, a1: 40, a2: -66, b1: 72, b2: 22, x_f1: -10 }, prep: { lean: -30, sit: 19, px: 2, hd: 22, jw: 8, a1: -14, a2: -118, b1: 40, b2: 4 },
     guard: { lean: -6, sit: 9, hd: -8, a1: 12, a2: 14, b1: 40, b2: 40 }, hurt: { lean: 12, sit: 4, px: 3, hd: 10, jw: -14, a1: -14, a2: 10, b1: -20 }, stun: { lean: -12, sit: 9, hd: -14, a1: 6, a2: -50, b1: 14 }, fall: { lean: -26, sit: 24, hd: -20, a1: 14, a2: -96, b1: 30 },
     mv: { '얕게 물려': { wind: { lean: 8, sit: 4, px: 5, hd: 14, jw: -16, a1: -8, b1: -20 }, jab: { lean: -22, sit: 6, px: -16, hd: 2, jw: 18, a1: 34, a2: -40, b1: 74, b2: 10, x_f1: -9, hop: 4 } }, '할퀴려': { wind: { lean: 8, sit: 3, px: 3, hd: -4, a1: 130, a2: -78, b1: -14, ba: 1 }, jab: { lean: -14, sit: 5, px: -9, hd: 6, a1: 42, a2: -72, b1: 8, x_f1: -7 } } } },
   archer: {
     breath: { lean: .8, sit: .8, b1: -1.2, hd: -.6 },
     wind: { lean: 4, sit: 3, px: 2, hd: -4, a1: 30, a2: 4, w1: -38, b1: -72, b2: 176, pull: 1 }, hit: { lean: 7, sit: 4, px: 3, hd: -3, a1: 40, a2: 4, w1: -44, b1: -118, b2: 62, nock: 1 }, prep: { lean: 1, sit: 3, hd: -8, a1: 18, a2: 4, w1: -20, b1: -30, b2: 112, pull: .72 },
     guard: { lean: 4, sit: 6, a1: 10, a2: 10, w1: -12, b1: 20, b2: 40 }, hurt: { lean: 11, sit: 4, px: 3, hd: 9, a1: -14, a2: -10, w1: 16, b1: -20 }, stun: { lean: -10, sit: 9, hd: -14, a1: 6, w1: 14, b1: 12 }, fall: { lean: -22, sit: 27, hd: -20, a1: 20, a2: -10, w1: 40, b1: 24 } },
-  shieldman: {
-    breath: { lean: .8, sit: .8, b1: -1.6, b2: -1, hd: -.6 },
+  shieldman: { // c1, c2: 방패가 떨어진 뒤에 보이는 왼팔
+    breath: { lean: .8, sit: .8, b1: -1.6, b2: -1, c1: 1.4, hd: -.6 },
     wind: { lean: 9, sit: 5, px: 3, hd: -8, b1: 172, b2: 26, w1: 4, a1: 14 }, hit: { lean: -19, sit: 8, px: -13, hd: 12, b1: 100, b2: 14, w1: 4, a1: -22, x_a1: 8, x_f1: -11 },
     guard: { lean: -5, sit: 8, px: -3, hd: -2, a1: 2, b1: -14, b2: 16 }, hurt: { lean: 11, sit: 4, px: 3, hd: 9, a1: -12, b1: -18 }, stun: { lean: -10, sit: 9, hd: -14, a1: 10, b1: 12 }, fall: { lean: -22, sit: 25, hd: -20, a1: 34, b1: 26, b2: 8 },
     at: { head: { lean: 10, hd: 17 }, arm: { lean: 8, b1: -34, b2: -14 }, leg: { lean: -13, sit: 10 }, body: { lean: -13, sit: 6, hd: -8, b1: 12 }, down: { lean: -17, sit: 12, hd: -12 } },
-    mv: { '방패 너머로': { wind: { lean: 4, sit: 4, hd: -4, b1: -30, b2: 74, w1: 60 }, jab: { lean: -13, sit: 5, px: -8, hd: 6, a1: 10, b1: 118, b2: 2, w1: 8, x_f1: -6 } }, '바닥에 박고': { guard: { lean: -10, sit: 12, px: -4, hd: 2, a1: 0, b1: 8, b2: 30 } } }, ram: { wind: { lean: 7, sit: 4, px: 4 }, jab: { lean: -14, sit: 6, px: -15, hd: 6, a1: 9, b1: -20, x_f1: -8 } } },
+    mv: { '방패 너머로': { wind: { lean: 4, sit: 4, hd: -4, b1: -30, b2: 74, w1: 60 }, jab: { lean: -13, sit: 5, px: -8, hd: 6, a1: 10, b1: 118, b2: 2, w1: 8, x_f1: -6 } }, '바닥에 박고': { guard: { lean: -10, sit: 12, px: -4, hd: 2, a1: 0, b1: 8, b2: 30 } } }, ram: { wind: { lean: 7, sit: 4, px: 4, c1: -24, c2: 30 }, jab: { lean: -14, sit: 6, px: -15, hd: 6, a1: 9, b1: -20, c1: 30, c2: 46, x_f1: -8 } } },
   crow: {
     breath: { lean: 1, hd: -1.5 },
     wind: { lean: 9, sit: -8, px: 7, hd: 14, jw: -16, r1: 12, l1: -10 }, jab: { lean: -14, sit: 12, px: -20, hd: 30, jw: 4, r1: -6, r2: -10, l1: -12, l2: -10, c1: -14, c2: -20 }, hit: { lean: -20, sit: 14, px: -17, hd: 12, r1: 26, l1: -20 }, wind2: { lean: 9, sit: 0, px: -4, hd: 26, jw: -14, r1: 16, l1: -10 }, jab2: { lean: -12, sit: 16, px: -20, hd: 24, jw: 4, r1: -10, r2: -10, l1: -8, c1: -14, c2: -20 },
@@ -79,9 +79,9 @@ const FOE_POSE = {
     breath: { lean: 1, sit: .8, a1: 1.6, b1: -2, hd: -1.2 },
     prep: { lean: -9, sit: 8, hd: -12, a1: 30, a2: -112, w1: -30, b1: 14, b2: 104 }, wind: { lean: -14, sit: 11, px: 5, hd: -8, a1: 34, a2: -118, w1: -30, b1: 18, b2: 108 }, hit: { lean: -30, sit: -4, px: -22, hd: 22, a1: 34, a2: -110, w1: -30, b1: 20, b2: 104, x_f1: -16, y_f1: -9, x_f2: 12, y_f2: -12, hop: 12 },
     jab: { lean: -13, sit: 5, px: -8, hd: 7, a1: 54, a2: 6, w1: 16, x_f1: -7 },
-    mv: { '얕게 찌르려': { wind: { lean: 9, sit: 5, px: 6, hd: -5, a1: -74, a2: 92, w1: 24 }, jab: { lean: -17, sit: 7, px: -11, hd: 12, a1: 88, a2: 6, w1: 14, b1: -28, x_f1: -10 } }, '얕게 베려': { wind: { lean: 9, sit: 3, px: 3, hd: 8, a1: 108, a2: 66, w1: 30, b1: -20 }, jab: { lean: -15, sit: 6, px: -10, hd: 6, a1: 50, a2: -10, w1: 28, x_f1: -8 } } } },
-  guardian: {
-    breath: { lean: .7, sit: .8, a1: 1.2, hd: -.5 },
+    mv: { '얕게 찌르려': { wind: { lean: 9, sit: 5, px: 6, hd: -5, a1: -74, a2: 92, w1: 24 }, jab: { lean: -17, sit: 7, px: -11, hd: 12, a1: 88, a2: 6, w1: 26, b1: -28, x_f1: -10 } }, '얕게 베려': { wind: { lean: 9, sit: 3, px: 3, hd: 8, a1: 108, a2: 66, w1: 30, b1: -20 }, jab: { lean: -15, sit: 6, px: -10, hd: 6, a1: 50, a2: -10, w1: 28, x_f1: -8 } } } },
+  guardian: { // b1, b2: 방패가 떨어진 뒤에 보이는 왼팔
+    breath: { lean: .7, sit: .8, a1: 1.2, b1: -1.4, hd: -.5 }, ram: { wind: { lean: 8, sit: 4, px: 4, hd: 4, b1: -26, b2: 30 }, jab: { lean: -19, sit: 6, px: -13, hd: 6, a1: -14, b1: 34, b2: 50, x_f1: -6 } },
     guard: { lean: -4, sit: 7, px: -2, hd: -3, a1: 22, a2: 16, x_sh: -21, y_sh: 0, z_sh: .16 }, wind: { lean: 9, sit: 7, px: 6, hd: -7, a1: -62, a2: 98, w1: 6, x_sh: -17, z_sh: .08, fr: 1 }, hit: { lean: -17, sit: 9, px: -11, hd: 13, a1: 92, a2: -2, w1: -12, x_sh: 2, x_f1: -11 },
     jab: { lean: -11, sit: 6, px: -9, hd: 8, a1: 80, a2: 0, w1: -8, x_sh: 0, x_f1: -8 }, wind2: { lean: 2, sit: 6, px: 0, a1: -58, a2: 90, w1: 4 }, jab2: { lean: -13, sit: 7, px: -11, hd: 9, a1: 96, a2: 4, w1: -12, x_f1: -9 }, mv: { '연달아': { wind: { lean: 6, sit: 6, px: 4, hd: -5, a1: -66, a2: 92, w1: 6, x_sh: -4 } } },
     hurt: { lean: 10, sit: 4, px: 3, hd: 8, a1: -14, a2: -8, sh: -8 }, fall: { lean: -22, sit: 27, hd: -20, a1: 26, sh: 22 } },
@@ -97,7 +97,7 @@ const FOE_POSE = {
     mv: { '거울처럼': { guard: { lean: -14, z_pe: -.2, a1: 22, a2: -34, b2: 40, z_to: .08, z_a2: -.06, z_b2: -.06, hd: -10 } } } },
   wraith: {
     breath: { lean: 1.4, a1: 2.4, a2: 2, b1: -2.4, b2: 2, hd: -1.6 },
-    wind: { lean: 10, sit: -4, px: 5, hd: 4, a1: 130, a2: -84, b1: -10, ba: 1 }, jab: { lean: -18, sit: 3, px: -14, hd: 8, a1: 46, a2: -74, b1: -16 }, wind2: { lean: 4, sit: -2, px: -3, hd: 4, a1: -20, b1: 150, b2: 8 }, jab2: { lean: -16, sit: 4, px: -13, hd: 6, a1: -26, b1: 112, b2: -122 }, hit: { lean: -18, sit: 3, px: -13, a1: 46, a2: -74 },
+    wind: { lean: 10, sit: -4, px: 5, hd: 4, a1: 130, a2: -84, b1: -10, ba: 1 }, jab: { lean: -18, sit: 3, px: -14, hd: 8, a1: 46, a2: -74, b1: -16 }, wind2: { lean: 4, sit: -2, px: -3, hd: 4, a1: -20, b1: 150, b2: 8, bb: 1, s_a2: 1 }, jab2: { lean: -16, sit: 4, px: -13, hd: 6, a1: -26, b1: 112, b2: -122, bb: 1, s_a2: 1 }, hit: { lean: -18, sit: 3, px: -13, a1: 46, a2: -74 },
     guard: { lean: -4, sit: 4, a1: 20, a2: -30, b1: 20 }, hurt: { lean: 15, sit: 2, px: 6, hd: 14, a1: -18, b1: -24 }, stun: { lean: -12, sit: 10, hd: -16, a2: -60 }, fall: { lean: -26, sit: 14, hd: -24, a1: 14, a2: -90, b1: 20, z_pe: -.1 }, at: { body: { lean: 6, sit: 3, hd: 8 }, down: { sit: 10, lean: -18 } }, ram: { wind: { lean: 10, px: 5 }, jab: { lean: -20, px: -15 } } },
   priest: {
     breath: { lean: .7, sit: .5, a1: 1, hd: -.6, b1: -1 },
@@ -121,5 +121,5 @@ const FOE_POSE = {
     breath: { lean: .8, sit: .8, a1: 1.6, b1: -1.6, z_to: .012, hd: -1 },
     prep: { lean: -9, sit: 7, px: -3, hd: 10, a1: -10, b1: -8, z_to: .05, z_a2: .08, z_b2: .08 }, wind: { lean: 9, sit: 4, px: 4, hd: -6, a1: 122, a2: 36, b1: -30 }, jab: { lean: -14, sit: 7, px: -9, hd: 8, a1: 58, a2: 4, b1: -20, x_f1: -8 }, wind2: { lean: 4, sit: 6, px: -3, a1: -20, b1: 112, b2: 34 }, jab2: { lean: -16, sit: 8, px: -10, hd: 8, a1: -24, b1: 62, b2: 6, x_f1: -8 }, hit: { lean: -19, sit: 11, px: -10, hd: 12, a1: 60, a2: 4, b1: 62, b2: 6, z_a2: .12, z_b2: .12, x_f1: -10 },
     guard: { lean: -7, sit: 8, hd: -8, a1: 20, a2: -76, b1: 26, b2: 66, z_to: .03 }, cast: { lean: 7, sit: 0, hd: 14, a1: -40, b1: -44, z_to: .08 }, hurt: { lean: 9, sit: 3, px: 3, hd: 9, a1: -12, b1: -14 }, stun: { lean: -9, sit: 10, hd: -13, a1: 10, b1: 10 }, fall: { lean: -20, sit: 28, hd: -18, a1: 22, b1: 24 },
-    mv: { '부푼 두 팔로': { wind: { lean: 10, sit: 3, px: 4, hd: 4, a1: 142, a2: 22, b1: 158, b2: 8, z_a2: .1, z_b2: .1 } }, '커다란 손으로': { wind: { lean: 8, sit: 5, px: 3, hd: -4, a1: -10, b1: 148, b2: 26, z_b2: .2 }, hit: { lean: -18, sit: 9, px: -10, hd: 10, a1: -20, b1: 86, b2: 4, z_b2: .3, x_f1: -9 } } } }
+    mv: { '부푼 두 팔로': { wind: { lean: 10, sit: 3, px: 4, hd: 4, a1: 142, a2: 22, b1: 158, b2: 8, z_a2: .1, z_b2: .1 } }, '커다란 손으로': { wind: { lean: 8, sit: 5, px: 3, hd: -4, a1: -10, b1: 148, b2: 26, z_b2: .2, s_a2: 1 }, hit: { lean: -18, sit: 9, px: -10, hd: 10, a1: -20, b1: 86, b2: 4, z_b2: .3, x_f1: -9, s_a2: 1 } } } }
 };

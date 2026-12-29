@@ -1,8 +1,9 @@
 // 잿빛 첨탑 원샷판 - 도트 그림. 모든 그림은 여기서 코드로 찍는다. 내 캐릭터만 도트 조각(suit_hero.js)을 관절에 덮는다.
 // 20색 고정(도트 옷은 제 색을 따로 가진다). 관절 좌표(포즈)를 섞어 매 프레임 다시 그리므로 팔·허리·무기가 실제로 움직인다.
-const PAL = ['', '#0e0d0c', '#1d1c1a', '#2b2926', '#3b3833', '#4f4a43', '#6a645a', '#8c857a', '#b3ab9d', '#ebe4d6',
-  '#3a1f12', '#6e3418', '#a8541f', '#e3a64a', '#f6d88a', '#4a1a17', '#8f2f27', '#cf5d4c', '#3e5a52', '#86ad9f', '#5c6670'];
+const PAL = ['', '#0d0613', '#1b1025', '#2a1a38', '#3b2b4a', '#513a54', '#634c69', '#947b90', '#b3a2bd', '#f0eaf4',
+  '#38161f', '#662f34', '#b04b39', '#ffa040', '#ffcf74', '#4a1a17', '#8f2f27', '#cf5d4c', '#3e5a52', '#86ad9f', '#564e84', '#46561a', '#a6c63c', '#e6f29a', '#6a64b4', '#b9b5f7'];
 const A1 = 1, A2 = 2, A3 = 3, A4 = 4, A5 = 5, A6 = 6, A7 = 7, A8 = 8, A9 = 9, E1 = 10, E2 = 11, E3 = 12, E4 = 13, E5 = 14, B1 = 15, B2 = 16, B3 = 17, V1 = 18, V2 = 19, S1 = 20;
+const PX1 = 21, PX2 = 22, PX3 = 23, SH1 = 24, SH2 = 25; // PX 독(노란 초록), SH 보호막(칸과 같은 연보라). 청록 V1, V2는 회복
 const RGB = PAL.map(h => h ? [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)) : [0, 0, 0]);
 const R32 = RGB.map(q => (255 << 24 | q[2] << 16 | q[1] << 8 | q[0]) >>> 0);
 const RAMP = {
@@ -387,40 +388,7 @@ function drawHero(P, bob, look, K = 1) { // K: 화면에 그리는 배율. 내 �
 const HTOP = [0, 0], heroTop = () => { const J = heroRig(PP.idle), t = J.pr(J.H(0, 9, 0)), c = J.pr(J.H(0, 0, 0)); HTOP[0] = c[0]; HTOP[1] = t[1] - (suit.top || 0); }; heroTop(); // 서 있을 때 머리 가운데의 가로 자리와 정수리 높이
 const useSuit = id => { suitId = SUIT[id] ? id : 'hero'; suit = SUIT[suitId]; PP.idle = pose(suit.idle || {}); heroTop(); }; // 옷 바꾸기. 바꾼 뒤 전투 화면을 다시 놓으면(layout) 새 키에 맞는다
 
-/* ---------- 배경 ---------- */
-function seeded(n) { let s = (n * 2654435761) >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
-function bgCorridor(w, h, seed, mood) {
-  const g = new Spr(w, h), R = seeded(seed + 7), hz = Math.round(h * .54), vx = Math.round(w * .66), warm = mood === 'rest' || mood === 'shop';
-  const dit = (x, y, v, r) => { const n = r.length - 1, t = Math.max(0, Math.min(.999, v)) * n, i = t | 0; return r[(t - i) > ((x + y) % 2 ? .3 : .7) ? i + 1 : i]; };
-  // 벽과 안개
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const d = Math.hypot((x - vx) / w * 1.5, (y - hz * .62) / h * 1.4);
-    let c;
-    if (y < hz) c = dit(x, y, 1 - d * 1.25, [A2, A3, A4, A5]);
-    else { const t = (y - hz) / (h - hz); c = dit(x, y, .55 - t * .55 + (.3 - Math.abs(x - vx) / w * .4), [A2, A3, A4]); }
-    g.put(x, y, c);
-  }
-  // 벽돌
-  for (let y = 4, r = 0; y < hz; y += 11, r++) for (let x = (r % 2) * 11 - 6; x < w; x += 22) { const near = Math.abs(x - vx) > w * .2; if (near && R() < .75) { g.line([x, y], [x + 18, y], A2); g.line([x, y], [x, y + 8], A2); if (R() < .35) g.line([x + 2, y + 1], [x + 9, y + 1], A4); } }
-  // 먼 문: 재가 쏟아지는 창
-  const aw = Math.round(w * .15), at = Math.round(hz * .16);
-  for (let y = at; y < hz; y++) for (let x = vx - aw; x <= vx + aw; x++) { const top = y - at < aw ? Math.sqrt(Math.max(0, aw * aw - (aw - (y - at)) ** 2)) : aw; if (Math.abs(x - vx) <= top) g.put(x, y, dit(x, y, .35 + (y - at) / hz * .8, [A4, A5, A6])); else if (Math.abs(x - vx) <= top + 3) g.put(x, y, A2); }
-  g.line([vx, at], [vx, hz], A3); g.line([vx - aw, Math.round(hz * .55)], [vx + aw, Math.round(hz * .55)], A3);
-  // 기둥
-  for (const [px, pw] of [[w * .06, 13], [w * .35, 9], [w * .97, 12]]) { const x = Math.round(px); for (let y = 0; y < hz + pw; y++) for (let i = -pw; i <= pw; i++) { const e = Math.abs(i) / pw; g.put(x + i, y, e > .9 ? A1 : i < -pw * .3 ? A4 : i < pw * .35 ? A3 : A2); } g.poly([[x - pw - 3, hz + pw - 6], [x + pw + 3, hz + pw - 6], [x + pw + 5, hz + pw + 2], [x - pw - 5, hz + pw + 2]], [A2, A3, A4]); g.poly([[x - pw - 3, 0], [x + pw + 3, 0], [x + pw, 8], [x - pw, 8]], [A2, A3, A4]); }
-  // 찢긴 깃발
-  if (mood !== 'altar') { const x = Math.round(w * .2); g.poly([[x - 9, 8], [x + 9, 8], [x + 9, 58 + R() * 10], [x + 3, 50], [x - 2, 62 + R() * 9], [x - 9, 48]], [B1, B1, E1]); g.line([x - 11, 8], [x + 11, 8], A5); }
-  // 바닥 원근선
-  for (let i = -9; i < 12; i++) { const x = vx + i * w * .24; for (let y = hz + 1; y < h; y++) { const t = (y - hz) / (h - hz); g.put(vx + (i * 5) + (x - vx - i * 5) * t * 1.3, y, A2); } }
-  for (let i = 1; i < 7; i++) { const y = hz + Math.round((h - hz) * (i / 7) ** 1.7); g.line([0, y], [w, y], A2); }
-  g.line([0, hz], [w, hz], A1);
-  // 잿더미와 해골
-  for (let i = 0; i < 7; i++) { const x = R() * w, y = hz + 6 + R() * (h - hz) * .7, s = 5 + R() * 9; g.ell(x, y, s, 2 + s * .18, [A3, A4, A5]); }
-  if (R() < .6) { const x = w * (.42 + R() * .1), y = hz + 16; g.ell(x, y, 4, 3.6, [A4, A5, A6]); g.put(x - 2, y, A1); g.put(x + 1, y, A1); }
-  if (seed > 10 && typeof bgSanctum === 'function') bgSanctum(g, w, h, seed);
-  if (warm) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = Math.hypot((x - w * .5) / w, (y - h * .74) / h); const i = y * w + x; if (d < .32 && (x + y) % 2 === 0 && g.c[i] >= A3 && g.c[i] <= A5) g.c[i] = d < .16 ? E2 : E1; }
-  return g;
-}
+/* ---------- 방 물건과 문 표시 ---------- 배경은 scene.js. 여기 물건 그림은 scene_art.js에 같은 이름이 없을 때만 쓴다 */
 const PROP = { // 방 삽화. 가운데 아래(x,y)에 놓는다
   fire(g, x, y, T) { g.limb([x - 15, y], [x + 14, y - 5], 3.4, 3, RAMP.hide); g.limb([x + 15, y], [x - 13, y - 6], 3.4, 3, RAMP.hide); const f = Math.sin(T * .2) * 3; g.poly([[x - 11, y - 5], [x - 8, y - 22 - f], [x - 3, y - 15], [x + 1, y - 36 + f], [x + 6, y - 17], [x + 10, y - 24 - f], [x + 12, y - 5]], [E3, E3, E4]); g.poly([[x - 5, y - 5], [x - 2, y - 14], [x + 1, y - 22 + f], [x + 5, y - 5]], [E4, E5]); g.ell(x - 38, y - 1, 12, 5, RAMP.cloth); g.limb([x + 32, y - 2], [x + 44, y - 32], 1.4, 1.2, RAMP.steel); },
   shop(g, x, y, T) { g.poly([[x - 44, y - 10], [x + 26, y - 10], [x + 22, y - 32], [x - 40, y - 32]], RAMP.hide); g.poly([[x - 50, y - 60], [x + 32, y - 60], [x + 38, y - 48], [x - 56, y - 48]], RAMP.red); for (const s of [-46, 26]) g.limb([x + s, y - 48], [x + s, y - 8], 1.6, 1.6, RAMP.hide); for (const s of [-30, 14]) { g.ell(x + s, y - 7, 9, 9, RAMP.hide); g.ell(x + s, y - 7, 3, 3, RAMP.iron); } [[-32, V2], [-22, B3], [-12, E4]].forEach(([a, c]) => { g.ell(x + a, y - 37, 3.6, 4.4, [c === V2 ? V1 : E1, c]); g.line([x + a, y - 44], [x + a, y - 42], A7); }); const b = Math.sin(T * .05) > 0 ? 1 : 0; g.poly([[x - 6, y - 32], [x + 16, y - 32], [x + 12, y - 50 + b], [x - 2, y - 50 + b]], RAMP.fur); g.ell(x + 5, y - 54 + b, 7, 7.6, RAMP.hide); g.ell(x + 2, y - 55 + b, 2.4, 2.4, RAMP.verd); g.ell(x + 8, y - 55 + b, 2.4, 2.4, RAMP.verd); g.line([x + 26, y - 47], [x + 26, y - 40], A7); g.ell(x + 26, y - 36, 3.6, 4.6, [E3, E4, E5]); },
@@ -439,20 +407,6 @@ const ICON = {
   chest(g, x, y) { g.poly([[x - 8, y + 5], [x + 8, y + 5], [x + 8, y - 5], [x - 8, y - 5]], RAMP.hide); g.line([x - 7, y], [x + 7, y], A7); g.put(x, y, E4); g.put(x, y + 1, E4); },
   boss(g, x, y) { g.poly([[x - 9, y + 6], [x - 10, y - 5], [x - 4, y], [x, y - 8], [x + 4, y], [x + 10, y - 5], [x + 9, y + 6]], [E3, E4, E5]); }
 };
-// 첫 화면: 첨탑
-function bgTitle(w, h) {
-  const g = new Spr(w, h), R = seeded(31), cx = Math.round(w * .5), base = Math.round(h * .9);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = Math.hypot((x - cx) / w * 1.3, (y - h * .2) / h * 1.25), t = Math.max(0, Math.min(.999, 1.02 - d * 1.5)) * 4, i = t | 0; g.put(x, y, [A2, A3, A4, A5, A6][(t - i) > ((x + y) % 2 ? .3 : .7) ? i + 1 : i]); }
-  const ridge = (y0, amp, c, n) => { let p = y0; for (let x = 0; x < w; x++) { p += (R() - .5) * n; p = Math.max(y0 - amp, Math.min(y0 + amp, p)); for (let y = p | 0; y < h; y++) g.put(x, y, c); } };
-  ridge(h * .6, 9, A4, 3); ridge(h * .7, 7, A3, 2.4);
-  // 탑: 층마다 조금씩 비틀린 단
-  const n = 10, top = Math.round(h * .07); let wy = base;
-  for (let i = 0; i < n; i++) { const t = i / n, hh = (base - top) / n, hw = mix(w * .15, w * .035, t), ox = Math.sin(i * 1.7) * 3, y = base - i * hh; g.poly([[cx + ox - hw, y], [cx + ox + hw, y], [cx + ox + hw * .9, y - hh], [cx + ox - hw * .9, y - hh]], RAMP.ash); g.poly([[cx + ox - hw * 1.12, y], [cx + ox + hw * 1.12, y], [cx + ox + hw, y - 4], [cx + ox - hw, y - 4]], RAMP.dark); if (i < 9) for (let j = -1; j < 2; j += 2) { if (R() < .75) { const wx = Math.round(cx + ox + j * hw * .42); g.poly([[wx - 2, y - 8], [wx + 3, y - 8], [wx + 3, y - 14], [wx, y - 17], [wx - 2, y - 14]], R() < .35 ? [E3, E4] : [A1, A2]); } } }
-  g.poly([[cx - 8, top + 6], [cx + 2, top - 14], [cx + 9, top + 6]], RAMP.dark); g.ell(cx + 1, top + 7, 4, 5, [E3, E4, E5]);
-  for (const [s, y0, l] of [[1, .42, 22], [-1, .55, 26], [1, .72, 20]]) { const y = h * y0, x = cx + s * w * mix(.05, .14, y0); g.poly([[x, y], [x + s * l, y - 14], [x + s * (l + 3), y - 26], [x + s * (l - 5), y - 14], [x, y - 10]], RAMP.dark); }
-  ridge(h * .86, 5, A2, 2); return g;
-}
-
 /* ---------- 그리기 ---------- */
 const BUF = document.createElement('canvas'), BC = BUF.getContext('2d', { willReadFrequently: true });
 function toCanvas(s, o = {}) {
